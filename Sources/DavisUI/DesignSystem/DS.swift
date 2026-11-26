@@ -47,6 +47,8 @@ public enum DS {
         public static let importSheetHeight: CGFloat = 520
         public static let importOptionsWidth: CGFloat = 260
         public static let resultParamColumn: CGFloat = 140
+        public static let settingsWidth: CGFloat = 480
+        public static let settingsHeight: CGFloat = 320
     }
 
     public enum Radius {

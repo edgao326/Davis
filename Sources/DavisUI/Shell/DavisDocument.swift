@@ -22,7 +22,7 @@ public final class DavisDocument: ReferenceFileDocument {
     /// A new document holds one table named "Table1" (brief M0).
     public init() {
         var state = ProjectState()
-        _ = try? state.addTable(name: "Table1", rows: 30, columns: 2)
+        _ = try? state.addTable(name: "Table1")
         project = ProjectModel(state: state)
         workspace = WorkspaceModel()
     }

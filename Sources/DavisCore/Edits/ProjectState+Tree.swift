@@ -57,7 +57,9 @@ extension ProjectState {
 
     @discardableResult
     public mutating func addTable(
-        name: String, rows: Int = 30, columns columnCount: Int = 2,
+        name: String,
+        rows: Int = CoreDefaults.current.defaultTableRows,
+        columns columnCount: Int = CoreDefaults.current.defaultTableColumns,
         in parent: UUID? = nil
     ) throws -> UUID {
         guard rows >= 0, columnCount >= 0 else {
@@ -66,13 +68,15 @@ extension ProjectState {
         let parentID = parent ?? rootFolder
         _ = try checkedFolder(parentID)
         let id = UUID()
+        let format = CoreDefaults.current.defaultNumberFormat
         var columns: [Column] = []
         for index in 0..<columnCount {
             columns.append(
                 Column(
                     id: UUID(), name: "\(index + 1)",
                     role: index == 0 ? .x : .y,
-                    values: .number([Double](repeating: .nan, count: rows))))
+                    values: .number([Double](repeating: .nan, count: rows)),
+                    format: format))
         }
         tables[id] = Table(id: id, name: uniqueName(name), columns: columns, rowCount: rows)
         try append(.table(id), to: parentID)

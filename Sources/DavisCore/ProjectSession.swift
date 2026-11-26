@@ -22,6 +22,7 @@ public final class ProjectSession {
 
     public init(state: ProjectState = ProjectState()) {
         self.state = state
+        self.undoLimit = CoreDefaults.current.undoLevels
     }
 
     public var canUndo: Bool { !undoStack.isEmpty }

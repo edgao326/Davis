@@ -5,6 +5,7 @@ import SwiftUI
 struct DavisAppMain: App {
     init() {
         NSWindow.allowsAutomaticWindowTabbing = false
+        _ = AppSettings.shared
         StandInEditors.register()
     }
 
@@ -13,6 +14,10 @@ struct DavisAppMain: App {
             ProjectWindow(document: file.document)
         }
         .commands { DavisCommands() }
+
+        Settings {
+            SettingsView(settings: AppSettings.shared)
+        }
 
         Window(String(localized: "Keyboard Shortcuts"), id: "keyboard-shortcuts") {
             ShortcutsView()

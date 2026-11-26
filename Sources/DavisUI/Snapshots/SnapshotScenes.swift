@@ -10,13 +10,15 @@ public enum SnapshotScenes {
         "shell-empty", "shell-two-panes", "shell-min-size", "palette",
         "grid-basic", "table-s03", "table-formula", "table-formula-error",
         "import-sheet", "import-sheet-european",
-        "matrix", "note", "results-panel",
+        "matrix", "note", "results-panel", "settings-tables",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
     public static let minSize = CGSize(width: 960, height: 600)
     public static let importSize = CGSize(
         width: DS.Size.importSheetWidth, height: DS.Size.importSheetHeight)
+    public static let settingsSize = CGSize(
+        width: DS.Size.settingsWidth, height: DS.Size.settingsHeight)
 
     /// The view and window content size for `name`, or nil if unknown.
     public static func scene(_ name: String) -> (AnyView, CGSize)? {
@@ -68,6 +70,13 @@ public enum SnapshotScenes {
             return (AnyView(ProjectWindow(document: noteDocument())), defaultSize)
         case "results-panel":
             return (AnyView(ProjectWindow(document: resultsPanelDocument())), defaultSize)
+        case "settings-tables":
+            let defaults = UserDefaults(suiteName: "davis.snapshot.settings") ?? .standard
+            let settings = AppSettings(defaults: defaults, syncCore: false)
+            return (
+                AnyView(SettingsView(settings: settings, initialPane: .tables)),
+                settingsSize
+            )
         default:
             return nil
         }

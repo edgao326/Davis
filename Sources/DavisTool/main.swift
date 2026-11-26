@@ -306,12 +306,13 @@ func renderCommand(_ args: [String]) {
 }
 
 let args = CommandLine.arguments
-if args.count < 2 { fail("usage: DavisTool <demo|import|info|bench|render>") }
+if args.count < 2 { fail("usage: DavisTool <demo|import|info|bench|render|gallery>") }
 switch args[1] {
 case "demo": demo()
 case "bench": bench()
 case "import": importCommand(args)
 case "info": info(args)
 case "render": renderCommand(args)
+case "gallery": galleryCommand(args)
 default: fail("unknown subcommand")
 }

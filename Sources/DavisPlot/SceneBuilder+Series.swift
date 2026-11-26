@@ -8,6 +8,11 @@ extension SceneBuilder {
         into items: inout [SceneItem]
     ) {
         let plot = layout.plotRect
+        let colSeriesBottom = layer.series.filter { $0.visible && $0.kind == .columns && $0.xAxis == .bottom }
+        let colSeriesTop = layer.series.filter { $0.visible && $0.kind == .columns && $0.xAxis == .top }
+        let barSeriesLeft = layer.series.filter { $0.visible && $0.kind == .bars && $0.yAxis == .left }
+        let barSeriesRight = layer.series.filter { $0.visible && $0.kind == .bars && $0.yAxis == .right }
+
         for series in layer.series where series.visible {
             let xMap = series.xAxis == .bottom ? layout.bottomMap : layout.topMap
             let yMap = series.yAxis == .left ? layout.leftMap : layout.rightMap
@@ -17,6 +22,39 @@ extension SceneBuilder {
                 appendXYSeries(
                     series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap,
                     plot: plot, into: &items)
+            case .columns:
+                let group = series.xAxis == .bottom ? colSeriesBottom : colSeriesTop
+                let idx = group.firstIndex(where: { $0.id == series.id }) ?? 0
+                appendColumnsSeries(
+                    series, groupIndex: idx, groupCount: group.count,
+                    layerID: layer.id, data: data, xMap: xMap, yMap: yMap, plot: plot, into: &items)
+            case .bars:
+                let group = series.yAxis == .left ? barSeriesLeft : barSeriesRight
+                let idx = group.firstIndex(where: { $0.id == series.id }) ?? 0
+                appendHorizontalBarsSeries(
+                    series, groupIndex: idx, groupCount: group.count,
+                    layerID: layer.id, data: data, xMap: xMap, yMap: yMap, plot: plot, into: &items)
+            case .area:
+                appendAreaSeries(
+                    series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap, plot: plot, into: &items)
+            case .histogram:
+                appendHistogramSeries(
+                    series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap, plot: plot, into: &items)
+            case .box:
+                appendBoxSeries(
+                    series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap,
+                    plot: plot, theme: theme, into: &items)
+            case .vectorsXYXY:
+                appendVectorSeries(
+                    series, isAngleMagnitude: false, layerID: layer.id, data: data,
+                    xMap: xMap, yMap: yMap, plot: plot, into: &items)
+            case .vectorsXYAM:
+                appendVectorSeries(
+                    series, isAngleMagnitude: true, layerID: layer.id, data: data,
+                    xMap: xMap, yMap: yMap, plot: plot, into: &items)
+            case .pie:
+                appendPieSeries(
+                    series, layerID: layer.id, data: data, plot: plot, theme: theme, into: &items)
             default:
                 break
             }

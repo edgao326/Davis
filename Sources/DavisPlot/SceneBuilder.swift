@@ -29,12 +29,27 @@ public enum SceneBuilder {
                         fill: fill))
             }
 
-            appendAxesAndGrids(
-                layer: layer, layout: layout, figure: figure, theme: theme, into: &items)
+            let isPieOnly = !layer.series.isEmpty && layer.series.filter(\.visible).allSatisfy { $0.kind == .pie }
+            if !isPieOnly {
+                appendAxesAndGrids(
+                    layer: layer, layout: layout, figure: figure, theme: theme, into: &items)
+            } else if !layer.title.isEmpty {
+                let block = LabelMarkup.parse(
+                    layer.title, fontSize: figure.baseFontSize + 1,
+                    fontFamily: figure.fontFamily, color: theme.ink)
+                items.append(
+                    SceneItem(
+                        element: .layerTitle(layer.id),
+                        shape: .text(
+                            block,
+                            anchor: CGPoint(x: layout.plotRect.midX, y: layout.plotRect.maxY + 8),
+                            alignment: TextAlignment(horizontal: .center, vertical: .bottom),
+                            angle: 0)))
+            }
             appendSeries(
                 layer: layer, layout: layout, data: data, theme: theme, into: &items)
             appendLegend(
-                layer: layer, layout: layout, figure: figure, theme: theme, into: &items)
+                layer: layer, layout: layout, figure: figure, data: data, theme: theme, into: &items)
 
             geometries.append(
                 LayerGeometry(

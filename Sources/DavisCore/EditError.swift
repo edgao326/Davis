@@ -1,0 +1,7 @@
+import Foundation
+
+public struct EditError: Error, Equatable, LocalizedError {
+    public var message: String
+    public init(_ message: String) { self.message = message }
+    public var errorDescription: String? { message }
+}

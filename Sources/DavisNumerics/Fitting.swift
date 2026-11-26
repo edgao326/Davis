@@ -86,7 +86,14 @@ public struct FitOutcome {
 
 public enum Fitting {
     public static func fit(_ problem: FitProblem, _ options: FitOptions) -> FitOutcome {
-        LevenbergMarquardt.fit(problem, options)
+        switch options.algorithm {
+        case .scaledLevenbergMarquardt:
+            return LevenbergMarquardt.fit(problem, options, scaled: true)
+        case .unscaledLevenbergMarquardt:
+            return LevenbergMarquardt.fit(problem, options, scaled: false)
+        case .nelderMead:
+            return NelderMead.fit(problem, options)
+        }
     }
 
     public static func polynomial(x: [Double], y: [Double], sigma: [Double]?, order: Int,
@@ -141,8 +148,188 @@ public enum Fitting {
     }
 }
 
+struct PreparedFit {
+    var x: [Double]
+    var y: [Double]
+    var weights: [Double]
+    var free: [Int]
+}
+
+enum FitMath {
+    static func prepare(_ problem: FitProblem) -> PreparedFit {
+        var x: [Double] = []
+        var y: [Double] = []
+        var weights: [Double] = []
+        let count = min(problem.x.count, problem.y.count)
+        for index in 0..<count {
+            let xv = problem.x[index]
+            let yv = problem.y[index]
+            guard xv.isFinite, yv.isFinite else { continue }
+            var weight = 1.0
+            if let sigma = problem.sigma, index < sigma.count {
+                let s = sigma[index]
+                guard s.isFinite, s > 0 else { continue }
+                weight = 1 / (s * s)
+            }
+            x.append(xv)
+            y.append(yv)
+            weights.append(weight)
+        }
+        var free: [Int] = []
+        for index in problem.initial.indices {
+            if index >= problem.fixed.count || !problem.fixed[index] { free.append(index) }
+        }
+        return PreparedFit(x: x, y: y, weights: weights, free: free)
+    }
+
+    static func insufficientFailure(_ problem: FitProblem, _ prepared: PreparedFit) -> FitOutcome? {
+        let needed = prepared.free.count + 1
+        if prepared.x.count < needed {
+            return Fitting.failure(parameters: problem.initial, message: "needs at least \(needed) points")
+        }
+        return nil
+    }
+
+    static func chi2(model: FitModel, x: [Double], y: [Double], weights: [Double], parameters: [Double]) -> Double {
+        var total = 0.0
+        for index in x.indices {
+            let residual = y[index] - model.value(x[index], parameters)
+            if !residual.isFinite { return .infinity }
+            total += weights[index] * residual * residual
+        }
+        return total
+    }
+
+    static func jacobian(model: FitModel, x: [Double], parameters: [Double], free: [Int]) -> Matrix2D {
+        var result = Matrix2D(rows: x.count, columns: free.count)
+        for (column, parameterIndex) in free.enumerated() {
+            let step = 1e-6 * max(abs(parameters[parameterIndex]), 1e-6)
+            var plus = parameters
+            var minus = parameters
+            plus[parameterIndex] += step
+            minus[parameterIndex] -= step
+            for row in x.indices {
+                result[row, column] = (model.value(x[row], plus) - model.value(x[row], minus)) / (2 * step)
+            }
+        }
+        return result
+    }
+
+    static func normalEquations(model: FitModel, prepared: PreparedFit, parameters: [Double])
+        -> (jacobian: Matrix2D, matrix: Matrix2D, vector: [Double], chi2: Double) {
+        let jacobian = self.jacobian(model: model, x: prepared.x, parameters: parameters, free: prepared.free)
+        let count = prepared.free.count
+        var matrix = Matrix2D(rows: count, columns: count)
+        var vector = [Double](repeating: 0, count: count)
+        var chi2 = 0.0
+        for row in prepared.x.indices {
+            let residual = prepared.y[row] - model.value(prepared.x[row], parameters)
+            let weight = prepared.weights[row]
+            chi2 += weight * residual * residual
+            for column in 0..<count {
+                vector[column] += jacobian[row, column] * weight * residual
+                for other in 0..<count {
+                    matrix[column, other] += jacobian[row, column] * weight * jacobian[row, other]
+                }
+            }
+        }
+        return (jacobian, matrix, vector, chi2)
+    }
+
+    static func outcome(problem: FitProblem, prepared: PreparedFit, parameters: [Double],
+                        iterations: Int, status: FitStatus, errorScaling: ErrorScaling) -> FitOutcome {
+        let chi2 = self.chi2(model: problem.model, x: prepared.x, y: prepared.y,
+                             weights: prepared.weights, parameters: parameters)
+        let equations = normalEquations(model: problem.model, prepared: prepared, parameters: parameters)
+        let freeCount = prepared.free.count
+        var covariance = Matrix2D(rows: problem.initial.count, columns: problem.initial.count)
+        if let inverse = LinearAlgebra.inverse(equations.matrix) {
+            for row in 0..<freeCount {
+                for column in 0..<freeCount {
+                    covariance[prepared.free[row], prepared.free[column]] = inverse[row, column]
+                }
+            }
+        }
+        let dof = prepared.x.count - freeCount
+        let scaleErrors: Bool
+        switch errorScaling {
+        case .automatic: scaleErrors = problem.sigma == nil
+        case .scaled: scaleErrors = true
+        case .unscaled: scaleErrors = false
+        }
+        let factor = scaleErrors && dof > 0 ? sqrt(chi2 / Double(dof)) : 1
+        var errors = [Double](repeating: 0, count: problem.initial.count)
+        for index in prepared.free {
+            errors[index] = sqrt(max(0, covariance[index, index])) * factor
+        }
+        return FitOutcome(parameters: parameters, errors: errors, covariance: covariance,
+                          chi2: chi2, dof: dof,
+                          r2: Fitting.rSquared(y: prepared.y, weights: prepared.weights, chi2: chi2),
+                          iterations: iterations, status: status)
+    }
+}
+
 enum LevenbergMarquardt {
-    static func fit(_ problem: FitProblem, _ options: FitOptions) -> FitOutcome {
-        Fitting.failure(parameters: problem.initial, message: "nonlinear fitting is not implemented yet")
+    static func fit(_ problem: FitProblem, _ options: FitOptions, scaled: Bool) -> FitOutcome {
+        let prepared = FitMath.prepare(problem)
+        if let failure = FitMath.insufficientFailure(problem, prepared) { return failure }
+        var parameters = problem.initial
+        var chi2 = FitMath.chi2(model: problem.model, x: prepared.x, y: prepared.y,
+                                weights: prepared.weights, parameters: parameters)
+        guard chi2.isFinite else {
+            return Fitting.failure(parameters: parameters, message: "the initial parameters do not evaluate to numbers")
+        }
+        var lambda = 1e-3
+        var iterations = 0
+        var converged = false
+
+        while iterations < options.maxIterations {
+            iterations += 1
+            let equations = FitMath.normalEquations(model: problem.model, prepared: prepared, parameters: parameters)
+            let count = prepared.free.count
+            var damped = equations.matrix
+            for index in 0..<count {
+                damped[index, index] += lambda * (scaled ? max(abs(equations.matrix[index, index]), 1e-300) : 1)
+            }
+            guard let step = LinearAlgebra.solve(damped, equations.vector) else {
+                lambda *= 10
+                if lambda > 1e12 {
+                    return FitMath.outcome(problem: problem, prepared: prepared, parameters: parameters,
+                                           iterations: iterations, status: .failed("the fit did not converge"),
+                                           errorScaling: options.errorScaling)
+                }
+                continue
+            }
+            var trial = parameters
+            for (index, parameterIndex) in prepared.free.enumerated() {
+                trial[parameterIndex] += step[index]
+            }
+            let trialChi2 = FitMath.chi2(model: problem.model, x: prepared.x, y: prepared.y,
+                                         weights: prepared.weights, parameters: trial)
+            if trialChi2.isFinite && trialChi2 <= chi2 {
+                let chiChange = abs(chi2 - trialChi2) / max(abs(chi2), 1e-300)
+                var parameterChange = 0.0
+                for (index, parameterIndex) in prepared.free.enumerated() {
+                    parameterChange = max(parameterChange, abs(step[index]) / max(abs(parameters[parameterIndex]), 1e-12))
+                }
+                parameters = trial
+                chi2 = trialChi2
+                lambda /= 10
+                if chiChange < options.tolerance && parameterChange < options.tolerance {
+                    converged = true
+                    break
+                }
+            } else {
+                lambda *= 10
+                if lambda > 1e12 {
+                    return FitMath.outcome(problem: problem, prepared: prepared, parameters: parameters,
+                                           iterations: iterations, status: .failed("the fit did not converge"),
+                                           errorScaling: options.errorScaling)
+                }
+            }
+        }
+        let status: FitStatus = converged ? .success : .failed("the fit did not converge")
+        return FitMath.outcome(problem: problem, prepared: prepared, parameters: parameters,
+                               iterations: iterations, status: status, errorScaling: options.errorScaling)
     }
 }

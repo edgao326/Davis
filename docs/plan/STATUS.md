@@ -39,7 +39,8 @@ Updated by whoever is implementing. Keep it short and factual.
 | 4 | M3 Guided tutorials | done | 34ebdc5 | `Tutorial` Codable model + `TutorialCatalog` loading all 6 `Resources/Tutorials/*.json`, `TutorialChecker` (pure `(ProjectState, WorkspaceState, SessionEvents) -> Bool` for all 16 check kinds), `TutorialActions` (21 single-undo `Do It for Me` actions), `TutorialRunner` (auto-advance on `project.revision` change, persistent `TutorialProgress`), collapsible 44 pt `GuideBar` docked above `EditorArea` in `ProjectWindow`, `Help ▸ Tutorials ▸ …` menu commands, 3 `TutorialTests` (JSON decode + known kinds/actions, full end-to-end replay of all 6 tutorials via `perform`, negative test for every check kind), snapshots `guide-bar` and `guide-bar-details` (light + dark) visually checked. |
 | 4 | M4 Handbook | done | 34061c5 | Native `HelpMark` parser + `HelpMarkView` renderer (no WebView; front matter, headings/anchors, bold/italic/code, lists, fenced code, images, pipe tables, callouts, page links, `davis://` action buttons), `HandbookIndex` (9 sections, 44 pages: 40 authored + 4 generated live by `DavisTool docs` from `CommandRegistry`, `FunctionLibrary`, `BuiltinModel`), ranked search (title > heading > keywords > body), `HelpTopics` + `InspectorSection(helpTopic:)` `ⓘ` button, 900×640 `HandbookWindow` wired in `DavisApp` and `Help` menu (`Davis Handbook` `⌘?`, `Function Reference`, `Coming from SciDAVis`), 5 `HandbookTests`, snapshots `handbook-page` and `handbook-search` (light + dark) visually checked. |
 | 4 | M5 Python | done | b2937ce | Out-of-process JSON-RPC 2.0 host (`Support/python/davis_host.py`, stdlib-only, stdout/stderr notifications, persistent namespace, SIGINT `KeyboardInterrupt` handling) + `Support/python/davis.py` (`table`, `tables`, `new_table`, `matrix`, `plot`, `fit`, `log` with optional NumPy), `PythonLocator` (Settings / `$DAVIS_PYTHON` / Homebrew / pyenv / `/usr/bin/python3` ≥ 3.9), `BridgeProtocol`, `BridgeHandlers`, `PythonBridge` (single `perform("Run Script")` undo step per `exec`, SIGINT Stop, Restart), `ConsoleView` (with no-Python empty state opening `python.setup`), `ScriptEditor`, `Scripts/bundle.sh` copies `Support/python` into `Contents/Resources/python`, 2 `PythonBridgeTests` (all 6 M5 acceptance checks green), snapshots `console`, `console-no-python`, `script-editor` (light + dark) visually checked. |
-| 4 | M6 SciDAVis project import | done | (this round) | `SciprjReader` (`.sciprj` and `/usr/bin/gzip -dc` `.sciprj.gz`, folders, tables, matrices, notes, best-effort `<multiLayer>`/`<graph>` figures, clean `SciprjError` on truncated/invalid files), `SciprjTableXML` (tables, roles, storage, numeric formats, comments, formulas with `%\n` continuation parsed into `.columnFormula` derivations, matrices with coordinates & display format), `SciprjGraph` (titles with `<b>`/`<i>`/`<sup>`/`<sub>` conversion, enabled axes, explicit `scale` bounds, curve styles & table/column matching), `LegacyImportReport` + `LegacyImportSheet` + `File ▸ Import SciDAVis Project…` + `LaunchRequest.legacyProject`, regenerated `reference-menus.md`, 4 fixtures copied to `Tests/Support/legacy/`, 5 `SciprjImportTests` passing on all 4 fixtures + `.sciprj.gz` + truncated input. |
+| 4 | M6 SciDAVis project import | done | d1a8a95 | `SciprjReader` (`.sciprj` and `/usr/bin/gzip -dc` `.sciprj.gz`, folders, tables, matrices, notes, best-effort `<multiLayer>`/`<graph>` figures, clean `SciprjError` on truncated/invalid files), `SciprjTableXML` (tables, roles, storage, numeric formats, comments, formulas with `%\n` continuation parsed into `.columnFormula` derivations, matrices with coordinates & display format), `SciprjGraph` (titles with `<b>`/`<i>`/`<sup>`/`<sub>` conversion, enabled axes, explicit `scale` bounds, curve styles & table/column matching), `LegacyImportReport` + `LegacyImportSheet` + `File ▸ Import SciDAVis Project…` + `LaunchRequest.legacyProject`, regenerated `reference-menus.md`, 4 fixtures copied to `Tests/Support/legacy/`, 5 `SciprjImportTests` passing on all 4 fixtures + `.sciprj.gz` + truncated input. |
+| 4 | M7 Polish | done | (this round) | Added `PolishAuditTests` auditing every `String(localized:)` literal across `Sources/` against UI §15 (0 trailing `!`, 0 `Please`), verifying every `.swift` file is under 400 lines (trimmed `SnapshotScenes.swift` from 403 to 397 lines), and 0 Swift `print(` calls in library targets; added VoiceOver `accessibilityLabel()` summary to `FigureCanvasNSView`; fixed `SampleBuilder` column-format isolation against `CoreDefaults`; regenerated all 72 snapshots (36 scenes light + dark); ran release `DavisTool bench` + `DavisApp --bench-grid` (all 8 budgets met). |
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 
@@ -64,15 +65,18 @@ Part 2, M3-M4 implementation notes:
 - `GridContainerView` is `isFlipped = true`; header/corner/gutter frames are laid out top-down. The split view's automatic `toggleSidebar` toolbar item is removed at runtime in `WindowAccessor` — `.toolbar(removing: .sidebarToggle)` does not catch it.
 - Snapshots open the function browser via `WorkspaceModel.showFunctionBrowser`, which renders it inline under the formula editor (a real `popover` is a separate window and cannot appear in an off-screen capture).
 
-## Bench (DavisTool bench, release, arm64)
+## Bench (DavisTool bench + DavisApp --bench-grid, release, arm64)
 
 | operation | budget | measured |
 |---|---|---|
-| Formula recompute, 1,000,000 rows | 0.50s | 0.282s |
-| Nonlinear fit, 100,000 points, 4 parameters | 0.50s | 0.051s |
-| FFT, 1,048,576 points | 0.20s | 0.038s |
-| Paste 100,000 x 10 cells | 1.00s | 0.026s |
+| Formula recompute, 1,000,000 rows | 0.50s | 0.181s |
+| Nonlinear fit, 100,000 points, 4 parameters | 0.50s | 0.037s |
+| FFT, 1,048,576 points | 0.20s | 0.027s |
+| Paste 100,000 x 10 cells | 1.00s | 0.024s |
 | Encode+decode, 50 tables x 10,000 rows | 1.00s | 0.008s |
+| Scene build+draw, 5 series x 10,000 pts | 0.05s | 0.036s |
+| Heatmap 500 x 500 build+draw | 0.10s | 0.007s |
+| Grid draw (`DavisApp --bench-grid`) | 8.00 ms/frame | 4.14 ms/frame |
 
 ## Blocked
 

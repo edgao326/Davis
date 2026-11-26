@@ -81,6 +81,16 @@ public enum SampleBuilder {
         guard let (builtState, builtWorkspace, seed) = built else { return nil }
         var state = builtState
         var workspace = builtWorkspace
+        for tid in Array(state.tables.keys) {
+            if var tbl = state.tables[tid] {
+                for idx in tbl.columns.indices {
+                    if case .number = tbl.columns[idx].values {
+                        tbl.columns[idx].format = .automatic(significant: 6)
+                    }
+                }
+                state.tables[tid] = tbl
+            }
+        }
         DerivationEngine.update(&state)
         canonicalize(&state, workspace: &workspace, seed: seed)
         return (state, workspace)

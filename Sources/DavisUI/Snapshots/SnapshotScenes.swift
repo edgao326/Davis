@@ -391,12 +391,8 @@ public enum SnapshotScenes {
                 ],
                 statistics: ["R2": 0.9994, "chi2PerDof": 0.0021, "n": 50]),
             createdAt: base.addingTimeInterval(300))
-        _ = doc.project.perform("Seed results") { state in
-            state.results = [detCard, statsCard, fitCard]
-        }
-        doc.workspace.panelVisible = true
-        doc.workspace.panelHeight = 260
-        doc.workspace.inspectorVisible = false
+        _ = doc.project.perform("Seed results") { $0.results = [detCard, statsCard, fitCard] }
+        doc.workspace.panelVisible = true; doc.workspace.panelHeight = 260; doc.workspace.inspectorVisible = false
         return doc
     }
 }

@@ -154,6 +154,32 @@ extension CommandDefinitions {
                 run: { ctx in CommandHelpers.importData(ctx) }))
         r.register(
             AppCommand(
+                id: "file.importSciprj", title: String(localized: "Import SciDAVis Project…"),
+                menuPath: ["File"], section: 4, needsContext: false,
+                isEnabled: { _ in .enabled },
+                run: { _ in
+                    let panel = NSOpenPanel()
+                    panel.allowedContentTypes = []
+                    panel.canChooseDirectories = false
+                    panel.allowsMultipleSelection = false
+                    panel.message = String(localized: "Choose a SciDAVis .sciprj or .sciprj.gz project.")
+                    guard panel.runModal() == .OK, let url = panel.url else { return }
+                    do {
+                        let (_, report) = try SciprjReader.read(url: url)
+                        LaunchCoordinator.shared.openLegacyProject(url)
+                        let alert = NSAlert()
+                        alert.messageText = String(localized: "SciDAVis Project Imported")
+                        alert.informativeText = report.summarySentence
+                        alert.runModal()
+                    } catch {
+                        let alert = NSAlert()
+                        alert.messageText = String(localized: "Could Not Import Project")
+                        alert.informativeText = error.localizedDescription
+                        alert.runModal()
+                    }
+                }))
+        r.register(
+            AppCommand(
                 id: "file.importImage", title: String(localized: "Import Image as Matrix…"),
                 menuPath: ["File"],
                 isEnabled: { _ in

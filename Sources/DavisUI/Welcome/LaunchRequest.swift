@@ -8,6 +8,7 @@ public enum LaunchRequest: Equatable {
     case sample(String)
     case importData
     case tutorial(String)
+    case legacyProject(URL)
 }
 
 /// Bridges Welcome window / menu actions into SwiftUI's `DocumentGroup` new-document
@@ -47,6 +48,11 @@ public final class LaunchCoordinator {
 
     public func startTutorial(id: String) {
         pendingRequest = .tutorial(id)
+        NSDocumentController.shared.newDocument(nil)
+    }
+
+    public func openLegacyProject(_ url: URL) {
+        pendingRequest = .legacyProject(url)
         NSDocumentController.shared.newDocument(nil)
     }
 

@@ -52,6 +52,18 @@ public final class DavisDocument: ReferenceFileDocument {
                 workspace = model
                 return
             }
+        case .legacyProject(let url):
+            if let (loadedState, _) = try? SciprjReader.read(url: url) {
+                project = ProjectModel(state: loadedState)
+                let model = WorkspaceModel()
+                if let firstFig = loadedState.figures.keys.first {
+                    model.open(.figure(firstFig), state: loadedState)
+                } else if let firstTbl = loadedState.tables.keys.first {
+                    model.open(.table(firstTbl), state: loadedState)
+                }
+                workspace = model
+                return
+            }
         case .importData:
             pendingImportSheet = true
         case .empty, .none:

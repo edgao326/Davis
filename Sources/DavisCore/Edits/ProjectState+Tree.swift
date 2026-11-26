@@ -18,6 +18,8 @@ public extension ProjectState {
         Set(folders.values.map { $0.name } + tables.values.map { $0.name } + matrices.values.map { $0.name } + figures.values.map { $0.name } + notes.values.map { $0.name })
     }
     mutating func uniqueName(_ base: String) -> String { Naming.unique(base, existing: allNames()) }
+    public mutating func appendTableNode(_ id: UUID) { try? append(.table(id), to: rootFolder) }
+
     private mutating func append(_ node: NodeRef, to folderID: UUID, at index: Int? = nil) throws {
         guard var folder = folders[folderID] else { throw EditError("That folder does not exist.") }
         let at = min(index ?? folder.children.count, folder.children.count)

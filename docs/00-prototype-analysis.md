@@ -86,7 +86,7 @@ deconvolution; matrix invert, determinant, transpose, mirror.
 Boltzmann, Gauss, GaussAmp, Lorentz, multi-peak, user-defined expressions, compiled plugin
 functions. Three algorithms, four weighting modes. Exact formulas: `reference/legacy/fit-models.md`.
 
-**Formulas.** muParser expressions with 47 functions (`reference/legacy/formula-functions.md`),
+**Formulas.** muParser expressions with 46 functions and a conditional operator (`reference/legacy/formula-functions.md`),
 `col()`, `tablecol()`, `cell()`, row index `i`.
 
 **Scripting.** Python API over tables, matrices, graphs, layers, fits, folders

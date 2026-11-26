@@ -387,7 +387,7 @@ name    := letter or "_" followed by letters, digits, "_"
 - All values are doubles. Comparisons and logic give 1 or 0; anything non-zero is true.
 - NaN in → NaN out (an empty cell stays empty).
 - Constants: `pi`, `PI`, `Pi`, `_pi`; `e`, `E`, `_e`.
-- Functions (47 legacy + helpers): `abs acos acosh asin asinh atan atanh avg bessel_j0 bessel_j1
+- Functions (the 46 legacy functions): `abs acos acosh asin asinh atan atanh avg bessel_j0 bessel_j1
   bessel_jn bessel_jn_zero bessel_y0 bessel_y1 bessel_yn beta ceil cos cosh erf erfc erfz erfq exp
   floor gamma gammaln hazard ln log log10 log2 min max mod pow rint sign sin sinh sqrt sum tan
   tanh w0 wm1`. `log` is base 10; `ln` is natural. `bessel_jn(x, n)` and `bessel_yn(x, n)` take

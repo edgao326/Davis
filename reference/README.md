@@ -12,7 +12,7 @@ here should be edited by an implementer.
 | `legacy/main-window-strings.txt` | Main-window strings in source order: menus, actions, shortcuts, messages | derived |
 | `legacy/main-window-methods.txt` | 417 method names of the main window class | **The dmg**: exported symbols of `Contents/MacOS/scidavis` |
 | `legacy/classes.txt` | 222 application classes with member counts | **The dmg**: exported symbols |
-| `legacy/formula-functions.md` | The 47 formula functions with the legacy descriptions | **The dmg**: translation sources |
+| `legacy/formula-functions.md` | The 46 formula functions and the conditional operator, with the legacy descriptions | **The dmg**: translation sources |
 | `legacy/fit-models.md` | Built-in fit formulas and options | **The dmg**: strings of the executable + translation sources |
 | `legacy/settings-keys.txt` | Preference keys the legacy app stores | **The dmg**: strings of the executable |
 | `legacy/menus-*.menudat` | Exact legacy menu trees (no window / graph active) | Upstream repository, `test/menuData/` |

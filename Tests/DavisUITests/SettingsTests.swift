@@ -3,7 +3,7 @@ import DavisUI
 import Foundation
 import Testing
 
-@Suite("SettingsTests")
+@Suite("SettingsTests", .serialized)
 struct SettingsTests {
     @Test func settingsRoundTripThroughUserDefaults() {
         let suite = "davis.test.settings.\(UUID().uuidString)"

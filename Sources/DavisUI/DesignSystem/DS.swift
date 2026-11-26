@@ -140,6 +140,9 @@ public enum DS {
         public static var dataMeta: NSFont { .systemFont(ofSize: 10) }
         public static var control: NSFont { .systemFont(ofSize: 11) }
         public static var body: NSFont { .systemFont(ofSize: 13) }
+        public static var formula: NSFont {
+            .monospacedSystemFont(ofSize: 12, weight: .regular)
+        }
         public static var icon: NSFont { .systemFont(ofSize: 13) }
     }
 

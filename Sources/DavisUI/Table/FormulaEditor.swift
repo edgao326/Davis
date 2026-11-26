@@ -221,8 +221,7 @@ struct FormulaField: NSViewRepresentable {
         scrollView.hasVerticalScroller = true
         scrollView.borderType = .noBorder
         let textView = NSTextView()
-        textView.font = NSFont.monospacedSystemFont(
-            ofSize: 12, weight: .regular)
+        textView.font = DS.NSFonts.formula
         textView.delegate = context.coordinator
         textView.isRichText = true
         textView.allowsUndo = true

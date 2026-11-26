@@ -145,6 +145,7 @@ public final class GridContainerView: NSView {
         gutter.needsDisplay = true
         body.needsDisplay = true
         delegate?.gridSelectionChanged(self)
+        NSAccessibility.post(element: body, notification: .valueChanged)
     }
 
     /// Scrolls `point` into view.

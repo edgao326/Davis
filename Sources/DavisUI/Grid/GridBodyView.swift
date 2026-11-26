@@ -14,6 +14,29 @@ final class GridBodyView: NSView {
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
 
+    override func isAccessibilityElement() -> Bool { true }
+    override func accessibilityRole() -> NSAccessibility.Role? { .table }
+
+    override func accessibilityLabel() -> String? {
+        guard let source = grid?.dataSource else {
+            return String(localized: "Data grid")
+        }
+        return String(
+            localized: "Data grid, \(source.rowCount) rows by \(source.columnCount) columns")
+    }
+
+    override func accessibilityValue() -> Any? {
+        guard let grid, let source = grid.dataSource,
+            let active = grid.selection.activeCell,
+            active.column >= 0, active.column < source.columnCount,
+            active.row >= 0, active.row < source.rowCount
+        else { return nil }
+        let colName = source.header(active.column).name
+        let text = source.text(row: active.row, column: active.column)
+        let spoken = text.isEmpty ? String(localized: "empty") : text
+        return String(localized: "\(colName), row \(active.row + 1), \(spoken)")
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         guard let grid, let source = grid.dataSource else {
             DS.NSColors.textBackground.setFill()

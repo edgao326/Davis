@@ -55,6 +55,10 @@ public final class WorkspaceModel {
     public var figureSelection: ElementRef = .figure
     /// Active X data range per figure, set by the Range tool and offered to analyses.
     public var figureRanges: [UUID: FigureDataRange] = [:]
+    /// Active uncommitted analysis draft shown in the Analysis inspector tab.
+    public var analysisDraft: AnalysisDraft?
+    /// Non-committed preview curve overlay drawn on the active figure canvas.
+    public var analysisPreview: AnalysisPreviewData?
     /// Actions exposed by the focused figure editor (zoom, rescale).
     public var figureActions: FigureActions?
     /// Cursor coordinates in data units when hovering a figure plot area.

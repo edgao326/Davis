@@ -116,7 +116,7 @@ private let registry = CommandRegistry.standard
 }
 
 @Test func laterPartCommandsAreAbsent() {
-    let bannedMenus = ["Analysis", "Script", "Tools"]
+    let bannedMenus = ["Script", "Tools"]
     for command in registry.commands {
         #expect(
             !bannedMenus.contains(command.topMenu),
@@ -130,7 +130,7 @@ private let registry = CommandRegistry.standard
 }
 
 @Test func menuPathsAreKnown() {
-    let menus = ["File", "Edit", "View", "Table", "Matrix", "Plot", "Figure", "Window", "Help"]
+    let menus = ["File", "Edit", "View", "Table", "Matrix", "Plot", "Figure", "Analysis", "Window", "Help"]
     for command in registry.commands {
         #expect(
             menus.contains(command.topMenu),

@@ -186,7 +186,7 @@ public struct ProjectWindow: View {
                     get: { workspace.activeTool },
                     set: { workspace.activeTool = $0 })
             ) {
-                ForEach(CanvasToolKind.allCases) { tool in
+                ForEach(CanvasToolKind.toolbarTools) { tool in
                     Image(systemName: tool.symbol)
                         .help(tool.title)
                         .tag(tool)

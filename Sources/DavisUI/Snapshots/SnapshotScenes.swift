@@ -15,6 +15,9 @@ public enum SnapshotScenes {
         "figure-inspector-figure", "figure-inspector-axes",
         "figure-inspector-series", "figure-inspector-text",
         "plot-gallery", "figure-two-axes", "figure-panels",
+        "analysis-gauss", "analysis-custom-fit",
+        "analysis-multipeak", "analysis-fft-filter",
+        "results-fit-card",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
@@ -97,6 +100,16 @@ public enum SnapshotScenes {
             return (AnyView(ProjectWindow(document: figureTwoAxesDocument())), defaultSize)
         case "figure-panels":
             return (AnyView(ProjectWindow(document: figurePanelsDocument())), defaultSize)
+        case "analysis-gauss":
+            return (AnyView(analysisGaussSnapshotView()), CGSize(width: 1080, height: 720))
+        case "analysis-custom-fit":
+            return (AnyView(analysisCustomFitSnapshotView()), CGSize(width: 300, height: 620))
+        case "analysis-multipeak":
+            return (AnyView(analysisMultipeakSnapshotView()), CGSize(width: 300, height: 620))
+        case "analysis-fft-filter":
+            return (AnyView(analysisFFTFilterSnapshotView()), CGSize(width: 300, height: 620))
+        case "results-fit-card":
+            return (AnyView(resultsFitCardSnapshotView()), CGSize(width: 720, height: 220))
         default:
             return nil
         }

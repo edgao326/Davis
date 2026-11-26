@@ -40,6 +40,22 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
         tools[.text] = TextTool(context: self)
         tools[.line] = LineAnnotationTool(arrowHead: false, context: self)
         tools[.arrow] = LineAnnotationTool(arrowHead: true, context: self)
+        tools[.peakPicker] = PeakPickerTool(context: self) { [weak self] centres in
+            guard let self else { return }
+            if !centres.isEmpty, let draft = self.workspace.analysisDraft,
+                case .fit(var fit) = draft.spec
+            {
+                fit.centres = centres
+                draft.spec = .fit(fit)
+            }
+            self.workspace.activeTool = .pointer
+        }
+        tools[.translateVertical] = TranslateTool(context: self, vertical: true) { [weak self] in
+            self?.workspace.activeTool = .pointer
+        }
+        tools[.translateHorizontal] = TranslateTool(context: self, vertical: false) { [weak self] in
+            self?.workspace.activeTool = .pointer
+        }
         rebuildSceneIfNeeded()
     }
 
@@ -211,7 +227,31 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
         CGSceneRenderer.draw(scene, in: ctx)
 
         // Tool overlay (selection outline, zoom rect, data reader, range markers, draft line).
-        let overlayItems = activeTool.overlay()
+        var overlayItems = activeTool.overlay()
+        if let preview = workspace.analysisPreview, preview.figureID == figureID,
+            !preview.points.isEmpty, let geom = scene.layers.first
+        {
+            var path = ScenePath()
+            var started = false
+            for pt in preview.points {
+                guard let px = geom.bottomMap.toPlot(pt.0), let py = geom.leftMap.toPlot(pt.1) else {
+                    started = false
+                    continue
+                }
+                let p = CGPoint(x: px, y: py)
+                if !started {
+                    path.move(to: p)
+                    started = true
+                } else {
+                    path.line(to: p)
+                }
+            }
+            overlayItems.append(
+                SceneItem(
+                    element: .figure,
+                    shape: .path(path),
+                    stroke: StrokeStyle(color: FigureTheme.plain.ink, width: 1.25, dash: .dashed)))
+        }
         if !overlayItems.isEmpty {
             let overlayScene = DavisPlot.Scene(size: scene.size, items: overlayItems, layers: scene.layers)
             CGSceneRenderer.draw(overlayScene, in: ctx)

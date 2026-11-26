@@ -14,6 +14,14 @@ public enum CanvasToolKind: String, CaseIterable, Identifiable {
     case text
     case line
     case arrow
+    case peakPicker
+    case translateVertical
+    case translateHorizontal
+
+    /// The 8 primary tools shown in the toolbar segmented control.
+    public static var toolbarTools: [CanvasToolKind] {
+        [.pointer, .zoom, .pan, .dataReader, .range, .text, .line, .arrow]
+    }
 
     public var id: String { rawValue }
 
@@ -27,6 +35,9 @@ public enum CanvasToolKind: String, CaseIterable, Identifiable {
         case .text: return String(localized: "Text")
         case .line: return String(localized: "Line")
         case .arrow: return String(localized: "Arrow")
+        case .peakPicker: return String(localized: "Pick Centres")
+        case .translateVertical: return String(localized: "Translate Vertical")
+        case .translateHorizontal: return String(localized: "Translate Horizontal")
         }
     }
 
@@ -40,6 +51,9 @@ public enum CanvasToolKind: String, CaseIterable, Identifiable {
         case .text: return "textformat"
         case .line: return "line.diagonal"
         case .arrow: return "arrow.up.right"
+        case .peakPicker: return "target"
+        case .translateVertical: return "arrow.up.and.down"
+        case .translateHorizontal: return "arrow.left.and.right"
         }
     }
 }

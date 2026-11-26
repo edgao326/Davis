@@ -52,9 +52,22 @@ public struct PanelView: View {
                 } else {
                     LazyVStack(alignment: .leading, spacing: DS.Space.s) {
                         ForEach(filteredCards) { card in
-                            ResultCardRow(card: card) {
-                                deleteCard(card)
-                            }
+                            ResultCardRow(
+                                card: card,
+                                onEditAnalysis: card.derivation.flatMap { did in
+                                    guard let d = project.state.derivations[did] else { return nil }
+                                    return {
+                                        let figID: UUID? = {
+                                            if case .figure(let id) = workspace.activeItem { return id }
+                                            return nil
+                                        }()
+                                        workspace.analysisDraft = AnalysisDraft.from(derivation: d, targetFigureID: figID)
+                                        workspace.inspectorVisible = true
+                                        workspace.inspectorTab = "Analysis"
+                                    }
+                                },
+                                onDelete: { deleteCard(card) }
+                            )
                         }
                     }
                     .padding(DS.Space.m)
@@ -129,6 +142,7 @@ public struct PanelView: View {
 /// and hover/context actions for Copy / Copy as Markdown / Copy as LaTeX / Delete.
 struct ResultCardRow: View {
     let card: ResultCard
+    let onEditAnalysis: (() -> Void)?
     let onDelete: () -> Void
 
     @State private var hovered = false
@@ -163,6 +177,10 @@ struct ResultCardRow: View {
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card))
         .onHover { hovered = $0 }
         .contextMenu {
+            if let onEditAnalysis {
+                Button(String(localized: "Edit Analysis"), action: onEditAnalysis)
+                Divider()
+            }
             Button(String(localized: "Copy")) { copy(ResultFormatter.plainText(card)) }
             Button(String(localized: "Copy as Markdown")) { copy(ResultFormatter.markdown(card)) }
             Button(String(localized: "Copy as LaTeX")) { copy(ResultFormatter.latex(card)) }
@@ -188,6 +206,9 @@ struct ResultCardRow: View {
 
     private var hoverActions: some View {
         HStack(spacing: DS.Space.s) {
+            if let onEditAnalysis {
+                Button(String(localized: "Edit Analysis"), action: onEditAnalysis)
+            }
             Button(String(localized: "Copy")) { copy(ResultFormatter.plainText(card)) }
             Button(String(localized: "Markdown")) { copy(ResultFormatter.markdown(card)) }
             Button(String(localized: "LaTeX")) { copy(ResultFormatter.latex(card)) }

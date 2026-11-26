@@ -8,6 +8,7 @@ public enum SettingsPane: String, Hashable {
     case general
     case tables
     case figures
+    case fitting
 }
 
 /// Standard macOS Settings window content (UI §17, part-2 M7).
@@ -39,6 +40,12 @@ public struct SettingsView: View {
                     Label(String(localized: "Figures"), systemImage: "chart.xyaxis.line")
                 }
                 .tag(SettingsPane.figures)
+
+            FittingSettingsPane(settings: settings)
+                .tabItem {
+                    Label(String(localized: "Fitting"), systemImage: "function")
+                }
+                .tag(SettingsPane.fitting)
         }
         .frame(width: DS.Size.settingsWidth, height: DS.Size.settingsHeight)
     }
@@ -225,6 +232,46 @@ private struct FiguresSettingsPane: View {
                 .frame(width: 120)
             }
 
+            Spacer()
+        }
+        .padding(DS.Space.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+private struct FittingSettingsPane: View {
+    @Bindable var settings: AppSettings
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.l) {
+            settingsRow(String(localized: "Algorithm")) {
+                Picker("", selection: $settings.defaultFitAlgorithm) {
+                    Text(String(localized: "Scaled L-M")).tag("scaledLM")
+                    Text(String(localized: "Unscaled L-M")).tag("unscaledLM")
+                    Text(String(localized: "Nelder-Mead")).tag("nelderMead")
+                }
+                .labelsHidden()
+                .controlSize(.small)
+                .frame(width: 160)
+            }
+            settingsRow(String(localized: "Tolerance")) {
+                TextField("", value: $settings.defaultFitTolerance, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .frame(width: 100)
+            }
+            settingsRow(String(localized: "Max iterations")) {
+                TextField("", value: $settings.defaultFitMaxIterations, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .frame(width: 100)
+            }
+            settingsRow(String(localized: "Curve points")) {
+                TextField("", value: $settings.defaultFitCurvePoints, format: .number)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .frame(width: 100)
+            }
             Spacer()
         }
         .padding(DS.Space.xl)

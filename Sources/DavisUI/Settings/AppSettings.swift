@@ -52,10 +52,22 @@ public final class AppSettings {
     public var defaultFigureTheme: String = "Plain" {
         didSet { save() }
     }
-    public var defaultFigureSizePreset: String = "defaultSize" {
+    public var defaultFigureSizePreset: String = "Default" {
         didSet { save() }
     }
     public var defaultExportDPI: Int = 300 {
+        didSet { save() }
+    }
+    public var defaultFitAlgorithm: String = "scaledLM" {
+        didSet { save() }
+    }
+    public var defaultFitTolerance: Double = 1e-4 {
+        didSet { save() }
+    }
+    public var defaultFitMaxIterations: Int = 1000 {
+        didSet { save() }
+    }
+    public var defaultFitCurvePoints: Int = 100 {
         didSet { save() }
     }
 

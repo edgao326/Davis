@@ -19,13 +19,14 @@ public enum ProjectCodec {
 
     public static func encode(
         _ state: ProjectState,
-        workspace: WorkspaceState
+        workspace: WorkspaceState,
+        savedDate: Date = Date()
     ) throws -> [String: Data] {
         var files: [String: Data] = [:]
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        let manifest = Manifest(saved: ISO8601DateFormatter().string(from: Date()))
+        let manifest = Manifest(saved: ISO8601DateFormatter().string(from: savedDate))
         files["manifest.json"] = try encoder.encode(manifest)
         files["workspace.json"] = try encoder.encode(workspace)
         let box = CodecDataFiles()
@@ -69,9 +70,10 @@ public enum ProjectCodec {
 
     public static func write(
         _ state: ProjectState, workspace: WorkspaceState,
-        to url: URL
+        to url: URL,
+        savedDate: Date = Date()
     ) throws {
-        let files = try encode(state, workspace: workspace)
+        let files = try encode(state, workspace: workspace, savedDate: savedDate)
         let fm = FileManager.default
         try fm.createDirectory(
             at: url.appendingPathComponent("data"),

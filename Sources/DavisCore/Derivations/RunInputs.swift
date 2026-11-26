@@ -15,10 +15,12 @@ extension DerivationEngine {
             guard let column = table.columns.first(where: { $0.id == id }) else {
                 throw EditError("Column '\(names[id] ?? "?")' no longer exists.")
             }
-            guard case .number(let a) = column.values else {
+            switch column.values {
+            case .number(let a), .date(let a):
+                return a
+            case .text:
                 throw EditError("Column '\(column.name)' is not numeric.")
             }
-            return a
         }
         let y = try numbers(range.y)
         let x = try range.x.map { try numbers($0) }

@@ -17,6 +17,37 @@ public struct ProjectState: Codable, Equatable {
         rootFolder = root.id
         folders[root.id] = root
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case formatVersion, rootFolder, folders, tables, matrices, figures, notes, derivations, results, themes
+    }
+
+    /// Encodes all `[UUID: T]` dictionaries sorted by UUID string so `project.json` is
+    /// byte-deterministic while remaining 100% compatible with synthesized `init(from:)`.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(formatVersion, forKey: .formatVersion)
+        try c.encode(rootFolder, forKey: .rootFolder)
+        try encodeSorted(folders, forKey: .folders, into: &c)
+        try encodeSorted(tables, forKey: .tables, into: &c)
+        try encodeSorted(matrices, forKey: .matrices, into: &c)
+        try encodeSorted(figures, forKey: .figures, into: &c)
+        try encodeSorted(notes, forKey: .notes, into: &c)
+        try encodeSorted(derivations, forKey: .derivations, into: &c)
+        try c.encode(results, forKey: .results)
+        try c.encode(themes, forKey: .themes)
+    }
+
+    private func encodeSorted<V: Encodable>(
+        _ dict: [UUID: V], forKey key: CodingKeys,
+        into container: inout KeyedEncodingContainer<CodingKeys>
+    ) throws {
+        var u = container.nestedUnkeyedContainer(forKey: key)
+        for (k, v) in dict.sorted(by: { $0.key.uuidString < $1.key.uuidString }) {
+            try u.encode(k)
+            try u.encode(v)
+        }
+    }
 }
 
 public struct Folder: Codable, Equatable {

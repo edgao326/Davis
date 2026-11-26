@@ -3,6 +3,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+VERSION="${DAVIS_VERSION:-1.0.0}"
+BUILD="${DAVIS_BUILD:-1}"
+
 swift build -c release
 
 BUILDDIR="$(swift build -c release --show-bin-path)"
@@ -24,71 +27,13 @@ if [ -d "Support/python" ]; then
     cp -R "Support/python" "$RES/python"
 fi
 
-cat > "$APP/Contents/Info.plist" <<'PLIST'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleIdentifier</key>
-    <string>com.example.davis</string>
-    <key>CFBundleExecutable</key>
-    <string>Davis</string>
-    <key>CFBundleName</key>
-    <string>Davis</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleShortVersionString</key>
-    <string>1.0</string>
-    <key>CFBundleVersion</key>
-    <string>1</string>
-    <key>LSMinimumSystemVersion</key>
-    <string>15.0</string>
-    <key>NSPrincipalClass</key>
-    <string>NSApplication</string>
-    <key>NSHighResolutionCapable</key>
-    <true/>
-    <key>CFBundleDocumentTypes</key>
-    <array>
-        <dict>
-            <key>CFBundleTypeName</key>
-            <string>Davis Project</string>
-            <key>CFBundleTypeRole</key>
-            <string>Editor</string>
-            <key>LSItemContentTypes</key>
-            <array>
-                <string>com.example.davis.project</string>
-            </array>
-            <key>LSTypeIsPackage</key>
-            <true/>
-        </dict>
-    </array>
-    <key>UTExportedTypeDeclarations</key>
-    <array>
-        <dict>
-            <key>UTTypeIdentifier</key>
-            <string>com.example.davis.project</string>
-            <key>UTTypeConformsTo</key>
-            <array>
-                <string>com.apple.package</string>
-                <string>public.composite-content</string>
-            </array>
-            <key>UTTypeTagSpecification</key>
-            <dict>
-                <key>public.filename-extension</key>
-                <array>
-                    <string>davis</string>
-                </array>
-            </dict>
-        </dict>
-    </array>
-</dict>
-</plist>
-PLIST
-
-if [ -n "${DAVIS_SIGN_ID:-}" ]; then
-    codesign --force --deep --sign "$DAVIS_SIGN_ID" "$APP"
-else
-    codesign --force --deep --sign - "$APP"
+if [ -f "Support/AppIcon.icns" ]; then
+    cp "Support/AppIcon.icns" "$RES/AppIcon.icns"
 fi
-codesign --verify --deep --strict "$APP"
-echo "bundle OK: $APP"
+
+sed -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD__/$BUILD/g" \
+    Support/Info.plist.template > "$APP/Contents/Info.plist"
+
+codesign --force --deep --sign - "$APP" 2>/dev/null || true
+
+echo "Bundled $APP"

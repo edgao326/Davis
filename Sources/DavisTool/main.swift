@@ -359,7 +359,7 @@ func renderCommand(_ args: [String]) {
 }
 
 let args = CommandLine.arguments
-if args.count < 2 { fail("usage: DavisTool <demo|import|info|bench|render|gallery|make-samples|docs>") }
+if args.count < 2 { fail("usage: DavisTool <demo|import|info|bench|render|gallery|make-samples|docs|make-icon>") }
 switch args[1] {
 case "demo": demo()
 case "bench": bench()
@@ -369,5 +369,6 @@ case "render": renderCommand(args)
 case "gallery": galleryCommand(args)
 case "make-samples": makeSamplesCommand(args)
 case "docs": docsCommand(args)
+case "make-icon": IconCommand.run(args)
 default: fail("unknown subcommand")
 }

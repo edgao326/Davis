@@ -16,6 +16,10 @@ Updated by whoever is implementing. Keep it short and factual.
 | 1 | M7 Files | done | (this round) | Rework: ProjectCodec package layout (manifest/project/workspace/data files; columns/matrices encode {kind,file,count} refs via userInfo box; version refusal; missing data -> empty column + warning). TextImporter all §9.2 rules; TextExporter CSV/TSV; LatexTable. |
 | 1 | M8 Command-line tool | done | (this round) | demo output equals §3 exactly; import/info verified (81 rows x 2 cols on D_exp CSV); bench below. |
 
+| 2 | M0 Document and launch | done | (this round) | .davis package document (ReferenceFileDocument + ProjectCodec), untitled project at launch, --selftest / --selftest-save / --snapshot flag dispatch, DebugEventLog open check: `opened roundtrip tables=1`. |
+| 2 | M1 App shell | done | (this round) | Window shell (toolbar, sidebar, tab strip, two panes, inspector, Results panel, status bar), WorkspaceState panes/tabs/visibility Codable, WorkspaceModel + ProjectModel @Observable, EditorRegistry with read-only stand-in editors, DS tokens, snapshot scenes + Scripts/snap.sh, 8 PNGs visually checked against UI §20 and mockups. |
+| 2 | M2 Command system | done | (this round) | AppCommand/CommandRegistry/CommandRunner, menus generated from the registry (this-part items only), command palette with FuzzyMatcher, disabled reasons per UI §15, ShortcutsWindow. Close Tab on ⌘W (system Close replaced via .saveItem group). |
+
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 
 ## Deviations
@@ -27,6 +31,12 @@ The architecture says “47 legacy” formula functions, but `reference/legacy/f
 ProjectCodec shape: `[UUID: T]` dictionaries encode as flat alternating `[key, value, ...]` arrays in project.json (Swift synthesis); the codec replaces `values` inside that shape rather than re-keying to objects — the package layout and `{kind,file,count}` references are as specified.
 
 Interpolate/integrate `from`/`to`/`points` produce a uniform grid (architecture §6); the golden interpolation `query_x` values are checked through a 0.01-step grid that contains them.
+
+Part 2, M0-M2 platform adaptations (implementation details, no spec change):
+- `@FocusedSceneValue`/`FocusedSceneValues` do not exist in this SDK; `@FocusedValue`/`FocusedValues` used instead.
+- `shell-min-size` scene shows two panes with the inspector collapsed: sidebar (220) + inspector (280) + editor minimums exceed the 960 pt minimum window width, so a minimized window cannot keep the inspector open. The scene still exercises the 960x600 minimum.
+- `CommandsBuilder` allows ~11 elements; `DavisCommands.body` is split into nested `Commands` structs to stay under the cap.
+- swift-testing `.serialized` on a standalone test function is a no-op (emits a warning); the Process-spawning flag test lives in a `@Suite(.serialized)` wrapper so it does not race the parallel runner.
 
 ## Bench (DavisTool bench, release, arm64)
 

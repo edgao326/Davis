@@ -1,41 +1,201 @@
-import Foundation
-import DavisNumerics
 import DavisCore
 import DavisIO
+import DavisNumerics
+import Foundation
 
-func fail(_ message:String)->Never{FileHandle.standardError.write(Data((message+"\n").utf8));exit(1)}
-func six(_ x:Double)->String{String(format:"%.6g",x)}
-func demo(){
-    let s=ReferenceData.S03();let p=Fitting.polynomial(x:s.x,y:s.y,sigma:nil,order:2,errorScaling:.scaled)
+func fail(_ message: String) -> Never {
+    FileHandle.standardError.write(Data((message + "\n").utf8))
+    exit(1)
+}
+
+func six(_ x: Double) -> String {
+    String(format: "%.6g", x)
+}
+
+func demo() {
+    let s = ReferenceData.S03()
+    let p = Fitting.polynomial(x: s.x, y: s.y, sigma: nil, order: 2, errorScaling: .scaled)
     print("Polynomial fit (order 2) of S03")
-    for pair in zip(["a0","a1","a2"],zip(p.parameters,p.errors)){print("  \(pair.0) = \(six(pair.1.0)) ± \(six(pair.1.1))")}
-    print("  chi2/dof = \(six(p.chi2/Double(p.dof)))   R2 = \(six(p.r2))")
-    let d=ReferenceData.D_exp();let model=BuiltinModel.expDecay1.model();let initial=InitialGuess.guess(for:.expDecay1,x:d.x,y:d.y)
-    let f=Fitting.fit(FitProblem(x:d.x,y:d.y,model:model,initial:initial),FitOptions(tolerance:1e-12,maxIterations:10000,errorScaling:.scaled))
+    for pair in zip(["a0", "a1", "a2"], zip(p.parameters, p.errors)) {
+        print("  \(pair.0) = \(six(pair.1.0)) ± \(six(pair.1.1))")
+    }
+    print("  chi2/dof = \(six(p.chi2 / Double(p.dof)))   R2 = \(six(p.r2))")
+    let d = ReferenceData.D_exp()
+    let model = BuiltinModel.expDecay1.model()
+    let initial = InitialGuess.guess(for: .expDecay1, x: d.x, y: d.y)
+    let f = Fitting.fit(
+        FitProblem(x: d.x, y: d.y, model: model, initial: initial),
+        FitOptions(
+            tolerance: 1e-12, maxIterations: 10000,
+            errorScaling: .scaled))
     print("Exponential decay fit of D_exp")
-    for pair in zip(model.parameterNames,zip(f.parameters,f.errors)){print("  \(pair.0) = \(six(pair.1.0)) ± \(six(pair.1.1))")}
-    print("  chi2/dof = \(six(f.chi2/Double(f.dof)))   R2 = \(six(f.r2))")
+    for pair in zip(model.parameterNames, zip(f.parameters, f.errors)) {
+        print("  \(pair.0) = \(six(pair.1.0)) ± \(six(pair.1.1))")
+    }
+    print("  chi2/dof = \(six(f.chi2 / Double(f.dof)))   R2 = \(six(f.r2))")
 }
-func bench(){
-    let clock=ContinuousClock();var x=(0..<10000).map{Double($0)*0.01},y=x.map{sin($0)}
-    var t=clock.now;_=FFT.transform(re:y,im:[Double](repeating:0,count:y.count),inverse:false);print("fft10000: \(clock.now-t)")
-    t=clock.now;for _ in 0..<100{_=Calculus.differentiate(x:x,y:y)};print("differentiate100x10000: \(clock.now-t)")
-    t=clock.now;for _ in 0..<100{_=Smoothing.movingAverage(y,points:11)};print("smooth100x10000: \(clock.now-t)")
+
+func importCommand(_ args: [String]) {
+    guard args.count >= 3,
+        let outIndex = args.firstIndex(of: "--out"), outIndex + 1 < args.count
+    else {
+        fail("usage: DavisTool import <file> --out <project.davis>")
+    }
+    let input = URL(fileURLWithPath: args[2])
+    guard let data = try? Data(contentsOf: input) else { fail("cannot read input") }
+    let options = TextImporter.detect(data)
+    let imported: ImportedTable
+    do {
+        imported = try TextImporter.read(data, options: options)
+    } catch {
+        fail("cannot import input")
+    }
+    var state = ProjectState()
+    let name = input.deletingPathExtension().lastPathComponent
+    do {
+        let id = try state.addTable(name: name, rows: imported.rowCount, columns: 0)
+        state.tables[id]?.columns = imported.columns.map { $0.column }
+    } catch {
+        fail("cannot create table")
+    }
+    let out = URL(fileURLWithPath: args[outIndex + 1])
+    do {
+        try ProjectCodec.write(state, workspace: WorkspaceState(), to: out)
+    } catch {
+        fail("cannot write project")
+    }
+    print("Imported \(imported.rowCount) rows, \(imported.columns.count) columns -> \(out.path)")
 }
-let args=CommandLine.arguments
-if args.count<2{fail("usage: DavisTool <demo|import|info|bench>")}
-switch args[1]{
-case "demo":demo()
-case "bench":bench()
-case "import":
-    guard args.count>=4,let outIndex=args.firstIndex(of:"--out"),outIndex+1<args.count else{fail("usage: DavisTool import <file> --out <project.davis>")}
-    let text=try?String(contentsOfFile:args[2],encoding:.utf8);guard let text else{fail("cannot read input")}
-    guard var table=try?TextImporter.importTable(text,name:URL(fileURLWithPath:args[2]).deletingPathExtension().lastPathComponent)else{fail("cannot import input")}
-    table.id=UUID();var project=ProjectState();project.tables[table.id]=table;try?project.appendTableNode(table.id)
-    do{try ProjectCodec.save(project,to:URL(fileURLWithPath:args[outIndex+1]))}catch{fail("cannot write project")}
-case "info":
-    guard args.count>=3,let result=try?ProjectCodec.load(URL(fileURLWithPath:args[2]))else{fail("cannot read project")}
-    print("tables: \(result.state.tables.count)  matrices: \(result.state.matrices.count)  figures: \(result.state.figures.count)")
-    for w in result.warnings{print("warning: \(w)")}
-default:fail("unknown subcommand")
+
+func info(_ args: [String]) {
+    guard args.count >= 3 else { fail("usage: DavisTool info <project.davis>") }
+    let loaded: (state: ProjectState, workspace: WorkspaceState, warnings: [String])
+    do {
+        loaded = try ProjectCodec.read(from: URL(fileURLWithPath: args[2]))
+    } catch {
+        fail("cannot read project")
+    }
+    let state = loaded.state
+    print(
+        "items: \(state.tables.count) tables, \(state.matrices.count) matrices, "
+            + "\(state.figures.count) figures, \(state.notes.count) notes")
+    for table in state.tables.values.sorted(by: { $0.name < $1.name }) {
+        print("  table \(table.name): \(table.rowCount) rows x \(table.columns.count) columns")
+        for column in table.columns {
+            let kind: String
+            switch column.values {
+            case .number: kind = "number"
+            case .date: kind = "date"
+            case .text: kind = "text"
+            }
+            print("    \(column.name) (\(column.role.rawValue), \(kind))")
+        }
+    }
+    for d in state.derivations.values.sorted(by: { $0.name < $1.name }) {
+        let status: String
+        switch d.status {
+        case .ok: status = "ok"
+        case .failed(let message): status = "failed: \(message)"
+        }
+        print("  analysis \(d.name): \(status)")
+    }
+    for warning in loaded.warnings {
+        print("warning: \(warning)")
+    }
+}
+
+func bench() {
+    let clock = ContinuousClock()
+    func timed(_ body: () -> Void) -> Double {
+        let start = clock.now
+        body()
+        let d = clock.now - start
+        return Double(d.components.seconds) + Double(d.components.attoseconds) / 1e18
+    }
+    var rows: [(name: String, budget: Double, measured: Double)] = []
+
+    // Formula recompute over 1,000,000 rows.
+    var state = ProjectState()
+    let tableID = (try? state.addTable(name: "B", rows: 1_000_000, columns: 2)) ?? UUID()
+    if let t = state.tables[tableID] {
+        state.tables[tableID]?.columns[0].values = .number((0..<1_000_000).map(Double.init))
+        _ = try? state.addDerivation(
+            name: "f",
+            spec: .columnFormula(
+                .init(table: tableID, column: t.columns[1].id, expression: "col(\"1\")*2")))
+    }
+    DerivationEngine.update(&state)
+    state.tables[tableID]?.columns[0].revision += 1
+    let formulaTime = timed { DerivationEngine.update(&state) }
+    rows.append(("Formula recompute, 1,000,000 rows", 0.5, formulaTime))
+
+    // Nonlinear fit: 100,000 points, 4 parameters.
+    let n = 100_000
+    let fx = (0..<n).map { Double($0) * 0.0001 - 5 }
+    let fy = fx.map { 1 + 10 * sqrt(2 / .pi) / 1.5 * exp(-2 * pow(($0 - 0.5) / 1.5, 2)) }
+    var fitState = ProjectState()
+    let fitTable = (try? fitState.addTable(name: "F", rows: n, columns: 2)) ?? UUID()
+    if let t = fitState.tables[fitTable] {
+        fitState.tables[fitTable]?.columns[0].values = .number(fx)
+        fitState.tables[fitTable]?.columns[1].values = .number(fy)
+        let spec = FitSpec(
+            input: .init(
+                table: fitTable, x: t.columns[0].id,
+                y: t.columns[1].id),
+            model: .gauss)
+        _ = try? fitState.addDerivation(name: "fit", spec: .fit(spec))
+    }
+    let fitTime = timed { DerivationEngine.update(&fitState) }
+    rows.append(("Nonlinear fit, 100,000 points, 4 parameters", 0.5, fitTime))
+
+    // FFT of 1,048,576 points.
+    let fftN = 1_048_576
+    let signal = (0..<fftN).map { sin(Double($0) * 0.01) + sin(Double($0) * 0.05) }
+    let fftTime = timed {
+        _ = FFT.transform(re: signal, im: [Double](repeating: 0, count: fftN), inverse: false)
+    }
+    rows.append(("FFT, 1,048,576 points", 0.2, fftTime))
+
+    // Paste 100,000 x 10 cells.
+    var pasteState = ProjectState()
+    let pasteTable = (try? pasteState.addTable(name: "P", rows: 1, columns: 1)) ?? UUID()
+    let block = [[String]](repeating: [String](repeating: "1.5", count: 10), count: 100_000)
+    let pasteTime = timed {
+        try? pasteState.paste(table: pasteTable, at: (row: 0, column: 0), rows: block)
+    }
+    rows.append(("Paste 100,000 x 10 cells", 1.0, pasteTime))
+
+    // Encode + decode a project of 50 tables x 10,000 rows.
+    var big = ProjectState()
+    for i in 0..<50 {
+        if let id = try? big.addTable(name: "T\(i)", rows: 10_000, columns: 2) {
+            big.tables[id]?.columns[0].values = .number([Double](repeating: 1.5, count: 10_000))
+            big.tables[id]?.columns[1].values = .number([Double](repeating: 2.5, count: 10_000))
+        }
+    }
+    let codecTime = timed {
+        if let files = try? ProjectCodec.encode(big, workspace: WorkspaceState()) {
+            _ = try? ProjectCodec.decode(files)
+        }
+    }
+    rows.append(("Encode+decode, 50 tables x 10,000 rows", 1.0, codecTime))
+
+    print("operation                                        budget   measured   status")
+    for row in rows {
+        let status = row.measured <= row.budget ? "ok" : "MISS"
+        print(
+            row.name.padding(toLength: 48, withPad: " ", startingAt: 0)
+                + String(format: "%6.2f", row.budget) + "s   "
+                + String(format: "%7.3f", row.measured) + "s   " + status)
+    }
+}
+
+let args = CommandLine.arguments
+if args.count < 2 { fail("usage: DavisTool <demo|import|info|bench>") }
+switch args[1] {
+case "demo": demo()
+case "bench": bench()
+case "import": importCommand(args)
+case "info": info(args)
+default: fail("unknown subcommand")
 }

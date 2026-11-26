@@ -1,0 +1,61 @@
+import DavisCore
+import SwiftUI
+
+/// The inspector column: a tab control showing only the tabs the focused
+/// editor provides, then the tab's content (UI §8.4).
+public struct InspectorHost: View {
+    @Bindable var workspace: WorkspaceModel
+    let project: ProjectModel
+
+    public var body: some View {
+        VStack(spacing: 0) {
+            let tabs = currentTabs()
+            if tabs.isEmpty {
+                EmptyView()
+            } else {
+                Picker(String(localized: "Inspector scope"), selection: $workspace.inspectorTab) {
+                    ForEach(tabs, id: \.self) { tab in
+                        Text(tab).tag(tab)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .controlSize(.small)
+                .padding(DS.Space.m)
+                ScrollView {
+                    VStack(spacing: DS.Space.m) {
+                        inspectorContent(tabs: tabs)
+                    }
+                    .padding(.vertical, DS.Space.s)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(DS.controlBackground)
+        .onAppear { syncTab(tabs: currentTabs()) }
+        .onChange(of: workspace.activeItem) { syncTab(tabs: currentTabs()) }
+    }
+
+    private func currentTabs() -> [String] {
+        guard let node = workspace.activeItem,
+            let registration = EditorRegistry.registration(for: node)
+        else { return [] }
+        return registration.inspectorTabs
+    }
+
+    private func syncTab(tabs: [String]) {
+        if !tabs.contains(workspace.inspectorTab), let first = tabs.first {
+            workspace.inspectorTab = first
+        }
+    }
+
+    @ViewBuilder
+    private func inspectorContent(tabs: [String]) -> some View {
+        if let node = workspace.activeItem,
+            let registration = EditorRegistry.registration(for: node)
+        {
+            registration.inspector(workspace.inspectorTab, node, project)
+        }
+    }
+}

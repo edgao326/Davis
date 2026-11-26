@@ -1,0 +1,192 @@
+import DavisCore
+import SwiftUI
+
+/// One document window (UI §3): sidebar │ detail, right inspector column,
+/// bottom results panel, status bar. All mutations go through
+/// `ProjectModel.perform` or commands.
+public struct ProjectWindow: View {
+    let document: DavisDocument
+    /// Snapshot scenes can open the palette with a query pre-filled.
+    let paletteQuery: String
+    @State var palettePresented = false
+    @Environment(\.openWindow) private var openWindow
+
+    public init(document: DavisDocument, paletteQuery: String? = nil) {
+        self.document = document
+        self.paletteQuery = paletteQuery ?? ""
+        _palettePresented = State(initialValue: paletteQuery != nil)
+    }
+
+    var project: ProjectModel { document.project }
+    var workspace: WorkspaceModel { document.workspace }
+
+    var context: CommandContext {
+        CommandContext(
+            project: project, workspace: workspace,
+            window: document.window,
+            showPalette: { palettePresented = true },
+            openShortcuts: { openWindow(id: "keyboard-shortcuts") })
+    }
+
+    public var body: some View {
+        NavigationSplitView(
+            columnVisibility: sidebarVisibility,
+            sidebar: {
+                SidebarView(
+                    workspace: workspace, project: project,
+                    onNew: { run("file.newTable") }
+                )
+                .navigationSplitViewColumnWidth(
+                    min: 180, ideal: 220, max: 320)
+            },
+            detail: {
+                VStack(spacing: 0) {
+                    EditorArea(
+                        workspace: workspace, project: project,
+                        onNew: { run("file.newTable") },
+                        onImport: { run("file.importData") })
+                    if workspace.panelVisible {
+                        PanelView(workspace: workspace, project: project)
+                    }
+                    StatusBar(workspace: workspace, project: project)
+                }
+            }
+        )
+        .inspector(isPresented: inspectorVisible) {
+            InspectorHost(workspace: workspace, project: project)
+                .inspectorColumnWidth(min: 260, ideal: 280, max: 360)
+        }
+        .overlay(alignment: .top) {
+            if palettePresented {
+                CommandPalette(
+                    presented: $palettePresented,
+                    context: context, query: paletteQuery
+                )
+                .padding(.top, 60)
+            }
+        }
+        .background(WindowAccessor(document: document))
+        .toolbar { toolbar }
+        .focusedSceneValue(\.commandContext, context)
+        .onAppear {
+            CommandRunner.contextProvider = { context }
+        }
+    }
+
+    private var sidebarVisibility: Binding<NavigationSplitViewVisibility> {
+        Binding(
+            get: { workspace.sidebarVisible ? .doubleColumn : .detailOnly },
+            set: { workspace.sidebarVisible = $0 != .detailOnly })
+    }
+
+    private var inspectorVisible: Binding<Bool> {
+        Binding(
+            get: { workspace.inspectorVisible },
+            set: { workspace.inspectorVisible = $0 })
+    }
+
+    private func run(_ id: String) {
+        CommandRegistry.run(
+            id, registry: CommandRegistry.standard,
+            context: context)
+    }
+
+    /// Left: New ▸, Import. Right: Export, Quick Actions, inspector toggle
+    /// (UI §4; the figure commands arrive in Part 3).
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .navigation) {
+            Menu {
+                ForEach(
+                    CommandRegistry.standard.menuItems("File")
+                        .filter { $0.submenus == ["New"] }, id: \.id
+                ) { command in
+                    menuButton(command)
+                }
+            } label: {
+                Label(String(localized: "New"), systemImage: "plus")
+            }
+            Button {
+                run("file.importData")
+            } label: {
+                Label(
+                    String(localized: "Import"),
+                    systemImage: "square.and.arrow.down")
+            }
+            .help(String(localized: "Import Data…"))
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            Menu {
+                ForEach(
+                    CommandRegistry.standard.menuItems("File")
+                        .filter { $0.submenus == ["Export"] }, id: \.id
+                ) { command in
+                    menuButton(command)
+                }
+            } label: {
+                Label(
+                    String(localized: "Export"),
+                    systemImage: "square.and.arrow.up")
+            }
+            Button {
+                palettePresented = true
+            } label: {
+                Label(
+                    String(localized: "Quick Actions"),
+                    systemImage: "sparkle.magnifyingglass")
+            }
+            .help(String(localized: "Quick Actions…"))
+            Toggle(isOn: inspectorVisible) {
+                Label(
+                    String(localized: "Inspector"),
+                    systemImage: "sidebar.right")
+            }
+            .toggleStyle(.button)
+            .help(String(localized: "Show Inspector"))
+        }
+    }
+
+    private func menuButton(_ command: AppCommand) -> some View {
+        let availability = command.isEnabled(context)
+        return Button {
+            run(command.id)
+        } label: {
+            Label(command.title, systemImage: command.symbol ?? "circle")
+        }
+        .disabled(!availability.isEnabled)
+        .help(disabledReason(availability) ?? "")
+    }
+
+    private func disabledReason(_ availability: CommandAvailability) -> String? {
+        if case .disabled(let reason) = availability, !reason.isEmpty {
+            return reason
+        }
+        return nil
+    }
+}
+
+/// Captures the `NSWindow` a view lives in so commands can act on it.
+struct WindowAccessor: NSViewRepresentable {
+    weak var document: DavisDocument?
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async { document?.window = view.window }
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        DispatchQueue.main.async { document?.window = view.window }
+    }
+}
+
+/// The window's `CommandContext` for the menu system.
+public struct CommandContextKey: FocusedValueKey {
+    public typealias Value = CommandContext
+}
+
+extension FocusedValues {
+    public var commandContext: CommandContext? {
+        get { self[CommandContextKey.self] }
+        set { self[CommandContextKey.self] = newValue }
+    }
+}

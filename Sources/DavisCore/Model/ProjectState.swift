@@ -49,11 +49,49 @@ public enum NodeRef: Hashable, Codable {
 
 /// Open tabs, panel and sidebar state — saved with the project, not undoable.
 public struct WorkspaceState: Codable, Equatable {
-    public var openTabs: [UUID] = []
+    /// One editor pane: its open tabs and the active one, in order.
+    public struct Pane: Codable, Equatable {
+        public var tabs: [NodeRef] = []
+        public var activeTab: NodeRef?
+
+        public init(tabs: [NodeRef] = [], activeTab: NodeRef? = nil) {
+            self.tabs = tabs
+            self.activeTab = activeTab
+        }
+    }
+
+    /// One or two panes; the second exists only while the split is on.
+    public var panes: [Pane] = [Pane()]
+    public var focusedPane = 0
+    public var splitVisible = false
+    public var divider = 0.5
     public var sidebarVisible = true
+    public var sidebarWidth: Double = 220
     public var inspectorVisible = true
+    public var inspectorWidth: Double = 280
+    public var inspectorTab = "Format"
     public var panelVisible = false
+    public var panelHeight: Double = 180
+    public var panelTab = "Results"
     public var expandedNodes: [UUID] = []
 
     public init() {}
+
+    /// Defaults for every key so older files decode.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        panes = try c.decodeIfPresent([Pane].self, forKey: .panes) ?? [Pane()]
+        focusedPane = try c.decodeIfPresent(Int.self, forKey: .focusedPane) ?? 0
+        splitVisible = try c.decodeIfPresent(Bool.self, forKey: .splitVisible) ?? false
+        divider = try c.decodeIfPresent(Double.self, forKey: .divider) ?? 0.5
+        sidebarVisible = try c.decodeIfPresent(Bool.self, forKey: .sidebarVisible) ?? true
+        sidebarWidth = try c.decodeIfPresent(Double.self, forKey: .sidebarWidth) ?? 220
+        inspectorVisible = try c.decodeIfPresent(Bool.self, forKey: .inspectorVisible) ?? true
+        inspectorWidth = try c.decodeIfPresent(Double.self, forKey: .inspectorWidth) ?? 280
+        inspectorTab = try c.decodeIfPresent(String.self, forKey: .inspectorTab) ?? "Format"
+        panelVisible = try c.decodeIfPresent(Bool.self, forKey: .panelVisible) ?? false
+        panelHeight = try c.decodeIfPresent(Double.self, forKey: .panelHeight) ?? 180
+        panelTab = try c.decodeIfPresent(String.self, forKey: .panelTab) ?? "Results"
+        expandedNodes = try c.decodeIfPresent([UUID].self, forKey: .expandedNodes) ?? []
+    }
 }

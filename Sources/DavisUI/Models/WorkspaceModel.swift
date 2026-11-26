@@ -1,0 +1,198 @@
+import DavisCore
+import Foundation
+
+/// Tabs, split, focus and panel/sidebar state for one window (UI §3, §6).
+/// Persisted as `WorkspaceState` inside the project package.
+@Observable
+public final class WorkspaceModel {
+    public var panes: [WorkspaceState.Pane]
+    public var focusedPane: Int
+    public var splitVisible: Bool
+    public var divider: Double
+    public var sidebarVisible: Bool
+    public var sidebarWidth: Double
+    public var inspectorVisible: Bool
+    public var inspectorWidth: Double
+    public var inspectorTab: String
+    public var panelVisible: Bool
+    public var panelHeight: Double
+    public var panelTab: String
+    public var expandedNodes: Set<UUID>
+
+    /// The sidebar selection (and the item the focused pane drives).
+    public var selection: NodeRef?
+    /// The node currently being renamed in place.
+    public var renaming: NodeRef?
+    /// The sidebar filter text.
+    public var filter = ""
+
+    public init(state: WorkspaceState = WorkspaceState()) {
+        panes = state.panes
+        focusedPane = min(state.focusedPane, max(state.panes.count - 1, 0))
+        splitVisible = state.splitVisible && state.panes.count > 1
+        divider = state.divider
+        sidebarVisible = state.sidebarVisible
+        sidebarWidth = state.sidebarWidth
+        inspectorVisible = state.inspectorVisible
+        inspectorWidth = state.inspectorWidth
+        inspectorTab = state.inspectorTab
+        panelVisible = state.panelVisible
+        panelHeight = state.panelHeight
+        panelTab = state.panelTab
+        expandedNodes = Set(state.expandedNodes)
+    }
+
+    public func workspaceState() -> WorkspaceState {
+        var state = WorkspaceState()
+        state.panes = splitVisible ? panes : [panes.first ?? WorkspaceState.Pane()]
+        state.focusedPane = focusedPane
+        state.splitVisible = splitVisible
+        state.divider = divider
+        state.sidebarVisible = sidebarVisible
+        state.sidebarWidth = sidebarWidth
+        state.inspectorVisible = inspectorVisible
+        state.inspectorWidth = inspectorWidth
+        state.inspectorTab = inspectorTab
+        state.panelVisible = panelVisible
+        state.panelHeight = panelHeight
+        state.panelTab = panelTab
+        state.expandedNodes = Array(expandedNodes)
+        return state
+    }
+
+    /// The active tab of the focused pane, if any.
+    public var activeItem: NodeRef? {
+        panes[focusedPane].activeTab
+    }
+
+    /// The pane index the `node` is open in, if any.
+    public func paneHolding(_ node: NodeRef) -> Int? {
+        panes.indices.first { panes[$0].tabs.contains(node) }
+    }
+
+    /// Selects `node` in the sidebar and shows it in `pane` (focused by
+    /// default): activates the existing tab or appends a new one.
+    public func open(_ node: NodeRef, in pane: Int? = nil, state: ProjectState) {
+        let target = pane ?? focusedPane
+        selection = node
+        focusedPane = target
+        if let existing = panes[target].tabs.firstIndex(of: node) {
+            panes[target].activeTab = panes[target].tabs[existing]
+        } else {
+            panes[target].tabs.append(node)
+            panes[target].activeTab = node
+        }
+        if let parent = state.parent(of: node) { expandedNodes.insert(parent) }
+    }
+
+    /// Makes the split visible and opens `node` in the other pane.
+    public func openInSplit(_ node: NodeRef, state: ProjectState) {
+        if !splitVisible {
+            splitVisible = true
+            while panes.count < 2 { panes.append(WorkspaceState.Pane()) }
+        }
+        let other = focusedPane == 0 ? 1 : 0
+        if let home = paneHolding(node), home == focusedPane {
+            panes[home].tabs.removeAll { $0 == node }
+            if panes[home].activeTab == node {
+                panes[home].activeTab = panes[home].tabs.last
+            }
+        }
+        open(node, in: other, state: state)
+    }
+
+    public func closeSplit() {
+        guard splitVisible else { return }
+        let closing = focusedPane == 0 ? 1 : 0
+        // Tabs of the closed pane move to the surviving one, preserving order.
+        for tab in panes[closing].tabs where !panes[focusedPane].tabs.contains(tab) {
+            panes[focusedPane].tabs.append(tab)
+        }
+        panes = [panes[focusedPane]]
+        focusedPane = 0
+        if panes[0].activeTab == nil {
+            panes[0].activeTab = panes[0].tabs.last
+        }
+        splitVisible = false
+    }
+
+    public func activateTab(_ node: NodeRef, pane: Int) {
+        focusedPane = pane
+        if panes[pane].tabs.contains(node) {
+            panes[pane].activeTab = node
+            selection = node
+        }
+    }
+
+    /// Closes a tab. The item itself stays in the sidebar.
+    public func closeTab(_ node: NodeRef, pane: Int) {
+        guard panes[pane].tabs.contains(node) else { return }
+        panes[pane].tabs.removeAll { $0 == node }
+        if panes[pane].activeTab == node {
+            panes[pane].activeTab = panes[pane].tabs.last
+        }
+        if splitVisible, panes[pane].tabs.isEmpty {
+            closeSplit()
+        }
+    }
+
+    /// The active tab of the focused pane — Close Tab (⌘W) uses this.
+    public func closeActiveTab() {
+        if let active = panes[focusedPane].activeTab {
+            closeTab(active, pane: focusedPane)
+        }
+    }
+
+    /// Reorders a tab inside its pane (drag).
+    public func moveTab(_ node: NodeRef, pane: Int, to index: Int) {
+        guard let from = panes[pane].tabs.firstIndex(of: node) else { return }
+        let tab = panes[pane].tabs.remove(at: from)
+        let target = min(max(index - (from < index ? 1 : 0), 0), panes[pane].tabs.count)
+        panes[pane].tabs.insert(tab, at: target)
+    }
+
+    /// Moves a tab to the other pane ("Move to Other Pane" in the tab menu).
+    public func moveToOtherPane(_ node: NodeRef, pane: Int) {
+        guard splitVisible, panes[pane].tabs.contains(node) else { return }
+        panes[pane].tabs.removeAll { $0 == node }
+        if panes[pane].activeTab == node {
+            panes[pane].activeTab = panes[pane].tabs.last
+        }
+        let other = pane == 0 ? 1 : 0
+        if !panes[other].tabs.contains(node) { panes[other].tabs.append(node) }
+        panes[other].activeTab = node
+        focusedPane = other
+        if panes[pane].tabs.isEmpty { closeSplit() }
+    }
+
+    public func selectNextTab() { cycleTab(by: 1) }
+    public func selectPreviousTab() { cycleTab(by: -1) }
+
+    private func cycleTab(by offset: Int) {
+        let pane = panes[focusedPane]
+        guard !pane.tabs.isEmpty else { return }
+        let current = pane.activeTab.flatMap { pane.tabs.firstIndex(of: $0) } ?? 0
+        let next = (current + offset + pane.tabs.count) % pane.tabs.count
+        activateTab(pane.tabs[next], pane: focusedPane)
+    }
+
+    /// Removes tabs pointing at items that no longer exist.
+    public func pruneTabs(state: ProjectState) {
+        for index in panes.indices {
+            panes[index].tabs = panes[index].tabs.filter {
+                state.itemName($0) != nil
+            }
+            if let active = panes[index].activeTab,
+                !panes[index].tabs.contains(active)
+            {
+                panes[index].activeTab = panes[index].tabs.last
+            }
+        }
+        if let selected = selection, state.itemName(selected) == nil {
+            selection = nil
+        }
+        if let renaming, state.itemName(renaming) == nil {
+            self.renaming = nil
+        }
+    }
+}

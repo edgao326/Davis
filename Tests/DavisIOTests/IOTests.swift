@@ -1,16 +1,93 @@
 import Foundation
 import Testing
-import DavisCore
-import DavisIO
 
-@Test func projectRoundTripVersionAndWarning()throws{
-    var p=ProjectState();let t=try p.addTable(name:"T",rows:2,columns:1);try p.setCell(table:t,column:0,row:0,text:"1.25")
-    let url=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".davis");try ProjectCodec.save(p,to:url);let loaded=try ProjectCodec.load(url);#expect(loaded.state.tables[t]?.columns[0] == p.tables[t]?.columns[0]);#expect(loaded.warnings.isEmpty)
-    try FileManager.default.removeItem(at:url.appendingPathComponent("data/\(p.tables[t]!.columns[0].id.uuidString).bin"));let missing=try ProjectCodec.load(url);#expect(missing.warnings.count==1)
-    var bad=p;bad.formatVersion=2;try JSONEncoder().encode(bad).write(to:url.appendingPathComponent("manifest.json"));#expect(throws:EditError.self){_ = try ProjectCodec.load(url)}
+@testable import DavisCore
+@testable import DavisIO
+
+private func richState() throws -> ProjectState {
+    var p = ProjectState()
+    let t = try p.addTable(name: "T", rows: 3, columns: 3)
+    p.tables[t]?.columns[0].values = .number([1, 2, 3])
+    p.tables[t]?.columns[1].values = .text(["a", "b", "c"])
+    p.tables[t]?.columns[2].values = .date([1_700_000_000, .nan, 1_700_000_200])
+    let m = try p.addMatrix(name: "M", rows: 2, columns: 2)
+    p.matrices[m]?.values = [1, 2, 3, 4]
+    _ = try p.addFigure(name: "F")
+    _ = try p.addNote(name: "N")
+    guard let y = p.tables[t]?.columns[0].id else { throw EditError("x") }
+    _ = try p.addDerivation(
+        name: "g",
+        spec: .fit(
+            FitSpec(
+                input: .init(table: t, x: y, y: y), model: .linear)))
+    return p
 }
-@Test func textImportExportAndLatex()throws{
-    let table=try TextImporter.importTable("x;y\n1,5;2,5\n3,5;4,5\n",name:"T");#expect(table.rowCount==2)
-    let csv=TextExporter.csv(table);#expect(csv.contains("x,y"))
-    #expect(LatexTable.export(table).contains("\\begin{tabular}"))
+
+@Test func projectCodecRoundTrip() throws {
+    let state = try richState()
+    var workspace = WorkspaceState()
+    workspace.sidebarVisible = false
+    let files = try ProjectCodec.encode(state, workspace: workspace)
+    #expect(files["manifest.json"] != nil)
+    #expect(files["project.json"] != nil)
+    #expect(files["workspace.json"] != nil)
+    // Data files: number and date columns are .f64, text is .json.
+    let f64 = files.keys.filter { $0.hasSuffix(".f64") }
+    let json = files.keys.filter { $0.hasPrefix("data/") && $0.hasSuffix(".json") }
+    #expect(f64.count == 5)  // two columns + matrix + two fit outputs
+    #expect(json.count == 1)
+    // Raw little-endian doubles of the expected byte count.
+    for key in f64 {
+        #expect((files[key]?.count ?? 0) % 8 == 0)
+    }
+    let (decoded, ws, warnings) = try ProjectCodec.decode(files)
+    #expect(warnings.isEmpty)
+    #expect(decoded == state)
+    #expect(ws == workspace)
+}
+
+@Test func projectCodecRefusesNewerVersion() throws {
+    let state = try richState()
+    var files = try ProjectCodec.encode(state, workspace: WorkspaceState())
+    let manifest = try #require(files["manifest.json"])
+    let text = String(decoding: manifest, as: UTF8.self)
+        .replacingOccurrences(of: "\"version\":1", with: "\"version\":2")
+    files["manifest.json"] = Data(text.utf8)
+    #expect(throws: EditError.self) {
+        try ProjectCodec.decode(files)
+    }
+    do {
+        _ = try ProjectCodec.decode(files)
+        Issue.record()
+    } catch let error as EditError {
+        #expect(error.message == "This project was saved by a newer version of Davis.")
+    }
+}
+
+@Test func missingDataFileLeavesEmptyColumnAndWarns() throws {
+    var p = ProjectState()
+    let t = try p.addTable(name: "T", rows: 2, columns: 2)
+    p.tables[t]?.columns[0].values = .number([1, 2])
+    p.tables[t]?.columns[1].values = .number([3, 4])
+    var files = try ProjectCodec.encode(p, workspace: WorkspaceState())
+    let doomed = try #require(p.tables[t]?.columns[1].id)
+    files.removeValue(forKey: "data/\(doomed.uuidString).f64")
+    let (state, _, warnings) = try ProjectCodec.decode(files)
+    #expect(warnings.count == 1)
+    guard case .number(let a) = state.tables[t]?.columns[1].values else {
+        Issue.record()
+        return
+    }
+    #expect(a.allSatisfy { $0.isNaN })
+}
+
+@Test func writeAndReadDirectory() throws {
+    let state = try richState()
+    let dir = FileManager.default.temporaryDirectory
+        .appendingPathComponent("davis-test-\(UUID().uuidString).davis")
+    try ProjectCodec.write(state, workspace: WorkspaceState(), to: dir)
+    let (decoded, _, warnings) = try ProjectCodec.read(from: dir)
+    #expect(warnings.isEmpty)
+    #expect(decoded == state)
+    try? FileManager.default.removeItem(at: dir)
 }

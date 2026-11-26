@@ -1,29 +1,101 @@
-import Foundation
 import DavisCore
+import Foundation
 
-public struct ProjectLoadResult { public var state:ProjectState; public var warnings:[String] }
+/// Reads and writes `.davis` document packages (architecture §9.1):
+/// manifest.json, project.json (column/matrix values replaced by
+/// {"kind","file","count"} references), workspace.json and data/<uuid> files
+/// holding raw little-endian doubles or JSON string arrays.
+///
+/// The references are produced directly by `Column`/`Matrix` encoding when the
+/// encoder's `userInfo` carries a `CodecDataFiles` box under
+/// `DavisCodecContext.filesKey`, so no post-processing pass is needed.
 public enum ProjectCodec {
-    public static func save(_ state:ProjectState,to url:URL)throws{
-        let fm=FileManager.default;try fm.createDirectory(at:url.appendingPathComponent("data"),withIntermediateDirectories:true)
-        var copy=state;copy.formatVersion=1
-        for table in state.tables.values{for column in table.columns.valuesArray(){
-            if case .number(let a)=column.values{var data=Data();for v in a{var x=v;withUnsafeBytes(of:&x){data.append(contentsOf:$0)}};try data.write(to:url.appendingPathComponent("data/\(column.id.uuidString).bin"))}
-        }}
-        let manifest=try JSONEncoder().encode(copy);try manifest.write(to:url.appendingPathComponent("manifest.json"))
+    struct Manifest: Codable {
+        var format = "davis-project"
+        var version = 1
+        var app = "Davis 1.0"
+        var saved: String
     }
-    public static func load(_ url:URL)throws->ProjectLoadResult{
-        let data=try Data(contentsOf:url.appendingPathComponent("manifest.json"));var state=try JSONDecoder().decode(ProjectState.self,from:data)
-        guard state.formatVersion == 1 else{throw EditError("This project uses a newer format and cannot be opened.")}
-        var warnings:[String]=[]
-        for table in state.tables.values{for c in table.columns.indices{
-            if case .number(let a)=table.columns[c].values{
-                let file=url.appendingPathComponent("data/\(table.columns[c].id.uuidString).bin")
-                if let raw=try?Data(contentsOf:file),raw.count>=a.count*8{var out:[Double]=[];for i in 0..<a.count{out.append(raw.subdata(in:i*8..<(i+1)*8).withUnsafeBytes{$0.load(as:Double.self)})};state.tables[table.id]?.columns[c].values = .number(out)}
-                else{warnings.append("Missing data file for column \(table.columns[c].name).")}
+
+    public static func encode(
+        _ state: ProjectState,
+        workspace: WorkspaceState
+    ) throws -> [String: Data] {
+        var files: [String: Data] = [:]
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        let manifest = Manifest(saved: ISO8601DateFormatter().string(from: Date()))
+        files["manifest.json"] = try encoder.encode(manifest)
+        files["workspace.json"] = try encoder.encode(workspace)
+        let box = CodecDataFiles()
+        if let key = DavisCodecContext.filesKey {
+            encoder.userInfo[key] = box
+        }
+        files["project.json"] = try encoder.encode(state)
+        files.merge(box.files) { _, new in new }
+        return files
+    }
+
+    public static func decode(_ files: [String: Data]) throws
+        -> (state: ProjectState, workspace: WorkspaceState, warnings: [String])
+    {
+        guard let manifestData = files["manifest.json"],
+            let manifest = try? JSONDecoder().decode(Manifest.self, from: manifestData)
+        else {
+            throw EditError("This is not a Davis project.")
+        }
+        guard manifest.version <= 1 else {
+            throw EditError("This project was saved by a newer version of Davis.")
+        }
+        guard let projectData = files["project.json"] else {
+            throw EditError("The project file is damaged.")
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let box = CodecDataFiles(files: files)
+        if let key = DavisCodecContext.filesKey {
+            decoder.userInfo[key] = box
+        }
+        let state = try decoder.decode(ProjectState.self, from: projectData)
+        var workspace = WorkspaceState()
+        if let data = files["workspace.json"] {
+            workspace = (try? decoder.decode(WorkspaceState.self, from: data)) ?? workspace
+        }
+        return (state, workspace, box.warnings)
+    }
+
+    // MARK: - Directory helpers
+
+    public static func write(
+        _ state: ProjectState, workspace: WorkspaceState,
+        to url: URL
+    ) throws {
+        let files = try encode(state, workspace: workspace)
+        let fm = FileManager.default
+        try fm.createDirectory(
+            at: url.appendingPathComponent("data"),
+            withIntermediateDirectories: true)
+        for (path, data) in files {
+            try data.write(to: url.appendingPathComponent(path))
+        }
+    }
+
+    public static func read(from url: URL) throws
+        -> (state: ProjectState, workspace: WorkspaceState, warnings: [String])
+    {
+        var files: [String: Data] = [:]
+        for name in ["manifest.json", "project.json", "workspace.json"] {
+            let url = url.appendingPathComponent(name)
+            if let data = try? Data(contentsOf: url) { files[name] = data }
+        }
+        let dataDir = url.appendingPathComponent("data")
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: dataDir.path)) ?? [] {
+            let file = dataDir.appendingPathComponent(name)
+            if let data = try? Data(contentsOf: file) {
+                files["data/\(name)"] = data
             }
-        }}
-        return ProjectLoadResult(state:state,warnings:warnings)
+        }
+        return try decode(files)
     }
 }
-extension Table{func columnsValues()->[Column]{columns}}
-extension Array where Element == Column{func valuesArray()->[Column]{self}}

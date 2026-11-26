@@ -144,3 +144,10 @@ public enum Goldens {
     }
 #endif
 }
+
+public extension Goldens {
+    /// Top-level reference groups in numeric-goldens.json (e.g. "fft", "fit_gauss").
+    static var topLevelGroups: [String] {
+        root.keys.sorted()
+    }
+}

@@ -173,9 +173,51 @@ extension CommandDefinitions {
                 run: { ctx in CommandHelpers.exportResults(ctx) }))
         r.register(
             AppCommand(
+                id: "file.exportFigure", title: String(localized: "Figure…"),
+                menuPath: ["File", "Export"],
+                isEnabled: { ctx in
+                    if case .figure = ctx.activeItem { return .enabled }
+                    return .disabled(String(localized: "Open a figure first."))
+                },
+                run: { ctx in
+                    guard case .figure(let id) = ctx.activeItem,
+                        let fig = ctx.state.figures[id]
+                    else { return }
+                    FigureExportActions.presentExportSheet(
+                        figure: fig, state: ctx.state, window: ctx.window)
+                }))
+        r.register(
+            AppCommand(
+                id: "file.exportAllFigures", title: String(localized: "All Figures…"),
+                menuPath: ["File", "Export"],
+                isEnabled: { ctx in
+                    ctx.state.figures.isEmpty
+                        ? .disabled(String(localized: "There are no figures to export."))
+                        : .enabled
+                },
+                run: { ctx in
+                    FigureExportActions.exportAllFigures(state: ctx.state)
+                }))
+        r.register(
+            AppCommand(
                 id: "file.pageSetup", title: String(localized: "Page Setup…"),
                 menuPath: ["File"], section: 5,
                 isEnabled: { _ in .enabled },
                 run: { _ in NSPageLayout().runModal() }))
+        r.register(
+            AppCommand(
+                id: "file.print", title: String(localized: "Print…"),
+                menuPath: ["File"], shortcut: .init("p"), shortcutText: "⌘P",
+                isEnabled: { ctx in
+                    if case .figure = ctx.activeItem { return .enabled }
+                    return .disabled(String(localized: "Open a figure to print."))
+                },
+                run: { ctx in
+                    guard case .figure(let id) = ctx.activeItem,
+                        let fig = ctx.state.figures[id]
+                    else { return }
+                    FigureExportActions.printFigure(
+                        figure: fig, state: ctx.state, window: ctx.window)
+                }))
     }
 }

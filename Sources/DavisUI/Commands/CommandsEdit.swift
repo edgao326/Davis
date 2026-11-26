@@ -75,6 +75,20 @@ extension CommandDefinitions {
                 run: { ctx in ctx.workspace.tableActions?.paste(true) }))
         r.register(
             AppCommand(
+                id: "edit.copyFigure", title: String(localized: "Copy Figure"),
+                menuPath: ["Edit"],
+                isEnabled: { ctx in
+                    if case .figure = ctx.activeItem { return .enabled }
+                    return .disabled(String(localized: "Open a figure first."))
+                },
+                run: { ctx in
+                    guard case .figure(let id) = ctx.activeItem,
+                        let fig = ctx.state.figures[id]
+                    else { return }
+                    FigureExportActions.copyFigureToPasteboard(figure: fig, state: ctx.state)
+                }))
+        r.register(
+            AppCommand(
                 id: "edit.delete", title: String(localized: "Delete"),
                 menuPath: ["Edit"], section: 1,
                 isEnabled: { ctx in

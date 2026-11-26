@@ -181,6 +181,55 @@ func bench() {
     }
     rows.append(("Encode+decode, 50 tables x 10,000 rows", 1.0, codecTime))
 
+    // Scene build + draw: 5 series x 10,000 points.
+    var plotState = ProjectState()
+    let plotTID = (try? plotState.addTable(name: "P5", rows: 10_000, columns: 6)) ?? UUID()
+    let xs10k = (0..<10_000).map { Double($0) * 0.001 }
+    plotState.tables[plotTID]?.columns[0].values = .number(xs10k)
+    plotState.tables[plotTID]?.columns[0].role = .x
+    for c in 1...5 {
+        let ys = xs10k.map { sin($0 * Double(c)) + Double(c) * 0.2 }
+        plotState.tables[plotTID]?.columns[c].values = .number(ys)
+        plotState.tables[plotTID]?.columns[c].role = .y
+    }
+    var plotFig = Figure(id: UUID(), name: "Bench5x10k")
+    if let tbl = plotState.tables[plotTID] {
+        for c in 1...5 {
+            let s = Series(
+                id: UUID(), label: "y\(c)", kind: .line,
+                source: .columns(
+                    table: plotTID, x: tbl.columns[0].id, y: tbl.columns[c].id,
+                    xError: nil, yError: nil, extra: []))
+            plotFig.layers[0].series.append(s)
+        }
+    }
+    let scene5x10kTime = timed {
+        let sc = SceneBuilder.build(plotFig, data: plotState)
+        _ = FigureExport.png(sc, dpi: 72)
+    }
+    rows.append(("Scene build+draw, 5 series x 10,000 pts", 0.05, scene5x10kTime))
+
+    // Heatmap 500 x 500 scene build + draw.
+    var matState = ProjectState()
+    let matID = (try? matState.addMatrix(name: "H500", rows: 500, columns: 500)) ?? UUID()
+    var matVals = [Double](repeating: 0, count: 250_000)
+    for r in 0..<500 {
+        let y = Double(r) / 500.0
+        for c in 0..<500 {
+            let x = Double(c) / 500.0
+            matVals[r * 500 + c] = sin(x * 6.28) * cos(y * 6.28)
+        }
+    }
+    matState.matrices[matID]?.values = matVals
+    var matFig = Figure(id: UUID(), name: "BenchH500")
+    matFig.layers[0].series.append(
+        Series(id: UUID(), label: "H500", kind: .heatmap, source: .matrix(matID)))
+    let heatmapTime = timed {
+        let sc = SceneBuilder.build(matFig, data: matState)
+        _ = FigureExport.png(sc, dpi: 72)
+    }
+    rows.append(("Heatmap 500 x 500 build+draw", 0.10, heatmapTime))
+
     print("operation                                        budget   measured   status")
     for row in rows {
         let status = row.measured <= row.budget ? "ok" : "MISS"

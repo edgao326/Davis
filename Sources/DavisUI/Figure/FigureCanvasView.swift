@@ -235,22 +235,14 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
             var started = false
             for pt in preview.points {
                 guard let px = geom.bottomMap.toPlot(pt.0), let py = geom.leftMap.toPlot(pt.1) else {
-                    started = false
-                    continue
+                    started = false; continue
                 }
                 let p = CGPoint(x: px, y: py)
-                if !started {
-                    path.move(to: p)
-                    started = true
-                } else {
-                    path.line(to: p)
-                }
+                if !started { path.move(to: p); started = true } else { path.line(to: p) }
             }
-            overlayItems.append(
-                SceneItem(
-                    element: .figure,
-                    shape: .path(path),
-                    stroke: StrokeStyle(color: FigureTheme.plain.ink, width: 1.25, dash: .dashed)))
+            overlayItems.append(SceneItem(
+                element: .figure, shape: .path(path),
+                stroke: StrokeStyle(color: FigureTheme.plain.ink, width: 1.25, dash: .dashed)))
         }
         if !overlayItems.isEmpty {
             let overlayScene = DavisPlot.Scene(size: scene.size, items: overlayItems, layers: scene.layers)

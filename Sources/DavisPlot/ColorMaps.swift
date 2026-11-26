@@ -73,19 +73,31 @@ public enum ColorMaps {
         let cols = matrix.columns
         guard rows > 0, cols > 0, matrix.values.count == rows * cols else { return nil }
 
-        let finite = matrix.values.filter(\.isFinite)
-        let zMin = minOverride ?? finite.min() ?? 0
-        let zMax = maxOverride ?? finite.max() ?? 1
+        let s = stops(named: mapName)
+        let stopCountMinus1 = Double(max(1, s.count - 1))
+        var zMin = minOverride ?? Double.infinity
+        var zMax = maxOverride ?? -Double.infinity
+        if minOverride == nil || maxOverride == nil {
+            for v in matrix.values where v.isFinite {
+                if minOverride == nil && v < zMin { zMin = v }
+                if maxOverride == nil && v > zMax { zMax = v }
+            }
+            if !zMin.isFinite { zMin = 0 }
+            if !zMax.isFinite { zMax = 1 }
+        }
         let span = zMax > zMin ? (zMax - zMin) : 1.0
+        let invSpan = 1.0 / span
 
         var bytes = [UInt8](repeating: 0, count: rows * cols * 4)
         for r in 0..<rows {
             // CGContext draws buffer row 0 at top and row (rows - 1) at bottom.
             // Matrix row 0 lies at yFrom (bottom when yFrom < yTo).
             let bufRow = rows - 1 - r
+            let srcRowOff = r * cols
+            let dstRowOff = bufRow * cols * 4
             for c in 0..<cols {
-                let v = matrix.values[r * cols + c]
-                let idx = (bufRow * cols + c) * 4
+                let v = matrix.values[srcRowOff + c]
+                let idx = dstRowOff + c * 4
                 if !v.isFinite {
                     bytes[idx] = 255
                     bytes[idx + 1] = 255
@@ -93,17 +105,25 @@ public enum ColorMaps {
                     bytes[idx + 3] = 0
                     continue
                 }
-                var t = (v - zMin) / span
-                t = min(1.0, max(0.0, t))
+                var t = (v - zMin) * invSpan
+                if t < 0 { t = 0 } else if t > 1 { t = 1 }
                 if let levels = quantizedLevels, levels > 0 {
                     let bands = levels + 1
                     let band = min(bands - 1, max(0, Int(floor(t * Double(bands)))))
                     t = Double(band) / Double(max(1, bands - 1))
                 }
-                let col = color(named: mapName, t: t)
-                bytes[idx] = UInt8(min(255, max(0, Int((col.red * 255).rounded()))))
-                bytes[idx + 1] = UInt8(min(255, max(0, Int((col.green * 255).rounded()))))
-                bytes[idx + 2] = UInt8(min(255, max(0, Int((col.blue * 255).rounded()))))
+                let pos = t * stopCountMinus1
+                let lo = Int(pos)
+                let hi = min(s.count - 1, lo + 1)
+                let f = pos - Double(lo)
+                let a = s[lo]
+                let b = s[hi]
+                let red = a.red + (b.red - a.red) * f
+                let green = a.green + (b.green - a.green) * f
+                let blue = a.blue + (b.blue - a.blue) * f
+                bytes[idx] = UInt8(min(255, max(0, Int((red * 255).rounded()))))
+                bytes[idx + 1] = UInt8(min(255, max(0, Int((green * 255).rounded()))))
+                bytes[idx + 2] = UInt8(min(255, max(0, Int((blue * 255).rounded()))))
                 bytes[idx + 3] = 255
             }
         }

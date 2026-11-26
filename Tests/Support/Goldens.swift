@@ -87,6 +87,14 @@ public enum Goldens {
         return dictionary
     }
 
+
+    public static func arrayAny(_ object: Any?) -> [Any] {
+        guard let array = object as? [Any] else {
+            preconditionFailure("golden value is not an array")
+        }
+        return array
+    }
+
     public static func number(_ object: Any?) -> Double {
         guard let number = object as? NSNumber else {
             preconditionFailure("golden value is not a number")

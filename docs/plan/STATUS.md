@@ -19,6 +19,9 @@ Updated by whoever is implementing. Keep it short and factual.
 | 2 | M0 Document and launch | done | (this round) | .davis package document (ReferenceFileDocument + ProjectCodec), untitled project at launch, --selftest / --selftest-save / --snapshot flag dispatch, DebugEventLog open check: `opened roundtrip tables=1`. |
 | 2 | M1 App shell | done | (this round) | Window shell (toolbar, sidebar, tab strip, two panes, inspector, Results panel, status bar), WorkspaceState panes/tabs/visibility Codable, WorkspaceModel + ProjectModel @Observable, EditorRegistry with read-only stand-in editors, DS tokens, snapshot scenes + Scripts/snap.sh, 8 PNGs visually checked against UI §20 and mockups. |
 | 2 | M2 Command system | done | (this round) | AppCommand/CommandRegistry/CommandRunner, menus generated from the registry (this-part items only), command palette with FuzzyMatcher, disabled reasons per UI §15, ShortcutsWindow. Close Tab on ⌘W (system Close replaced via .saveItem group). |
+| 2 | M0-M2 review fixes | done | (this round) | Toolbar order per UI §4 (explicit leading sidebar toggle; the split view's automatic toggleSidebar item is removed because .toolbar(removing:) cannot catch it), active tab without accent underline, single-tab inspector hides its tab control, status bar centre empty without a hint, panel collapse chevron.down, palette rows uniform with disambiguated submenu-leaf titles / enabled-before-disabled sorting / first enabled highlighted, disabled reasons "Select … to …" per §15, CommandDefinitions split by menu (<400 lines/file). |
+| 2 | M3 Grid | done | (this round) | GridContainerView (corner/header/gutter/body in NSScrollView, flipped container so header sits on top), GridMetrics, GridSelection, GridClipboard, CellFormatter, --bench-grid = 5.36 ms/frame for a 1,000,000x20 table (budget 8 ms), grid-basic scene. |
+| 2 | M4 Table editor | done | (this round) | TableGridAdapter (all edits via session.perform, typing/column-resize coalesce), table editor replaces the table stand-in, inspector Format tab (Column/Formula/Table), formula editor with columnFormula derivation + function browser + suggestion validity line, Sort/Dimensions/Go-to-Cell sheets, header+cell context menus per §7, Column/Row statistics commands (output opens in the other pane at >=1100 pt else a tab), scenes table-s03 (single pane, y selected, Format inspector) / table-formula / table-formula-error. |
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 
@@ -37,6 +40,11 @@ Part 2, M0-M2 platform adaptations (implementation details, no spec change):
 - `shell-min-size` scene shows two panes with the inspector collapsed: sidebar (220) + inspector (280) + editor minimums exceed the 960 pt minimum window width, so a minimized window cannot keep the inspector open. The scene still exercises the 960x600 minimum.
 - `CommandsBuilder` allows ~11 elements; `DavisCommands.body` is split into nested `Commands` structs to stay under the cap.
 - swift-testing `.serialized` on a standalone test function is a no-op (emits a warning); the Process-spawning flag test lives in a `@Suite(.serialized)` wrapper so it does not race the parallel runner.
+
+Part 2, M3-M4 implementation notes:
+- Status-bar statistics use 4 significant digits (the form the mockup's right slot shows: "n 9   mean 5.189   sd 2.079   min 2   max 8.3   sum 46.7").
+- `GridContainerView` is `isFlipped = true`; header/corner/gutter frames are laid out top-down. The split view's automatic `toggleSidebar` toolbar item is removed at runtime in `WindowAccessor` — `.toolbar(removing: .sidebarToggle)` does not catch it.
+- Snapshots open the function browser via `WorkspaceModel.showFunctionBrowser`, which renders it inline under the formula editor (a real `popover` is a separate window and cannot appear in an off-screen capture).
 
 ## Bench (DavisTool bench, release, arm64)
 

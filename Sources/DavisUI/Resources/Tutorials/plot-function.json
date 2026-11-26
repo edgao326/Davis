@@ -1,0 +1,44 @@
+{
+  "id": "plot-function",
+  "title": "Plot a function",
+  "summary": "Draw y = f(x) and fill a column from a formula",
+  "minutes": 5,
+  "startSample": null,
+  "steps": [
+    {
+      "id": 1,
+      "instruction": "Choose Plot ▸ Function Plot…, enter sin(x)/x from −20 to 20, and click Create.",
+      "detail": "Function series sample an analytical expression directly without needing a table.",
+      "check": { "kind": "functionSeriesExists" },
+      "perform": "createSincFunction"
+    },
+    {
+      "id": 2,
+      "instruction": "Make a table (⌘T) and set it to 300 rows in the inspector.",
+      "detail": "Tables can also hold live formula columns that recompute automatically whenever an input changes.",
+      "check": { "kind": "tableHasRows", "count": 300 },
+      "perform": "create300RowTable"
+    },
+    {
+      "id": 3,
+      "instruction": "Select the first column, name it x, and give it the formula (i-150)/7.5.",
+      "detail": "In column formulas, i is the 1-based row number. Press ⌥⌘= to open the formula editor.",
+      "check": { "kind": "columnHasFormula" },
+      "perform": "setXFormula"
+    },
+    {
+      "id": 4,
+      "instruction": "Name the second column y and give it the formula sin(x)/x.",
+      "detail": "Formulas can refer to other columns in the same table by name.",
+      "check": { "kind": "formulaColumns", "count": 2 },
+      "perform": "setYFormula"
+    },
+    {
+      "id": 5,
+      "instruction": "Select y and choose Plot ▸ Line. Edit the formula of x to watch the figure update.",
+      "detail": "Because y depends on x and the figure reads y, every edit flows straight to the plot.",
+      "check": { "kind": "figureHasSeries", "arg": "line" },
+      "perform": "plotLine"
+    }
+  ]
+}

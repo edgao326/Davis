@@ -77,6 +77,6 @@ public enum TutorialSummaries {
             title: String(localized: "Export for publication"),
             subtitle: String(localized: "Set the size, check the fonts, save a PDF"),
             minutes: 5,
-            sampleStarterID: "two-y-axes-table"),
+            sampleStarterID: "two-y-axes"),
     ]
 }

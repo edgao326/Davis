@@ -1,0 +1,37 @@
+{
+  "id": "export-publication",
+  "title": "Export for publication",
+  "summary": "Set the size, check the fonts, save a PDF",
+  "minutes": 5,
+  "startSample": "two-y-axes",
+  "steps": [
+    {
+      "id": 1,
+      "instruction": "Select the figure and in the inspector choose Size ▸ Single column (89 mm).",
+      "detail": "Setting the physical page size up front guarantees that font sizes in points match the printed journal column.",
+      "check": { "kind": "figureSizeIs", "arg": "singleColumn" },
+      "perform": "setSingleColumnSize"
+    },
+    {
+      "id": 2,
+      "instruction": "Choose Figure ▸ Theme ▸ Boxed to preview the classic journal frame, or switch back to Plain.",
+      "detail": "Themes adjust axis frame lines, tick direction, and font defaults without touching your data.",
+      "check": { "kind": "manual" },
+      "perform": "setBoxedTheme"
+    },
+    {
+      "id": 3,
+      "instruction": "Zoom in with ⌘+ to inspect small labels. The page on screen is drawn by the same engine that exports.",
+      "detail": "Press ⌘0 at any time to fit the figure back into the viewport.",
+      "check": { "kind": "manual" },
+      "perform": null
+    },
+    {
+      "id": 4,
+      "instruction": "Choose File ▸ Export ▸ Figure… and save as PDF.",
+      "detail": "PDF keeps every axis label as selectable text and every curve as crisp vector paths.",
+      "check": { "kind": "figureExported" },
+      "perform": "exportFigure"
+    }
+  ]
+}

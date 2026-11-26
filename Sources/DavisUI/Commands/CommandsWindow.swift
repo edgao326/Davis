@@ -34,5 +34,17 @@ extension CommandDefinitions {
                 menuPath: ["Help"],
                 isEnabled: { _ in .enabled },
                 run: { ctx in ctx.openShortcuts() }))
+        for item in TutorialSummaries.all {
+            let tid = item.id
+            r.register(
+                AppCommand(
+                    id: "help.tutorial.\(tid)", title: item.title,
+                    menuPath: ["Help", "Tutorials"],
+                    section: 1, needsContext: false,
+                    isEnabled: { _ in .enabled },
+                    run: { _ in
+                        LaunchCoordinator.shared.startTutorial(id: tid)
+                    }))
+        }
     }
 }

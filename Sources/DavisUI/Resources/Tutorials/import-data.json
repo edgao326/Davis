@@ -1,0 +1,44 @@
+{
+  "id": "import-data",
+  "title": "Import a data file",
+  "summary": "Bring in a text file and check what was read",
+  "minutes": 5,
+  "startSample": null,
+  "steps": [
+    {
+      "id": 1,
+      "instruction": "Choose Import in the toolbar and pick decay-european.csv (Do It for Me imports it directly).",
+      "detail": "The sample file uses semicolons between columns and commas for decimal points, a common format exported by European instruments.",
+      "check": { "kind": "manual" },
+      "perform": null
+    },
+    {
+      "id": 2,
+      "instruction": "Read the preview: Davis detected the semicolon separator, decimal comma, and column names in the first row.",
+      "detail": "Any unreadable cell is tinted red in the preview so you can adjust the separator or decimal mark before importing.",
+      "check": { "kind": "manual" },
+      "perform": null
+    },
+    {
+      "id": 3,
+      "instruction": "Click Import to create the table.",
+      "detail": "Importing adds a new table to the project with numeric columns ready for plotting or fitting.",
+      "check": { "kind": "tableImported" },
+      "perform": "importDecayEuropean"
+    },
+    {
+      "id": 4,
+      "instruction": "Select the signal column and check the right end of the status bar for count, mean, and spread.",
+      "detail": "The status bar always summarises the active numeric selection without modifying the project.",
+      "check": { "kind": "manual" },
+      "perform": null
+    },
+    {
+      "id": 5,
+      "instruction": "Choose Plot ▸ Line + Symbol.",
+      "detail": "Line + Symbol connects consecutive points while keeping each measured observation visible.",
+      "check": { "kind": "figureHasSeries", "arg": "lineSymbol" },
+      "perform": "plotLineSymbol"
+    }
+  ]
+}

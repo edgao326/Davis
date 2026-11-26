@@ -1,0 +1,37 @@
+{
+  "id": "clean-signal",
+  "title": "Clean a noisy signal",
+  "summary": "Find the frequencies, filter, and smooth",
+  "minutes": 8,
+  "startSample": "signal-processing-table",
+  "steps": [
+    {
+      "id": 1,
+      "instruction": "Select v and choose Plot ▸ Line.",
+      "detail": "The raw signal combines a 5 Hz wave with 40 Hz interference and noise.",
+      "check": { "kind": "figureHasSeries", "arg": "line" },
+      "perform": "plotLine"
+    },
+    {
+      "id": 2,
+      "instruction": "Choose Analysis ▸ FFT… and click Apply to inspect the spectrum.",
+      "detail": "The FFT creates a table with frequency and amplitude columns showing peaks near 5 Hz and 40 Hz.",
+      "check": { "kind": "analysisExists", "arg": "fft" },
+      "perform": "runFFT"
+    },
+    {
+      "id": 3,
+      "instruction": "Choose Analysis ▸ FFT Filter ▸ Low Pass…, set the cutoff to 10 Hz, and click Apply.",
+      "detail": "A 10 Hz low-pass filter removes the 40 Hz interference while preserving the 5 Hz component.",
+      "check": { "kind": "analysisExists", "arg": "fftFilter" },
+      "perform": "runLowPass10Hz"
+    },
+    {
+      "id": 4,
+      "instruction": "Choose Analysis ▸ Smooth ▸ Savitzky–Golay… with 5 points left and right, order 3, and compare.",
+      "detail": "Savitzky–Golay smoothing fits a local cubic polynomial in a sliding window, preserving peak heights better than a moving average.",
+      "check": { "kind": "analysisExists", "arg": "smooth" },
+      "perform": "runSavitzkyGolay"
+    }
+  ]
+}

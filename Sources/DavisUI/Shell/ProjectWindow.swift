@@ -9,12 +9,22 @@ public struct ProjectWindow: View {
     /// Snapshot scenes can open the palette with a query pre-filled.
     let paletteQuery: String
     @State var palettePresented = false
+    @State var tutorialRunner: TutorialRunner?
     @Environment(\.openWindow) private var openWindow
 
-    public init(document: DavisDocument, paletteQuery: String? = nil) {
+    public init(
+        document: DavisDocument,
+        paletteQuery: String? = nil,
+        tutorialRunner: TutorialRunner? = nil
+    ) {
         self.document = document
         self.paletteQuery = paletteQuery ?? ""
         _palettePresented = State(initialValue: paletteQuery != nil)
+        let resolvedRunner: TutorialRunner? =
+            tutorialRunner
+            ?? document.activeTutorialID.flatMap { TutorialCatalog.tutorial(id: $0) }
+                .map { TutorialRunner(tutorial: $0) }
+        _tutorialRunner = State(initialValue: resolvedRunner)
     }
 
     var project: ProjectModel { document.project }
@@ -41,6 +51,13 @@ public struct ProjectWindow: View {
             },
             detail: {
                 VStack(spacing: 0) {
+                    if let runner = tutorialRunner {
+                        GuideBar(
+                            runner: runner,
+                            project: project,
+                            workspace: workspace,
+                            onClose: { tutorialRunner = nil })
+                    }
                     EditorArea(
                         workspace: workspace, project: project,
                         onNew: { run("file.newTable") },
@@ -82,6 +99,10 @@ public struct ProjectWindow: View {
                     }
                     if let first = affected.first {
                         workspace.open(.table(first), state: project.state)
+                        tutorialRunner?.events.importedTable = true
+                        tutorialRunner?.evaluate(
+                            state: project.state,
+                            workspace: workspace.workspaceState())
                     }
                     workspace.importModel = nil
                 })
@@ -98,6 +119,11 @@ public struct ProjectWindow: View {
                     run("file.importData")
                 }
             }
+        }
+        .onChange(of: project.revision) { _, _ in
+            tutorialRunner?.evaluate(
+                state: project.state,
+                workspace: workspace.workspaceState())
         }
     }
 

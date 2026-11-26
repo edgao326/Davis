@@ -1,0 +1,58 @@
+{
+  "id": "first-plot",
+  "title": "Your first plot",
+  "summary": "Enter a few values and plot them",
+  "minutes": 5,
+  "startSample": null,
+  "steps": [
+    {
+      "id": 1,
+      "instruction": "Choose File ▸ New ▸ Table, or press ⌘T.",
+      "detail": "Every project can hold as many tables, matrices, figures, and notes as you need. Tables store your columns of numbers, text, or dates.",
+      "check": { "kind": "itemExists", "arg": "table" },
+      "perform": "createTable"
+    },
+    {
+      "id": 2,
+      "instruction": "Enter seven pairs into the two columns: 1 → 4.2, 2.2 → 3.1, 3 → 1.7, 4.5 → −2.1, 5.2 → −3.2, 7.1 → −1.2, 8.2 → 0.5.",
+      "detail": "Click any cell to edit, or press Return to move down to the next row. You can also paste tab-separated pairs from the clipboard.",
+      "check": { "kind": "tableHasNumbers", "columns": 2, "count": 7 },
+      "perform": "enterS01Data"
+    },
+    {
+      "id": 3,
+      "instruction": "Look at the column headers: the first column is X, the second is Y. Roles decide how columns are plotted.",
+      "detail": "Each column has a role badge (X, Y, Z, xErr, yErr, Label). When you plot a Y column, Davis pairs it with the nearest X column to its left.",
+      "check": { "kind": "manual" },
+      "perform": null
+    },
+    {
+      "id": 4,
+      "instruction": "Select the second column and choose Plot ▸ Scatter.",
+      "detail": "Click the column header to select the whole column, then use the Plot button in the toolbar or the Plot menu.",
+      "check": { "kind": "figureHasSeries", "arg": "scatter" },
+      "perform": "plotScatter"
+    },
+    {
+      "id": 5,
+      "instruction": "Double-click each axis title and name them \"X values\" and \"Y values\".",
+      "detail": "You can edit any title directly on the figure canvas by double-clicking it, or in the Axes section of the inspector.",
+      "check": { "kind": "axisTitlesSet" },
+      "perform": "setAxisTitles"
+    },
+    {
+      "id": 6,
+      "instruction": "In the inspector, under Axes, give the figure a title.",
+      "detail": "Click the empty margin or select the layer, then enter a title such as \"Simple 2D plot\".",
+      "check": { "kind": "figureTitleSet" },
+      "perform": "setFigureTitle"
+    },
+    {
+      "id": 7,
+      "instruction": "Choose File ▸ Export ▸ Figure… and save a PDF.",
+      "detail": "PDF export keeps text as vector glyphs and lines sharp at every magnification.",
+      "check": { "kind": "figureExported" },
+      "perform": "exportFigure"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "fit-curve",
+  "title": "Fit a curve",
+  "summary": "Fit a polynomial to data with error bars",
+  "minutes": 8,
+  "startSample": "fit-error-bars-table",
+  "steps": [
+    {
+      "id": 1,
+      "instruction": "Select the y column and choose Plot ▸ Scatter. Because dx and dy have error roles, error bars appear.",
+      "detail": "Error-bar columns automatically attach to the preceding Y column when you create a scatter or line plot.",
+      "check": { "kind": "seriesHasErrorBars" },
+      "perform": "plotScatterWithErrors"
+    },
+    {
+      "id": 2,
+      "instruction": "Choose Analysis ▸ Quick Fit ▸ Polynomial…, set the order to 2, and click Fit.",
+      "detail": "A live fit adds a curve to the figure and a result card in the bottom panel.",
+      "check": { "kind": "analysisExists", "arg": "fit" },
+      "perform": "fitPoly2"
+    },
+    {
+      "id": 3,
+      "instruction": "Open the panel (⇧⌘Y) and read the result card: three coefficients with errors, χ², and R².",
+      "detail": "Every result card records the data range, model, parameters with uncertainties, and goodness-of-fit statistics.",
+      "check": { "kind": "manual" },
+      "perform": null
+    },
+    {
+      "id": 4,
+      "instruction": "In the Analysis tab, set Weighting to \"Y error column\". The fit runs again with dy weights.",
+      "detail": "Instrumental weighting weights each residual by 1/dy², giving tighter measurements more influence.",
+      "check": { "kind": "fitUsesWeighting" },
+      "perform": "enableYErrorWeighting"
+    },
+    {
+      "id": 5,
+      "instruction": "Change a value in the table and watch the curve and result card update live.",
+      "detail": "All analyses in Davis stay linked to their source columns unless you explicitly freeze them.",
+      "check": { "kind": "manual" },
+      "perform": null
+    }
+  ]
+}

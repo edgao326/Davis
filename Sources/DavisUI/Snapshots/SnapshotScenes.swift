@@ -19,6 +19,7 @@ public enum SnapshotScenes {
         "analysis-multipeak", "analysis-fft-filter",
         "results-fit-card",
         "welcome-samples", "welcome-learn",
+        "guide-bar", "guide-bar-details",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)

@@ -9,9 +9,27 @@ extension SnapshotScenes {
             return (AnyView(welcomeSnapshotView(tab: .samples)), welcomeSize)
         case "welcome-learn":
             return (AnyView(welcomeSnapshotView(tab: .learn)), welcomeSize)
+        case "guide-bar":
+            return (AnyView(guideBarSnapshotView(showDetails: false)), defaultSize)
+        case "guide-bar-details":
+            return (AnyView(guideBarSnapshotView(showDetails: true)), defaultSize)
         default:
             return nil
         }
+    }
+
+    private static func guideBarSnapshotView(showDetails: Bool) -> some View {
+        let doc = s03Document()
+        let tutorial = TutorialCatalog.tutorial(id: "first-plot")
+            ?? Tutorial(
+                id: "first-plot", title: "Your first plot",
+                summary: "Enter a few values and plot them", minutes: 5,
+                startSample: nil, steps: [])
+        let suite = UserDefaults(suiteName: "davis.snapshot.tutorial") ?? .standard
+        let runner = TutorialRunner(tutorial: tutorial, progress: TutorialProgress(defaults: suite))
+        runner.stepIndex = 1
+        runner.showDetails = showDetails
+        return ProjectWindow(document: doc, tutorialRunner: runner)
     }
 
     private static func welcomeSnapshotView(tab: WelcomeTab) -> some View {

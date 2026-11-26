@@ -289,7 +289,8 @@ public enum DerivationEngine {
     /// Adds or replaces the derivation's result card.
     private static func recordCard(for d: Derivation, in state: inout ProjectState) {
         guard let result = d.result else { return }
-        let card = ResultCard(derivation: d.id, title: result.title, result: result)
+        let card = ResultCard(
+            derivation: d.id, title: result.title, result: result, createdAt: Date())
         if let index = state.results.firstIndex(where: { $0.derivation == d.id }) {
             state.results[index] = card
         } else {

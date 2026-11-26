@@ -70,6 +70,10 @@ public protocol GridDataSource: AnyObject {
     func header(_ column: Int) -> GridColumnHeader
     /// Whether the column shows a third header line (its comment).
     var showsComments: Bool { get }
+    /// Whether the grid uses a one-line compact header without role bars (matrices).
+    var isCompactHeader: Bool { get }
+    /// Whether the trailing `＋` add-column cell is shown.
+    var allowsAddColumn: Bool { get }
     func text(row: Int, column: Int) -> String
     func cellStyle(row: Int, column: Int) -> GridCellStyle
     /// Column width in points (user-resizable).
@@ -78,6 +82,8 @@ public protocol GridDataSource: AnyObject {
 
 extension GridDataSource {
     public var showsComments: Bool { false }
+    public var isCompactHeader: Bool { false }
+    public var allowsAddColumn: Bool { true }
 }
 
 /// What the grid reports back (architecture §10).

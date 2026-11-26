@@ -38,11 +38,16 @@ public struct ResultCard: Codable, Equatable, Identifiable {
     public var derivation: UUID?
     public var title: String
     public var result: AnalysisResult
+    public var createdAt: Date?
 
-    public init(id: UUID = UUID(), derivation: UUID? = nil, title: String, result: AnalysisResult) {
+    public init(
+        id: UUID = UUID(), derivation: UUID? = nil, title: String,
+        result: AnalysisResult, createdAt: Date? = nil
+    ) {
         self.id = id
         self.derivation = derivation
         self.title = title
         self.result = result
+        self.createdAt = createdAt
     }
 }

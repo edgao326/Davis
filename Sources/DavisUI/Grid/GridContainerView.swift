@@ -27,7 +27,8 @@ public final class GridContainerView: NSView {
 
     var gutterWidth: CGFloat { DS.Size.gridRowHeader }
     var headerHeight: CGFloat {
-        (dataSource?.showsComments ?? false)
+        if dataSource?.isCompactHeader == true { return DS.Size.gridHeaderCompact }
+        return (dataSource?.showsComments ?? false)
             ? DS.Size.gridHeaderWithComment : DS.Size.gridHeader
     }
 

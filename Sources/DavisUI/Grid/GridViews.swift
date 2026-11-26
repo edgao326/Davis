@@ -61,7 +61,9 @@ final class GridHeaderView: NSView {
             if rect.minX > offsetX + bounds.width { break }
             drawColumn(c, in: rect.offsetBy(dx: -offsetX, dy: 0))
         }
-        drawAddColumn(in: addColumnRect)
+        if source.allowsAddColumn {
+            drawAddColumn(in: addColumnRect)
+        }
         // Bottom separator.
         DS.NSColors.separator.setStroke()
         let line = NSBezierPath()
@@ -78,9 +80,11 @@ final class GridHeaderView: NSView {
             DS.NSColors.gridSelectionFill.setFill()
             rect.fill()
         }
-        // 2 pt role bar.
-        DS.NSColors.roleColor(header.role).setFill()
-        CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: DS.Size.roleBar).fill()
+        if !source.isCompactHeader {
+            // 2 pt role bar.
+            DS.NSColors.roleColor(header.role).setFill()
+            CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: DS.Size.roleBar).fill()
+        }
         // Right separator.
         DS.NSColors.gridLine.setStroke()
         let sep = NSBezierPath()
@@ -88,6 +92,10 @@ final class GridHeaderView: NSView {
         sep.line(to: CGPoint(x: rect.maxX - 0.5, y: rect.maxY))
         sep.lineWidth = 1
         sep.stroke()
+        if source.isCompactHeader {
+            drawCompactHeader(header, in: rect)
+            return
+        }
         // Name (12 medium) + ƒ mark; meta (10 secondary); optional comment.
         var nameRect = rect.insetBy(dx: DS.Size.gridCellPadding, dy: 0)
         nameRect.origin.y = DS.Space.xs
@@ -125,6 +133,37 @@ final class GridHeaderView: NSView {
         }
     }
 
+    private func drawCompactHeader(_ header: GridColumnHeader, in rect: CGRect) {
+        let headerRect = CGRect(
+            x: rect.minX, y: 0, width: rect.width, height: bounds.height)
+        let inset = headerRect.insetBy(dx: DS.Size.gridCellPadding, dy: 0)
+        let nameText = NSAttributedString(
+            string: header.name,
+            attributes: [
+                .font: DS.NSFonts.dataHeader,
+                .foregroundColor: DS.NSColors.label,
+            ])
+        let nameSize = nameText.size()
+        nameText.draw(
+            at: CGPoint(x: inset.minX, y: headerRect.midY - nameSize.height / 2))
+        if !header.meta.isEmpty {
+            let metaText = NSAttributedString(
+                string: header.meta,
+                attributes: [
+                    .font: DS.NSFonts.dataMeta,
+                    .foregroundColor: DS.NSColors.secondaryLabel,
+                ])
+            let metaSize = metaText.size()
+            let metaX = max(inset.minX + nameSize.width + DS.Space.xs, inset.maxX - metaSize.width)
+            if metaX < inset.maxX {
+                metaText.draw(
+                    in: CGRect(
+                        x: metaX, y: headerRect.midY - metaSize.height / 2,
+                        width: inset.maxX - metaX, height: metaSize.height))
+            }
+        }
+    }
+
     /// The `＋` cell right after the last column (document coordinates).
     var addColumnRect: CGRect {
         guard let grid else { return .zero }
@@ -158,7 +197,7 @@ final class GridHeaderView: NSView {
     override func mouseDown(with event: NSEvent) {
         guard let grid else { return }
         let local = convert(event.locationInWindow, from: nil)
-        if addColumnRect.contains(local) {
+        if grid.dataSource?.allowsAddColumn == true, addColumnRect.contains(local) {
             grid.delegate?.gridAddColumn(grid)
             return
         }

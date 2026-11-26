@@ -117,6 +117,27 @@ extension DerivationEngine {
             writeOutputs(
                 &state, d.output,
                 [.text(names)] + transpose(numbers).map { .number($0) })
+            let params: [ParameterResult]
+            var stats: [String: Double] = [:]
+            if names.count == 1, let row = numbers.first {
+                params = [
+                    ParameterResult(name: "mean", value: row[1], error: row[4]),
+                    ParameterResult(name: "sd", value: row[2], error: .nan),
+                    ParameterResult(name: "median", value: row[10], error: .nan),
+                    ParameterResult(name: "sum", value: row[5], error: .nan),
+                ]
+                stats = ["n": row[0], "min": row[6], "max": row[8]]
+            } else {
+                params = zip(names, numbers).map { name, row in
+                    ParameterResult(name: name, value: row[1], error: row[4])
+                }
+                stats = ["columns": Double(names.count)]
+            }
+            let title =
+                names.count == 1
+                ? "Column statistics of \(table.name).\(names[0])"
+                : "Column statistics of \(table.name)"
+            d.result = AnalysisResult(title: title, parameters: params, statistics: stats)
         case .rows:
             let arrays = try s.columns.map {
                 try numeric(state, table: s.table, column: $0, names: d.inputNames)
@@ -135,6 +156,9 @@ extension DerivationEngine {
             writeOutputs(
                 &state, d.output,
                 [.number(rowIndex)] + transpose(numbers).map { .number($0) })
+            d.result = AnalysisResult(
+                title: "Row statistics of \(table.name)",
+                statistics: ["rows": Double(rowIndex.count)])
         }
     }
 

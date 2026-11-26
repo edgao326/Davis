@@ -16,37 +16,29 @@ extension CommandDefinitions {
             guard let id = activeMatrix(ctx) else { return }
             _ = ctx.project.perform(action) { state in try edit(&state, id) }
         }
-        for (id, title) in [
-            ("matrix.dimensions", "Dimensions…"),
-            ("matrix.coordinates", "Coordinates…"),
-        ] {
-            r.register(
-                AppCommand(
-                    id: id, title: String(localized: .init(stringLiteral: title)),
-                    menuPath: ["Matrix"],
-                    isEnabled: { ctx in
-                        activeMatrix(ctx) != nil
-                            ? .disabled(
-                                String(
-                                    localized: "This sheet arrives with the matrix editor."))
-                            : needsMatrix
-                    },
-                    run: { _ in }))
-        }
+        r.register(
+            AppCommand(
+                id: "matrix.dimensions", title: String(localized: "Dimensions…"),
+                menuPath: ["Matrix"],
+                isEnabled: { ctx in activeMatrix(ctx) != nil ? .enabled : needsMatrix },
+                run: { ctx in ctx.workspace.matrixSheet = .dimensions }))
+        r.register(
+            AppCommand(
+                id: "matrix.coordinates", title: String(localized: "Coordinates…"),
+                menuPath: ["Matrix"],
+                isEnabled: { ctx in activeMatrix(ctx) != nil ? .enabled : needsMatrix },
+                run: { ctx in ctx.workspace.matrixSheet = .coordinates }))
         r.register(
             AppCommand(
                 id: "matrix.editFormula", title: String(localized: "Edit Formula…"),
                 menuPath: ["Matrix"],
                 shortcut: .init("=", modifiers: [.command, .option]),
                 shortcutText: "⌥⌘=",
-                isEnabled: { ctx in
-                    activeMatrix(ctx) != nil
-                        ? .disabled(
-                            String(
-                                localized: "The formula editor arrives with the matrix editor."))
-                        : needsMatrix
-                },
-                run: { _ in }))
+                isEnabled: { ctx in activeMatrix(ctx) != nil ? .enabled : needsMatrix },
+                run: { ctx in
+                    ctx.workspace.inspectorTab = "Format"
+                    ctx.workspace.inspectorVisible = true
+                }))
         r.register(
             AppCommand(
                 id: "matrix.transpose", title: String(localized: "Transpose"),
@@ -104,7 +96,7 @@ extension CommandDefinitions {
                 },
                 run: { ctx in
                     guard let id = activeMatrix(ctx) else { return }
-                    _ = ctx.project.perform(String(localized: "Determinant")) { state in
+                    let ok = ctx.project.perform(String(localized: "Determinant")) { state in
                         let value = try state.determinant(matrix: id)
                         let name = state.matrices[id]?.name ?? ""
                         let result = AnalysisResult(
@@ -115,16 +107,17 @@ extension CommandDefinitions {
                             ],
                             statistics: [:],
                             message: "")
+                        let card = ResultCard(
+                            title: "Determinant of \(name)", result: result, createdAt: Date())
                         if let index = state.results.firstIndex(where: {
                             $0.title == "Determinant of \(name)"
                         }) {
-                            state.results[index].result = result
+                            state.results[index] = card
                         } else {
-                            state.results.append(
-                                ResultCard(
-                                    title: "Determinant of \(name)", result: result))
+                            state.results.append(card)
                         }
                     }
+                    if case .success = ok { ctx.workspace.panelVisible = true }
                 }))
         r.register(
             AppCommand(

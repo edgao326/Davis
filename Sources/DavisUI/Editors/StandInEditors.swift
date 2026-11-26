@@ -25,13 +25,25 @@ public enum StandInEditors {
             "matrix",
             EditorRegistration(
                 inspectorTabs: ["Format"],
-                make: { node, project, _ in AnyView(MatrixStandIn(node: node, project: project)) },
-                inspector: { _, _, _, _ in AnyView(EmptyView()) }))
+                make: { node, project, workspace in
+                    AnyView(
+                        MatrixEditorView(
+                            matrixID: node.id, workspace: workspace,
+                            project: project))
+                },
+                inspector: { _, node, project, workspace in
+                    AnyView(
+                        MatrixInspector(
+                            matrixID: node.id, workspace: workspace,
+                            project: project))
+                }))
         EditorRegistry.register(
             "note",
             EditorRegistration(
                 inspectorTabs: ["Format"],
-                make: { node, project, _ in AnyView(NoteStandIn(node: node, project: project)) },
+                make: { node, project, _ in
+                    AnyView(NoteEditorView(noteID: node.id, project: project))
+                },
                 inspector: { _, _, _, _ in AnyView(EmptyView()) }))
         EditorRegistry.register(
             "figure",
@@ -45,62 +57,5 @@ public enum StandInEditors {
                             .frame(maxWidth: .infinity, maxHeight: .infinity))
                 },
                 inspector: { _, _, _, _ in AnyView(EmptyView()) }))
-    }
-}
-
-/// A non-editable listing of a matrix.
-struct MatrixStandIn: View {
-    let node: NodeRef
-    let project: ProjectModel
-
-    var body: some View {
-        let _ = project.revision
-        guard let matrix = project.state.matrices[node.id] else {
-            return AnyView(EmptyView())
-        }
-        return AnyView(
-            ScrollView([.horizontal, .vertical]) {
-                LazyVGrid(
-                    columns: [GridItem](
-                        repeating: GridItem(.fixed(DS.Size.gridColumn)),
-                        count: matrix.columns),
-                    spacing: 0
-                ) {
-                    ForEach(0..<min(matrix.rows, 50), id: \.self) { row in
-                        ForEach(0..<matrix.columns, id: \.self) { column in
-                            let value = matrix.values[row * matrix.columns + column]
-                            Text(value.isNaN ? "" : "\(value)")
-                                .font(DS.Fonts.data)
-                                .frame(
-                                    width: DS.Size.gridColumn,
-                                    height: DS.Size.gridRow
-                                )
-                                .border(DS.gridLine, width: 0.5)
-                        }
-                    }
-                }
-                .padding(DS.Space.l)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background(DS.textBackground))
-    }
-}
-
-/// The note text, read-only.
-struct NoteStandIn: View {
-    let node: NodeRef
-    let project: ProjectModel
-
-    var body: some View {
-        let _ = project.revision
-        let text = project.state.notes[node.id]?.text ?? ""
-        return ScrollView {
-            Text(text.isEmpty ? String(localized: "No text.") : text)
-                .font(DS.Fonts.body)
-                .foregroundStyle(text.isEmpty ? DS.secondaryLabel : DS.label)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(DS.Space.l)
-        }
-        .background(DS.textBackground)
     }
 }

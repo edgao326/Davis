@@ -59,6 +59,13 @@ extension ProjectState {
         matrices[id] = m
     }
 
+    public mutating func setMatrixFormat(matrix id: UUID, format: ColumnFormat) throws {
+        var m = try matrixOrThrow(id)
+        m.format = format
+        m.revision += 1
+        matrices[id] = m
+    }
+
     public mutating func transpose(matrix id: UUID) throws {
         var m = try matrixOrThrow(id)
         var v = [Double](repeating: 0, count: m.values.count)

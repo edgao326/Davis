@@ -38,6 +38,8 @@ public final class WorkspaceModel {
     public var tableActions: TableActions?
     /// A sheet a command asked the focused table editor to show.
     public var sheetRequest: TableSheet?
+    /// A sheet a command asked the focused matrix editor to show.
+    public var matrixSheet: MatrixSheet?
     /// Column index the inspector's formula editor should focus (set by
     /// Edit Formula… ⌥⌘= and the formula column selection).
     public var formulaFocus: Int?

@@ -46,6 +46,7 @@ public enum DS {
         public static let importSheetWidth: CGFloat = 720
         public static let importSheetHeight: CGFloat = 520
         public static let importOptionsWidth: CGFloat = 260
+        public static let resultParamColumn: CGFloat = 140
     }
 
     public enum Radius {
@@ -136,6 +137,7 @@ public enum DS {
         public static var dataHeader: NSFont { .systemFont(ofSize: 12, weight: .medium) }
         public static var dataMeta: NSFont { .systemFont(ofSize: 10) }
         public static var control: NSFont { .systemFont(ofSize: 11) }
+        public static var body: NSFont { .systemFont(ofSize: 13) }
         public static var icon: NSFont { .systemFont(ofSize: 13) }
     }
 

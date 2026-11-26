@@ -118,6 +118,19 @@ extension ProjectState {
         return id
     }
 
+    public mutating func setNoteText(note id: UUID, text: String) throws {
+        guard var note = notes[id] else { throw EditError("That note does not exist.") }
+        note.text = text
+        notes[id] = note
+    }
+
+    public mutating func deleteResult(id: UUID) throws {
+        guard results.contains(where: { $0.id == id }) else {
+            throw EditError("That result does not exist.")
+        }
+        results.removeAll { $0.id == id }
+    }
+
     public mutating func rename(_ node: NodeRef, to name: String) throws {
         guard itemName(node) != nil else { throw EditError("That item does not exist.") }
         var names = allNames()

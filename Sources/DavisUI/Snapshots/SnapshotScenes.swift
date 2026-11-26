@@ -10,6 +10,7 @@ public enum SnapshotScenes {
         "shell-empty", "shell-two-panes", "shell-min-size", "palette",
         "grid-basic", "table-s03", "table-formula", "table-formula-error",
         "import-sheet", "import-sheet-european",
+        "matrix", "note", "results-panel",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
@@ -61,6 +62,12 @@ public enum SnapshotScenes {
                         model: europeanImportSheetModel(), onCancel: {}, onImport: {})),
                 importSize
             )
+        case "matrix":
+            return (AnyView(ProjectWindow(document: matrixDocument())), defaultSize)
+        case "note":
+            return (AnyView(ProjectWindow(document: noteDocument())), defaultSize)
+        case "results-panel":
+            return (AnyView(ProjectWindow(document: resultsPanelDocument())), defaultSize)
         default:
             return nil
         }
@@ -262,5 +269,93 @@ public enum SnapshotScenes {
             """
         let file = ImportFile(name: "messungen", data: Data(csv.utf8))
         return ImportPreviewModel(files: [file], hasTargetTable: true, useSavedDefaults: false)
+    }
+
+    /// `matrix`: 6x6 matrix with coordinates [-1, 1] x [-1, 1], formula, and Format inspector.
+    public static func matrixDocument() -> DavisDocument {
+        var state = ProjectState()
+        let matrixID = (try? state.addMatrix(name: "Matrix1", rows: 6, columns: 6)) ?? UUID()
+        _ = try? state.setMatrixCoordinates(
+            matrix: matrixID, xFrom: -1, xTo: 1, yFrom: -1, yTo: 1)
+        _ = try? state.addDerivation(
+            name: "Matrix1 formula",
+            spec: .matrixFormula(
+                MatrixFormulaSpec(matrix: matrixID, expression: "sin(x)*cos(y)")))
+        DerivationEngine.update(&state)
+        var workspace = WorkspaceState()
+        workspace.panes = [
+            WorkspaceState.Pane(tabs: [.matrix(matrixID)], activeTab: .matrix(matrixID))
+        ]
+        workspace.inspectorVisible = true
+        workspace.inspectorTab = "Format"
+        return DavisDocument(state: state, workspace: workspace)
+    }
+
+    /// `note`: plain-text lab note open in the note editor.
+    public static func noteDocument() -> DavisDocument {
+        var state = ProjectState()
+        let noteID = (try? state.addNote(name: "Experiment Notes")) ?? UUID()
+        _ = try? state.setNoteText(
+            note: noteID,
+            text: """
+                Calibration run — 2026-11-26
+
+                Sample: 100 ohm wire-wound reference resistor.
+                Ambient temperature: 21.4 C.
+
+                Observations:
+                - Baseline drift stayed below 0.2 mV over 15 minutes.
+                - Second sweep matches first within 0.05%.
+                """)
+        var workspace = WorkspaceState()
+        workspace.panes = [
+            WorkspaceState.Pane(tabs: [.note(noteID)], activeTab: .note(noteID))
+        ]
+        workspace.inspectorVisible = false
+        return DavisDocument(state: state, workspace: workspace)
+    }
+
+    /// `results-panel`: table open above an expanded Results panel with fit,
+    /// column statistics, and determinant cards (newest first).
+    public static func resultsPanelDocument() -> DavisDocument {
+        let doc = s03Document()
+        let base = Date(timeIntervalSince1970: 1_764_150_000)
+        let detCard = ResultCard(
+            title: "Determinant of Matrix1",
+            result: AnalysisResult(
+                title: "Determinant",
+                parameters: [ParameterResult(name: "det", value: -2.5, error: .nan)]),
+            createdAt: base)
+        let statsCard = ResultCard(
+            title: "Column statistics of S03.y",
+            result: AnalysisResult(
+                title: "Column statistics of S03.y",
+                parameters: [
+                    ParameterResult(name: "mean", value: 5.18889, error: 0.69311),
+                    ParameterResult(name: "sd", value: 2.07933, error: .nan),
+                    ParameterResult(name: "median", value: 6.1, error: .nan),
+                    ParameterResult(name: "sum", value: 46.7, error: .nan),
+                ],
+                statistics: ["n": 9, "min": 2, "max": 8.3]),
+            createdAt: base.addingTimeInterval(120))
+        let fitCard = ResultCard(
+            title: "Gaussian fit of signal",
+            result: AnalysisResult(
+                title: "Gaussian fit of signal",
+                parameters: [
+                    ParameterResult(name: "y0", value: 0.102, error: 0.015),
+                    ParameterResult(name: "A", value: 4.985, error: 0.082),
+                    ParameterResult(name: "xc", value: 2.504, error: 0.011),
+                    ParameterResult(name: "w", value: 0.803, error: 0.019),
+                ],
+                statistics: ["R2": 0.9994, "chi2PerDof": 0.0021, "n": 50]),
+            createdAt: base.addingTimeInterval(300))
+        _ = doc.project.perform("Seed results") { state in
+            state.results = [detCard, statsCard, fitCard]
+        }
+        doc.workspace.panelVisible = true
+        doc.workspace.panelHeight = 260
+        doc.workspace.inspectorVisible = false
+        return doc
     }
 }

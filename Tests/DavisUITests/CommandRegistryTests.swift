@@ -124,7 +124,6 @@ private let registry = CommandRegistry.standard
         #expect(
             !command.title.contains("SciDAVis"),
             Comment(rawValue: command.id))
-        #expect(!command.title.contains("Sample"), Comment(rawValue: command.id))
     }
 }
 

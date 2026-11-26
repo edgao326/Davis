@@ -18,6 +18,7 @@ public enum SnapshotScenes {
         "analysis-gauss", "analysis-custom-fit",
         "analysis-multipeak", "analysis-fft-filter",
         "results-fit-card",
+        "welcome-samples", "welcome-learn",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
@@ -106,7 +107,7 @@ public enum SnapshotScenes {
         case "analysis-fft-filter": return (AnyView(analysisFFTFilterSnapshotView()), CGSize(width: 300, height: 620))
         case "results-fit-card": return (AnyView(resultsFitCardSnapshotView()), CGSize(width: 720, height: 220))
         default:
-            return nil
+            return part4Scene(name)
         }
     }
 

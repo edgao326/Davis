@@ -92,6 +92,12 @@ public struct ProjectWindow: View {
         .focusedSceneValue(\.commandContext, context)
         .onAppear {
             CommandRunner.contextProvider = { context }
+            if document.pendingImportSheet {
+                document.pendingImportSheet = false
+                DispatchQueue.main.async {
+                    run("file.importData")
+                }
+            }
         }
     }
 

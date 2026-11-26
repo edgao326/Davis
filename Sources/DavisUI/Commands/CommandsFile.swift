@@ -78,6 +78,18 @@ extension CommandDefinitions {
                 run: { _ in
                     NSDocumentController.shared.openDocument(nil)
                 }))
+        for sample in SampleCatalog.all {
+            let sid = sample.id
+            r.register(
+                AppCommand(
+                    id: "file.openSample.\(sid)", title: sample.title,
+                    menuPath: ["File", "Open Sample"],
+                    section: 1, needsContext: false,
+                    isEnabled: { _ in .enabled },
+                    run: { _ in
+                        LaunchCoordinator.shared.openSample(id: sid)
+                    }))
+        }
         r.register(
             AppCommand(
                 id: "file.noRecent", title: String(localized: "No Recent Projects"),

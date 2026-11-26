@@ -23,12 +23,11 @@ extension CommandDefinitions {
                 id: "window.welcome", title: String(localized: "Welcome to Davis"),
                 menuPath: ["Window"],
                 shortcut: .init("1", modifiers: [.command, .shift]),
-                shortcutText: "⇧⌘1", section: 1,
-                isEnabled: { _ in
-                    .disabled(
-                        String(localized: "The Welcome window arrives in a later part."))
-                },
-                run: { _ in }))
+                shortcutText: "⇧⌘1", section: 1, needsContext: false,
+                isEnabled: { _ in .enabled },
+                run: { _ in
+                    LaunchCoordinator.shared.showWelcome()
+                }))
         r.register(
             AppCommand(
                 id: "help.shortcuts", title: String(localized: "Keyboard Shortcuts"),

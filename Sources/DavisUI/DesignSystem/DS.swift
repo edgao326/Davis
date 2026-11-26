@@ -49,6 +49,11 @@ public enum DS {
         public static let resultParamColumn: CGFloat = 140
         public static let settingsWidth: CGFloat = 480
         public static let settingsHeight: CGFloat = 320
+        public static let welcomeWidth: CGFloat = 760
+        public static let welcomeHeight: CGFloat = 520
+        public static let welcomeSidebar: CGFloat = 240
+        public static let handbookWidth: CGFloat = 780
+        public static let handbookHeight: CGFloat = 560
     }
 
     public enum Radius {
@@ -58,6 +63,8 @@ public enum DS {
 
     public enum Fonts {
         public static let body = Font.system(size: 13)
+        public static let bodySemibold = Font.system(size: 13, weight: .semibold)
+        public static let welcomeTitle = Font.system(size: 24, weight: .bold)
         public static let control = Font.system(size: 11)
         public static let section = Font.system(size: 11, weight: .semibold)
         public static let data = Font.system(size: 12).monospacedDigit()

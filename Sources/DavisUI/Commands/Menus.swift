@@ -14,7 +14,8 @@ public struct DavisCommands: Commands {
         CommandGroup(replacing: .newItem) {
             MenuSection(
                 items: fileItems { item in
-                    (item.submenus == ["New"] || item.submenus == ["Open Recent"])
+                    (item.submenus == ["New"] || item.submenus == ["Open Recent"]
+                        || item.submenus == ["Open Sample"])
                         || (item.submenus.isEmpty && item.section <= 1)
                 }, context: context)
         }
@@ -142,10 +143,17 @@ struct CommandMenuButton: View {
     var body: some View {
         let availability = availability()
         Button(command.title) {
-            guard let context else { return }
-            CommandRegistry.run(
-                command.id, registry: .standard,
-                context: context)
+            if let context {
+                CommandRegistry.run(
+                    command.id, registry: .standard,
+                    context: context)
+            } else if !command.needsContext {
+                let fallback = CommandContext(
+                    project: ProjectModel(), workspace: WorkspaceModel(), window: nil)
+                CommandRegistry.run(
+                    command.id, registry: .standard,
+                    context: fallback)
+            }
         }
         .disabled(!availability.isEnabled)
         .help(reason(availability) ?? "")

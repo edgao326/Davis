@@ -18,13 +18,58 @@ public final class DavisDocument: ReferenceFileDocument {
     public let workspace: WorkspaceModel
     /// The window showing this document; commands act on it.
     public weak var window: NSWindow?
+    /// Set when opened via Welcome ▸ Import Data… so `ProjectWindow` opens the import sheet.
+    public var pendingImportSheet: Bool = false
+    /// Set when opened via Welcome ▸ Learn or Help ▸ Tutorials to start the guide bar.
+    public var activeTutorialID: String?
 
-    /// A new document holds one table named "Table1" (brief M0).
-    public init() {
+    /// A new document holds one table named "Table1" (brief M0), or honours a pending
+    /// `LaunchRequest` from the Welcome window / File ▸ Open Sample / Help ▸ Tutorials.
+    public convenience init() {
+        let req = LaunchCoordinator.shared.consumeRequest()
+        self.init(request: req)
+    }
+
+    public init(request: LaunchRequest?) {
+        switch request {
+        case .sample(let id):
+            if let loaded = Self.loadSamplePackage(id: id) {
+                project = ProjectModel(state: loaded.state)
+                let model = WorkspaceModel(state: loaded.workspace)
+                model.pruneTabs(state: loaded.state)
+                workspace = model
+                return
+            }
+        case .tutorial(let id):
+            activeTutorialID = id
+            if let summary = TutorialSummaries.all.first(where: { $0.id == id }),
+                let starter = summary.sampleStarterID,
+                let loaded = Self.loadSamplePackage(id: starter)
+            {
+                project = ProjectModel(state: loaded.state)
+                let model = WorkspaceModel(state: loaded.workspace)
+                model.pruneTabs(state: loaded.state)
+                workspace = model
+                return
+            }
+        case .importData:
+            pendingImportSheet = true
+        case .empty, .none:
+            break
+        }
         var state = ProjectState()
         _ = try? state.addTable(name: "Table1")
         project = ProjectModel(state: state)
         workspace = WorkspaceModel()
+    }
+
+    private static func loadSamplePackage(id: String) -> (state: ProjectState, workspace: WorkspaceState)? {
+        if let url = SampleCatalog.packageURL(for: id),
+            let decoded = try? ProjectCodec.read(from: url)
+        {
+            return (decoded.state, decoded.workspace)
+        }
+        return SampleBuilder.build(id: id)
     }
 
     public init(state: ProjectState, workspace: WorkspaceState) {

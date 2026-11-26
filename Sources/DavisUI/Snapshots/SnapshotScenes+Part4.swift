@@ -23,6 +23,12 @@ extension SnapshotScenes {
                 AnyView(HandbookWindow(initialPageID: "analysis-fit-builtin", initialSearch: "gauss")),
                 CGSize(width: HandbookWindow.width, height: HandbookWindow.height)
             )
+        case "console":
+            return (AnyView(consoleSnapshotView(noPython: false)), CGSize(width: 760, height: 280))
+        case "console-no-python":
+            return (AnyView(consoleSnapshotView(noPython: true)), CGSize(width: 760, height: 240))
+        case "script-editor":
+            return (AnyView(scriptEditorSnapshotView()), CGSize(width: 760, height: 420))
         default:
             return nil
         }
@@ -60,5 +66,26 @@ extension SnapshotScenes {
             settings: settings,
             progress: progress,
             recents: recents)
+    }
+
+    private static func consoleSnapshotView(noPython: Bool) -> some View {
+        let bridge = PythonBridge(settingsPath: { noPython ? "/nonexistent/python3" : "" })
+        return ConsoleView(bridge: bridge, forceNoPython: noPython)
+    }
+
+    private static func scriptEditorSnapshotView() -> some View {
+        let bridge = PythonBridge()
+        let sample = """
+        import davis
+
+        t = davis.table("Table1")
+        x = t["x"]
+        t["y2"] = [v * 2 for v in x]
+        print("Updated", len(x), "rows")
+        """
+        return ScriptEditor(
+            title: "Transform.py",
+            code: .constant(sample),
+            bridge: bridge)
     }
 }

@@ -20,6 +20,10 @@ for bundle in "$BUILDDIR"/Davis_DavisUI.bundle; do
     cp -R "$bundle" "$RES/"
 done
 
+if [ -d "Support/python" ]; then
+    cp -R "Support/python" "$RES/python"
+fi
+
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

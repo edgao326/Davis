@@ -21,6 +21,7 @@ public enum SnapshotScenes {
         "welcome-samples", "welcome-learn",
         "guide-bar", "guide-bar-details",
         "handbook-page", "handbook-search",
+        "console", "script-editor", "console-no-python",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)

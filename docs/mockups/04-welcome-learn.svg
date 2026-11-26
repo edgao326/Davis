@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="520" viewBox="0 0 760 520">
+<rect x="0.00" y="0.00" width="760.00" height="520.00" fill="#ECECEC" stroke="none" stroke-width="1" rx="0"/>
+<circle cx="20.00" cy="16.00" r="6.00" fill="#FF5F57" stroke="rgba(0,0,0,0.15)" stroke-width="0.5"/>
+<circle cx="40.00" cy="16.00" r="6.00" fill="#FEBC2E" stroke="rgba(0,0,0,0.15)" stroke-width="0.5"/>
+<circle cx="60.00" cy="16.00" r="6.00" fill="#28C840" stroke="rgba(0,0,0,0.15)" stroke-width="0.5"/>
+<text x="380.00" y="20.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle" fill="#6E6E72" font-weight="500">Welcome to Davis</text>
+<line x1="0.00" y1="32.00" x2="760.00" y2="32.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="0.00" y="32.00" width="240.00" height="488.00" fill="#E6E6E6" stroke="none" stroke-width="1" rx="0"/>
+<text x="24.00" y="76.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" text-anchor="start" fill="#000000" font-weight="600">Davis</text>
+<text x="24.00" y="96.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#6E6E72" >1.0</text>
+<line x1="22.50" y1="130.00" x2="37.50" y2="130.00" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<line x1="30.00" y1="122.50" x2="30.00" y2="137.50" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<text x="44.00" y="135.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >New Project</text>
+<path d="M22.5 153.5 L29 153.5 L30.5 156.875 L37.5 156.875 L37.5 162.5 L22.5 162.5 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="44.00" y="163.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Open…</text>
+<path d="M22.5 182.25 L22.5 193.5 L37.5 193.5 L37.5 182.25" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="30.00" y1="178.50" x2="30.00" y2="189.38" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M27 186.2 L30 189.375 L33 186.2" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44.00" y="191.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Import Data…</text>
+<line x1="20.00" y1="216.00" x2="220.00" y2="216.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<text x="24.00" y="241.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" font-weight="600">Recent</text>
+<text x="24.00" y="256.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Decay experiment</text>
+<text x="24.00" y="271.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >~/Documents/Decay.davis</text>
+<text x="24.00" y="292.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Lab meeting plots</text>
+<text x="24.00" y="307.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >~/Documents/LabPlots.davis</text>
+<text x="24.00" y="328.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Sensor calibration</text>
+<text x="24.00" y="343.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >~/Projects/Sensors/Cal.davis</text>
+<text x="24.00" y="364.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Beam test June</text>
+<text x="24.00" y="379.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >~/Data/BeamTestJune.davis</text>
+<line x1="240.00" y1="32.00" x2="240.00" y2="520.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="420.00" y="44.00" width="160.00" height="22.00" fill="rgba(0,0,0,0.05)" stroke="#D6D6D6" stroke-width="0.5" rx="5"/>
+<rect x="421.00" y="45.00" width="78.00" height="20.00" fill="#FFFFFF" stroke="none" stroke-width="1" rx="4"/>
+<text x="460.00" y="58.96" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000" >Learn</text>
+<text x="540.00" y="58.96" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000" >Samples</text>
+<line x1="500.00" y1="48.00" x2="500.00" y2="62.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<rect x="268.00" y="488.00" width="13.00" height="13.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="3"/>
+<path d="M271.0 494.5 L273.5 497.5 L278.5 490.5" fill="none" stroke="#0A7AFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="288.00" y="499.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >Show this window at launch</text>
+<circle cx="276.00" cy="92.00" r="7.00" fill="none" stroke="#0A7AFF" stroke-width="1.25"/>
+<path d="M272.5 92 L275 95 L280 88" fill="none" stroke="#0A7AFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="292.00" y="96.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" font-weight="500">Your first plot</text>
+<text x="292.00" y="112.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Enter a few values and plot them · 5 min</text>
+<text x="292.00" y="136.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" font-weight="500">Import a data file</text>
+<text x="292.00" y="152.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Bring in a text file and check what was read · 5 min</text>
+<text x="292.00" y="176.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" font-weight="500">Plot a function</text>
+<text x="292.00" y="192.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Draw y = f(x) and fill a column from a formula · 5 min</text>
+<text x="292.00" y="216.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" font-weight="500">Fit a curve</text>
+<text x="292.00" y="232.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Fit a polynomial to data with error bars · 8 min</text>
+<text x="292.00" y="256.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" font-weight="500">Clean a noisy signal</text>
+<text x="292.00" y="272.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Find the frequencies, filter, and smooth · 8 min</text>
+<text x="292.00" y="296.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" font-weight="500">Export for publication</text>
+<text x="292.00" y="312.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Set the size, check the fonts, save a PDF · 5 min</text>
+<text x="292.00" y="344.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#0A7AFF" >Open the Handbook</text>
+</svg>

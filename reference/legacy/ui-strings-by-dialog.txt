@@ -1,0 +1,216 @@
+## AbstractAspect
+XML read error:  ;  (non-critical) ; aspect name missing or empty ; Invalid creation time for '%1'. Using current time. ; %1: add %2. ; Renaming "%1" to "%2" in order to avoid name collision. ; %1: insert %2 at position %3. ; %1: remove %2. ; %1: move %2 to %3. ; Tabs and line breaks in object names are currently not supported. They have been removed. ; Intended name "%1" diverted to "%2" in order to avoid name collision. ; %1: remove all children.
+## AbstractPart
+&Restore ; Mi&nimize ; Ma&ximize
+## AbstractSimpleFilter
+incompatible filter type ; unknown element '%1' ; no simple filter element found
+## AsciiTableImportFilter
+Table
+## AssociationsDialog
+Plot Associations ; Spreadsheet:  ; Column ; X ; Y ; xErr ; yErr ; &Update curves ; &OK ; &Cancel ; xEnd ; yEnd ; Angle ; Magn.
+## AxesDialog
+General Plot Options ; &Apply ; &OK ; &Cancel ; From ; To ; Type ; linear ; logarithmic ; Inverted ; Step ; Major Ticks ; Minor Ticks ; Bottom ; Left ; Top ; Right ; Scale ; Major Grids ; Minor Grids ; Line Color ; Line Type ; Thickness ; Axes ; Additional lines ; X=0 ; Y=0 ; Horizontal ; Vertical ; Grid ; Numeric ; Text from table ; Day of the week ; Month ; Time ; Date ; Date & Time ; Column Headings ; Show ; Title ; &Font ; Font ; Axis &Font ; Color ; None ; Out ; In & Out ; In ; Stand-off ; Show Labels ; Column ; Table ; Format ; Precision ; Angle ; For&mula ; Axis ; Canvas frame ; Width ; Draw backbones ; Line Width ; Major ticks length ; Minor ticks length ; General ; Automatic ; Decimal: 100.0 ; Scientific: 1e2 ; Scientific: 10^2 ; Start limit error ; End limit error ; Step input error ; Please enter a positive step value! ; Formula input error ; Valid variables are 'x' for Top/Bottom axes and 'y' for Left/Right axes! ; millisec. ; sec. ; min. ; hours ; days ; weeks
+## CanvasPicker
+enter your text here
+## ColorBox
+black ; red ; green ; blue ; cyan ; magenta ; yellow ; dark yellow ; navy ; purple ; wine ; olive ; dark cyan ; royal ; orange ; violet ; pink ; white ; light gray ; gray ; light yellow ; light cyan ; light magenta ; dark gray
+## ColorMapEditor
+Color ; Level ; &Insert ; &Delete ; &Scale Colors ; Input Error ; Sorry, you cannot edit this value! ; Please enter a valid color level value!
+## Column
+column type missing ; column type invalid ; column mode missing ; column mode invalid ; column type or mode invalid ; column plot designation invalid ; unknown element '%1' ; no column element found ; invalid or missing start or end row ; invalid or missing row type ; invalid or missing row index ; invalid row value
+## Column::D
+as string
+## ConfigDialog
+The column separator can be customized. \nThe following special codes can be used:\n\t for a TAB character \n\… ; The separator must not contain the following characters: \n0-9eE.+- ; Default Row Height ; Preferences ; General ; Tables ; 2D Plots ; 3D Plots ; Fitting ; Options ; Curves ; Ticks ; Fonts ; Do not &resize layers when window size changes ; Length ; Axes linewidth ; Major Ticks ; Minor Ticks ; Margin ; Frame width ; Axes &backbones ; Canvas Fra&me ; Sho&w all axes ; Show &Title ; Scale &Fonts ; Auto&scaling ; Antia&liasing ; None ; Out ; In & Out ; In ; Print ; Print Crop &Marks ; &Scale layers to paper size ; Prompt on closing ; Folders ; Matrices ; &Notes ; &OK ; &Cancel ; &Apply ; &Text Font ; &Labels Font ; A&xes Labels ; Axes &Numbers ; &Legend ; T&itle ; Application ; Confirmations ; Colors ; Numeric Format ; Language ; Style ; Main Font ; Choose &font ; Workspace ; Panels text ; Panels ; Undo/Redo History limit ; Save every ; Check for new versions at startup ;  minutes ; Default scripting language ; Default numeric format ; Consider ',' and '.' interchangeable on input in numerical columns ; Convert numerical columns to text columns when pasting non-numeric values ; Decimal ; Scientific (e) ; Scientific (E) ; Automatic (e) ; Automatic (E) ; Use group separator ; Default Number of Decimal Digits ; Decimal Separators ; default ; Preview: ; &Display Comments in Header ; Default Column Separator ; TAB ; SPACE ; Background ; Text ; Labels ; Default curve style ; Line width ; Symbol size ;  Line ;  Scatter ;  Line + Symbol ;  Vertical drop lines ;  Spline ;  Vertical steps ;  Horizontal steps ;  Area ;  Vertical Bars ;  Horizontal Bars ; Resolution ; (all data shown) ; &Show Legend ; Show &Projection ; &Data Max ; Smoot&h Line ; O&rthogonal ; Lab&els ; Mesh &Line ; &Grid ; Data &Min ; &Numbers ; A&xes ; &Background ; &Title ; &Axes Labels ; Autosca&ling ; Generated Fit Curve ; Uniform X Function ; Points ; Same X as Fitting Data ; 2 points for linear fits ; Display Peak Curves for Multi-peak Fits ; Parameters Output ; Significant Digits ; Write Parameters to Result Log ; Paste Parameters to Plot ; Scale Errors with sqrt(Chi^2/doF) ; Peaks Color ; Import options error ; The separator must not contain the following characters: 0-9eE.+-
+## ControlTabs
+Control Tabs ; Description ; go to previous column ; ... ; go to next column ; Appl&y ; Name: ; Comment: ; Type ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Type: ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Format: ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Decimal Digits: ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Numbers are ; since ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Formula ; Formula: ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Add ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN" "http://www.w3.org/TR/REC-html40/strict.dtd">\n<html><head><m…
+## Convolution
+Convolution ; Error ; SciDAVis ; The signal data set %1 does not exist! ; The response data set %1 does not exist! ; The response dataset '%1' must be less then half the size of the signal dataset '%2'! ; The response dataset '%1' must contain an odd number of points! ; Could not allocate memory, operation aborted!\n ; Allocator returned:  ; Index ; Plot
+## Correlation
+Correlation ; Error ; SciDAVis ; The data set %1 does not exist! ; Could not allocate memory, operation aborted!\n ; Allocator returned:  ; Error in GSL forward FFT operation! ; Lag ; Plot
+## CurveRangeDialog
+Plot range ; Data set:  ; From row number ; To row number ; &OK ; &Close
+## CurvesDialog
+Add/Remove curves ; New curves style ;  Line ;  Scatter ;  Line + Symbol ;  Vertical drop lines ;  Spline ;  Vertical steps ;  Horizontal steps ;  Area ;  Vertical Bars ;  Horizontal Bars ; Contour - Color Fill ; Contour Lines ; Gray Scale Map ; Available data ; Graph contents ; &Plot Associations... ; Edit &Range... ; &Edit Function... ; OK ; Close ; &Show Range ; Show current &folder only ; &Plot Selection ; &Plot ; &Delete Selection ; &Delete Curve
+## DataPickerTool
+Click on plot or move cursor to display coordinates! ; Please, click on plot and move cursor! ; Select point and double click to remove it! ; Remove point error ; Sorry, but removing points of a function is not possible. ; Warning ; This operation cannot be performed on curves plotted from columns having a non-numerical format. ; Move point error ; Sorry, but moving points of a function is not possible.
+## DataSetDialog
+Select data set ; &OK ; &Cancel
+## Deconvolution
+Deconvolution
+## Differentiation
+Derivative ; 1 ; 2 ; of ; Plot
+## DimensionsDialog
+Dialog ; Rows ; Columns
+## Double2StringFilter
+missing or invalid format attribute(s)
+## ErrDialog
+Source of errors ; Error Bars ; &X Error Bars ; &Add ; Add Error Bars to ; Percent of data (%) ; 5 ; Standard Deviation of Data ; &Y Error Bars ; &Close
+## ExpDecayDialog
+Verify initial guesses ; Exponential Fit of ; Growth time ; Decay time ; First decay time (t1) ; 1 ; Second decay time (t2) ; Third decay time (t3) ; Amplitude ; Y Offset ; 0 ; Initial time ; Color ; &Fit ; &Close ; Warning ; The curve <b> %1 </b> doesn't exist anymore! Operation aborted!
+## ExponentialFit
+Exponential growth ; (amplitude) ; (lifetime) ; (offset) ; Exponential decay ; (e-folding time)
+## ExportDialog
+Export ASCII ; Table ; &All ; Separator ; TAB ; SPACE ; The column separator can be customized. The following special codes can be used:\n\t for a TAB character \n\s … ; The separator must not contain the following characters: 0-9eE.+- ; Include Column &Names ; Export &Selection ; &OK ; &Cancel ; &Help ; Help ; Import options error
+## ExtensibleFileDialog
+<< &Advanced
+## FFT
+FFT ; Error ; SciDAVis ; Could not allocate memory, operation aborted! ; Frequency ; Time ; Real ; Imaginary ; Amplitude ; Angle ; Hz ; s ; Could not allocate memory, operation aborted!\n ; Allocator returned: 
+## FFTDialog
+FFT Options ; &Forward ; &Inverse ; Curve ; Sampling ; Real ; Imaginary ; Sampling Interval ; &Normalize Amplitude ; &Shift Results ; &OK ; &Close ; Sampling value error ; Error ; Please choose a column for the real part of the data!
+## FFTFilter
+FFT ; Filtered ; Error ; SciDAVis ; Unknown filter type. Valid values are: 1 - Low pass, 2 - High Pass, 3 - Band Pass, 4 - Band block. ; Please enter different values for the band limits. ; to ; Hz ; Low Pass FFT Filter ; High Pass FFT Filter ; Band Pass FFT Filter ; Band Block FFT Filter
+## Filter
+Error ; SciDAVis ; Please assign a curve first! ; Warning ; At least one of the axis is not numerical! ; Could not allocate memory, operation aborted!\n ; Allocator returned:  ; You need at least %1 points in order to perform this operation! ; Filter Error ; Please enter a valid curve name! ; Color Name Error ; The color name '%1' is not valid, a default color (red) will be used instead! ; 1 ; 2 ; of
+## FilterDialog
+Filter options ; Filter curve:  ; Frequency cutoff (Hz) ; Low Frequency (Hz) ; 0 ; High Frequency (Hz) ; Add DC Offset ; Substract DC Offset ; Color ; &Filter ; &Close ; Frequency input error ; Please enter positive frequency values! ; High Frequency input error ; Please enter frequency limits that satisfy: Low < High !
+## FindDialog
+Find ; SciDAVis ; Start From ; Search in ; &Window Names ; Window &Labels ; Folder &Names ; Case &Sensitive ; &Partial Match Allowed ; &Include Subfolders ; &Find ; &Update Start Path ; &Close
+## Fit
+Plot ; fit of dataset ; using function ; Y standard errors ; Unknown ; Associated dataset (%1) ; Statistical (assuming Poisson distribution) ; Arbitrary Dataset ; Nelder-Mead Simplex ; Unscaled Levenberg-Marquardt ; Scaled Levenberg-Marquardt ;  algorithm with tolerance =  ; From x ; to x ; R^2 ; Iterations ; Status ; Dataset ; Function ; Error ; SciDAVis ; Could not allocate memory, operation aborted!\n ; Allocator returned:  ; The curve %1 has no associated Y error bars. ; The column %1 has less points than the fitted data set. Please choose another column! ; Parameter ; Value ; Fit Error ; You didn't specify a valid data set for this fit operation. Operation aborted! ; There are no parameters specified for this fit operation. Operation aborted! ; You need at least %1 data points for this fit operation. Operation aborted! ; You must specify a valid fit function first. Operation aborted! ; Input function error ; An error occurred during fit! ; Fit failed ; Fit
+## FitDialog
+Fit Wizard ; Curve ; Function ; Initial guesses ; Constant ; Parameter ; Value ; Algorithm ; Scaled Levenberg-Marquardt ; Unscaled Levenberg-Marquardt ; Nelder-Mead Simplex ; Color ; From x= ; To x= ; Iterations ; Tolerance ; Y Error Source ; Errors Unknown ; Associated ; Statistical (Poisson) ; Arbitrary Dataset ; << &Edit function ; &Delete Fit Curves ; &Fit ; &Close ; Custom &Output >> ; Category ; Expression ; User defined ; Built-in ; Basic ; Plugins ; Fit with &built-in function ; Polynomial Order ; &Choose plugins folder... ; Clear user &list ; Name ; user1 ; &Save ; Parameters ; &Remove ; Add &expression ; Add &name ; Rese&t ; &Fit >> ; &Uniform X Function ; Points ; Same X as Fitting &Data ; Generated Fit Curve ; Significant Digits ; Parameters &Table ; Name:  ; Covariance &Matrix ; CovMatrix ; Scale Errors with sqrt(Chi^2/doF) ; Parameters Output ; &Write Parameters to Result Log ; &Paste Parameters to Plot ; << &Fit ; &Apply ; Error ; Please enter a valid name for the parameters table. ; Please perform a fit first and try again. ; Please enter a valid name for the covariance matrix. ; Input function error ; Please enter a valid function! ; Please enter a function name! ; Please enter at least one parameter name! ; Error: function name ;  is a built-in function name<p>You must choose another name for your function! ; You can't define functions recursively! ; Fit with selected &user function ; Fit using &built-in function ; Fit using &plugin function ; Choose the plugins folder ; Peaks ; Warning ; The curve <b> %1 </b> doesn't exist anymore! Operation aborted! ; Start limit error ; End limit error ; Input error ; Please enter x limits that satisfy: from < end! ; Tolerance input error ; The tolerance value must be positive and less than 1! ; MultiPeak ; Please enter initial guesses for your parameters! ; No data tables
+## FunctionCurve
+Input function error
+## FunctionDialog
+Add function curve ; Curve type  ; Function ; Parametric plot ; Polar plot ; f(x)=  ; From x=  ; To x=  ; Points ; Parameter ; From ; To ; x =  ; y =  ; R = ; Theta = ; &Apply ; Clear Function ; Ok ; Close ; Clear List ; Start limit error ; End limit error ; Input error ; Please enter x limits that satisfy: from < end! ; Please enter parameter limits that satisfy: from < end!
+## GaussAmpFit
+(center) ; (height) ; (offset) ; (width) ; GaussAmp Fit
+## GaussFit
+Gauss ; (area) ; (center) ; (offset) ; (width)
+## Graph
+F ; Internal Error ; <html>Failed to set axis labels on Graph %1. Maybe you're trying to open a corrupted project file; or there's … ; Error ; Couldn't change the axis type to the requested format! ; Please provide a valid file name! ; File format not handled, operation aborted! ; Warning ; Output in postscript format is not available for Qt5, using PDF ; Title ; File open error ; Image file: <p><b> %1 </b><p>does not exist anymore! ; 1 ; 2 ; Data set generated from curve ; Curve data %1 ; The columns ; are empty and will not be added to the plot! ; The column ; is empty and will not be added to the plot! ; &Cut ; &Copy ; &Delete ; &Properties... ; &Rescale to show all ; Ctrl+Shift+R ; &Hide axis ; &Show grids ; &Scale... ; There are no curves available on this plot! ; There are no curves with more than two points on this plot. Operation aborted!
+## Graph3D
+X axis ; Y axis ; Z axis ; IO Error ; Could not print: <h4> ; Error ; Please provide a valid file name! ;  not supported
+## ImageDialog
+Image Geometry ; Origin ;  pixels ; X=  ; Y=  ; Size ; width=  ; height=  ; Keep aspect ratio ; &Apply ; &Ok ; &Cancel
+## ImageExportDialog
+Choose a filename to save under ; Resolution (DPI) ; Export in &color ; Export to &standard page size ; A0 - 841 x 1189 mm ; A1 - 594 x 841 mm ; A2 - 420 x 594 mm ; A3 - 297 x 420 mm ; A4 - 210 x 297 mm ; A5 - 148 x 210 mm ; A6 - 105 x 148 mm ; A7 - 74 x 105 mm ; A8 - 52 x 74 mm ; A9 - 37 x 52 mm ; B0 - 1030 x 1456 mm ; B1 - 728 x 1030 mm ; B2 - 515 x 728 mm ; B3 - 364 x 515 mm ; B4 - 257 x 364 mm ; B5 - 182 x 257 mm ; B6 - 128 x 182 mm ; B7 - 91 x 128 mm ; B8 - 64 x 91 mm ; B9 - 45 x 64 mm ; B10 - 32 x 45 mm ; C5E - 163 x 226 mm ; Comm10E - 105 x 241 mm ; DLE - 110 x 220 mm ; Executive - 191 x 254 mm ; Folio 210 x 330 mm ; Ledger 432 x 279 mm ; Legal 216 x 356 mm ; Letter 216 x 279 mm ; Tabloid 279 x 432 mm ; Page size ; Orientation ; Portrait ; Landscape ; &Keep aspect ratio ; Image quality
+## ImportASCIIDialog
+Import ASCII File(s) ; All files ; Text files ; Data files ; Comma Separated Values ; Import each file as:  ; New Table ; New Columns ; New Rows ; Overwrite Current Table ; Separator: ; TAB ; SPACE ; The column separator can be customized. \nThe following special codes can be used:\n\t for a TAB character \n\… ; The separator must not contain the following characters: \n0-9eE.+- ; Ignore first ; lines ; Use first row to &name columns ; &Remove white spaces from line ends ; By checking this option all white spaces will be \nremoved from the beginning and the end of \nthe lines in th… ; Warning: checking this option leads to column \noverlaping if the columns in the ASCII file don't \nhave the s… ; To avoid this problem you should precisely \ndefine the column separator using TAB and \nSPACE characters. ; &Simplify white spaces ; By checking this option all white spaces will be \nremoved from the beginning and the end of the \nlines and e… ; Warning: checking this option leads to column \noverlaping if the columns in the ASCII file don't \nhave the s… ; &Numeric data ; Decimal Separators ; default ; Re&member the above options ; &Help ; The column separator can be customized. The following special codes can be used:\n\t for a TAB character \n\s … ; The separator must not contain the following characters: 0-9eE.+- ; Remove white spaces from line ends ; By checking this option all white spaces will be removed from the beginning and the end of the lines in the AS… ; Simplify white spaces ; By checking this option each sequence of internal whitespaces (including the TAB character) will be replaced w… ; By checking this option all white spaces will be removed from the beginning and the end of the lines and each … ; Warning: using these two last options leads to column overlaping if the columns in the ASCII file don't have t… ; To avoid this problem you should precisely define the column separator using TAB and SPACE characters. ; Help
+## IntDialog
+Integration Options ; Integration of ; Interpolation ; Linear ; Cubic ; Non-rounded Akima ; Lower limit ; Upper limit ; &Integrate ; &Help ; &Close ; SciDAVis ; Warning ; The curve <b> %1 </b> doesn't exist anymore! Operation aborted! ; Input error ; Please give a number larger or equal to the minimum value of X, for the lower limit.\n If you do not know that… ; Please give a number smaller or equal to the maximum value of X, for the lower limit.\n If you do not know tha… ; Start limit error ; Please give a number larger or equal to the minimum value of X, for the upper limit.\n If you do not know that… ; End limit error ; Help for Integration ; The integration of a curve consists of the following five steps:\n 1) Choose which curve you want to integrate…
+## Integration
+Integration ; Error ; SciDAVis ; Unknown interpolation method. Valid values are: 0 - Linear, 1 - Cubic, 2 - Akima. ; Several data points have the same x value causing divisions by zero, operation aborted! ; Linear ; Cubic ; Akima ; You need at least %1 points in order to perform this operation! ; Plot ; Numerical integration of ;  using  ; Interpolation ; Points ; from ; to ; Peak at ; Area
+## Interpolation
+Error ; SciDAVis ; Unknown interpolation method. Valid values are: 0 - Linear, 1 - Cubic, 2 - Akima. ; Int ; Linear ; Interpolation ; Cubic ; Akima ; Unknown interpolation method, valid values are: 0 - Linear, 1 - Cubic, 2 - Akima. ; You need at least %1 points in order to perform this operation! ; Several data points have the same x value causing divisions by zero, operation aborted!
+## InterpolationDialog
+Interpolation Options ; Make curve from ; Spline ; Linear ; Cubic ; Non-rounded Akima ; Points ; From Xmin ; 0 ; To Xmax ; Color ; &Make ; &Close ; Warning ; The curve <b> %1 </b> doesn't exist anymore! Operation aborted! ; Start limit error ; End limit error ; Input error ; Please enter x limits that satisfy: from < to!
+## LayerDialog
+Arrange Layers ; Layers ; Number ; Automatic &layout ; Alignement ; Horizontal ; Center ; Left ; Right ; Vertical ; Top ; Bottom ; Grid ; Columns ; Rows ; &Layer Canvas Size ; Width ;  pixels ; Height ; Spacing ; Columns gap ; Rows gap ; Left margin ; Right margin ; Top margin ; Bottom margin ; &Apply ; &OK ; &Cancel ; Delete Layers? ; You are about to delete %1 existing layers. ; Are you sure you want to continue this operation? ; &Continue ; Columns input error ; The number of columns you've entered is greater than the number of graphs (%1)! ; Rows input error ; The number of rows you've entered is greater than the number of graphs (%1)!
+## LineDialog
+Line options ; Arrow at &start ; Arrow at &end ; Opti&ons ; Length ; Angle ; &Filled ; Arrow &Head ; Set &Default ; &Apply ; &Ok ; Scale Coordinates ; Pixels ; Unit ; Start Point ; X ; Y ; End Point ; &Geometry
+## LineProfileTool
+Pixel selection warning ; pixel ; x ; y ; intensity ; Line profile %1
+## LinearFit
+(slope) ; (y-intercept) ; Linear Regression ; Linear ; Fit Error ; You need at least %1 data points for this fit operation. Operation aborted!
+## LorentzFit
+Lorentz ; (area) ; (center) ; (offset) ; (width)
+## Matrix
+Calculation failed, the matrix is not square! ; Error ; Inversion failed, the matrix is not square! ; SciDAVis ; Do you want to hide or delete ; Cancel ; Delete ; Hide ; Matrix %1 ; %1: apply formula to selection
+## MatrixControlTabs
+Control Tabs ; Coordinates ; Appl&y ; First column X = ; Last column X = ; First row Y = ; Last row Y = ; Format ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Format: ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Decimal Digits: ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Formula: ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Add ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; <html><head><meta name="qrichtext" content="1" /><style type="text/css">\np, li { white-space: pre-wrap; }\n</… ; Formula
+## MatrixView
+Ctrl+A ; Show/hide control tabs ; Decimal ; Scientific (e) ; Scientific (E) ; Automatic (e) ; Automatic (E) ; Example: %1
+## MuParserScript
+col() works only on tables! ; There's no column %1 in table %2! ; tablecol() works only on tables! ; Couldn't find a table named %1. ; cell() works only on tables and matrices! ; There's no row %1 in matrix %2! ; There's no column %1 in matrix %2! ; Accessing table values is not (yet) supported in this context. ; There's no column named %1 in table %2! ; tablecol: wrong number of arguments (need 2, got %1) ; cell: wrong number of arguments (need 2, got %1)
+## MuParserScripting
+abs(x):\n Absolute value of x. ; acos(x):\n Inverse cos function. ; acosh(x):\n Hyperbolic inverse cos function. ; asin(x):\n Inverse sin function. ; asinh(x):\n Hyperbolic inverse sin function. ; atan(x):\n Inverse tan function. ; atanh(x):\n  Hyperbolic inverse tan function. ; avg(x,y,...):\n  Mean value of all arguments. ; bessel_j0(x):\n  Regular cylindrical Bessel function of zeroth order, J_0(x). ; bessel_j1(x):\n  Regular cylindrical Bessel function of first order, J_1(x). ; bessel_jn(double x, int n):\n Regular cylindrical Bessel function of order n, J_n(x). ; bessel_jn_zero(double n, unsigned int s):\n s-th positive zero x_s of regular cylindrical Bessel function of o… ; bessel_y0(x):\n Irregular cylindrical Bessel function of zeroth order, Y_0(x), for x>0. ; bessel_y1(x):\n Irregular cylindrical Bessel function of first order, Y_1(x), for x>0. ; bessel_yn(double x, int n):\n Irregular cylindrical Bessel function of order n, Y_n(x), for x>0. ; beta(a,b):\n Computes the Beta Function, B(a,b) = Gamma(a)*Gamma(b)/Gamma(a+b) for a > 0, b > 0. ; ceil(x):\n Round to the next larger integer,\n smallest integer larger or equal to x. ; cos(x):\n Calculate cosine. ; cosh(x):\n Hyperbolic cos function. ; erf(x):\n  The error function. ; erfc(x):\n Complementary error function erfc(x) = 1 - erf(x). ; erfz(x):\n The Gaussian probability density function Z(x). ; erfq(x):\n The upper tail of the Gaussian probability function Q(x). ; exp(x):\n Exponential function: e raised to the power of x. ; floor(x):\n Round to the next smaller integer,\n largest integer smaller or equal to x. ; gamma(x):\n Computes the Gamma function, subject to x not being a negative integer. ; gammaln(x):\n Computes the logarithm of the Gamma function, subject to x not a being negative integer. For x<0… ; hazard(x):\n Computes the hazard function for the normal distribution h(x) = erfz(x)/erfq(x). ; (e1)?(e2):(e3):\n if e1 then e2 else e3. ; ln(x):\n Calculate natural logarithm log_e. ; log(x):\n Calculate decimal logarithm log_10. ; log10(x):\n Calculate decimal logarithm log_10. ; log2(x):\n Calculate binary logarithm log_2. ; min(x,y,...):\n Calculate minimum of all arguments. ; max(x,y,...):\n Calculate maximum of all arguments. ; mod(x,y):\n Calculate rest of integer division x/y,\n x modulo y. ; pow(x,y):\n Raise x to the power of y, x^y. ; rint(x):\n Round to nearest integer. ; sign(x):\n Sign function: -1 if x<0; 1 if x>0. ; sin(x):\n Calculate sine. ; sinh(x):\n Hyperbolic sin function. ; sqrt(x):\n Square root function. ; sum(x,y,...):\n Calculate sum of all arguments. ; tan(x):\n Calculate tangent function. ; tanh(x):\n Hyperbolic tan function. ; w0(x):\n Compute the principal branch of Lambert's W function, W_0(x).\n W is defined as a solution to the equ… ; wm1(x):\n Compute the secondary branch of Lambert's W function, W_{-1}(x).\n W is defined as a solution to the…
+## MultiLayer
+Guess best layout? ; &Yes ; Do you want SciDAVis to rearrange the remaining layers? ; &Cancel ; &No ; Error ; Please provide a valid file name! ; File format not handled, operation aborted! ; Warning ; Output in postscript format is not available for Qt5, using PDF ; enter your text here
+## MultiPeakFit
+MultiPeak ; Gauss Fit ; Lorentz Fit ; multi-peak ; (amplitude) ; (center) ; (width) ; (offset) ; (amplitude %1) ; (center %1) ; (width %1) ; Peak ; Fit Error ; Could not allocate enough memory for the fit curves! ; Fit ; fit of ; 1 ; peak%1 ; 2 ; peak ; Area ; Center ; Height ; Width
+## MultiPeakFitTool
+Move cursor and click to select a point and double-click/press 'Enter' to set the position of a peak! ; Peak %1 selected! Click to select a point and double-click/press 'Enter' to set the position of the next peak!
+## MyWidget
+SciDAVis ; Do you want to hide or delete ; Cancel ; Delete ; Hide ; Normal ; Hidden ; Minimized ; Maximized
+## NonLinearFit
+NonLinear ; Non-linear ; Fit Error ; You must provide a list containing at least one parameter for this type of fit. Operation aborted!
+## NumericDateTimeBaseFilter
+NumericDateTimeBaseFilter: invalid unit, defaulting to years ; NumericDateTimeBaseFilter: invalid offset, defaulting to zero
+## OpenProjectDialog
+Open Project ; SciDAVis project ; Compressed SciDAVis project ; QtiPlot project ; Compressed QtiPlot project ; Origin matrix ; Origin project ; Origin graph ; Origin worksheet ; Origin 3.5 project ; Backup files ; All files ; Open As ; New Project Window ; New Folder ; Codepage
+## PatternBox
+Solid ; Horizontal ; Vertical ; Cross ; BDiagonal ; FDiagonal ; DiagCross ; Dense1 ; Dense2 ; Dense3 ; Dense4 ; Dense5 ; Dense6 ; Dense7
+## PenWidget
+1 ; 2 ; 3 ; 4 ; 5 ; Dash pattern ; Flat ; Round ; Square ; Bevel ; Miter ; Color ; Line type ; Line width ; Cap style ; Join style
+## Plot
+Y Axis Title ; X Axis Title
+## Plot3DDialog
+Surface Plot Options ; &Apply ; &OK ; &Cancel ; X ; Y ; Z ; From ; To ; Type ; linear ; logarithmic ; Major Ticks ; Minor Ticks ; &Scale ; Title ; Axis Font ; &Choose font ; Major Ticks Length ; Minor Ticks Length ; &Axis ; &Color ; &Font ; &Title ; Ma&x ; &Min ; Color Ma&p ; Data ; &Line ; &Background ; General ; &Axes ; Lab&els ; &Numbers ; &Grid ; Coordinate System ; Opacity ; &Colors ; Show Legend ; Orthogonal ; Line Width ; Resolution ; Numbers Font ; &Choose Font ; Distance labels - axis ; Zoom (%) ; X Zoom (%) ; Y Zoom (%) ; Z Zoom (%) ; &General ; Style ; Dot ; Cross Hair ; Cone ; Width ; Smooth angles ; Radius ; Smooth line ; Boxed ; Quality ; Points ; Bars ; Colormap files ; Start limit error ; End limit error ; Input error ; Please enter scale limits that satisfy: from < to!
+## PlotDialog
+Plot details ; Plot type ; &Worksheet ; &OK ; &Cancel ; &Apply ; &Plot Associations... ; Titles ; Axes Labels ; Axes Numbers ; Legends ; Fonts ; Background Color ; Opacity ; Transparent ; Canvas Color ; Border Color ; Width ; Margin ; Antialiasing ; Apply to all layers ; Layer ; Color ; Style ; Border ; First color ; Pattern ; Pie radius ; Fill ; Pie ; &Scale layers to paper size ; Print Crop &Marks ; Print ; Attach curve to:  ; x Axis ; Bottom ; Top ; y Axis ; Left ; Right ; Axes ; Connect ; No line ; Lines ; Sticks ; Horizontal Steps ; Dots ; Spline ; Vertical Steps ; Fill area under curve ; Fill color ; Line ; Size ; Fill Color ; Edge Color ; Edge Width ; Symbol ; Box ; Type ; No Box ; Rectangle ; Diamond ; Perc 10, 25, 75, 90 ; Notch ; Range ; Standard Deviation ; Standard Error ; Perc 25, 75 ; Perc 10, 90 ; Perc 5, 95 ; Perc 1, 99 ; Max-Min ; Constant ; Percentile (%) ; Coefficient ; Box Width ; Whiskers ; No Whiskers ; 75-25 ; 90-10 ; 95-5 ; 99-1 ; Coef ; Box/Whiskers ; Max ; 99% ; Mean ; 1% ; Min ; Percentile ; Image ; &Gray Scale ; &Default Color Map ; &Custom Color Map ; Contour Lines ; Levels ; Use &Color Map ; Use Default &Pen ; Color Bar Scale ; Axis ; Contour ; Direction ; Plus ; Minus ; &X Error Bar ; Line Width ; 1 ; 2 ; 3 ; 4 ; 5 ; Cap Width ; 8 ; 10 ; 12 ; 16 ; 20 ; Through Symbol ; Error Bars ; Automatic Binning ; &Show statistics ; Bin Size ; Begin ; End ; Histogram Data ; Gap Between Bars (in %) ; Offset (in %) ; Spacing ; Arrowheads ; Length ; Angle ; &Filled ; End Point ; X End ; Y End ; Position ; Tail ; Middle ; Head ; Vector ; Bins ; Histogram and Probabilities for ; Percent ; Quantity ; Sum ; Minimum ; Maximum ; &Delete ; &Edit... ; Colors ; Vertical Bars ; Horizontal Bars ; Histogram ; Vector XYXY ; Vector XYAM ; Scatter ; Line + Symbol ; Input error ; Please enter a valid start limit! ; Please enter a valid end limit! ; Please enter a valid bin size value! ; Start limit error ; End limit error ; Please enter limits that satisfy: begin < end! ; Bin size input error ; Please enter a positive bin size value! ; Vector Data ; Magnitude
+## PlotWizard
+Select Columns to Plot ; &X ; x&Err ; &Y ; yE&rr ; &Z ; &New curve ; &Delete curve ; Worksheet ; &Plot ; &Close ; Error ; Please define a Y column for the following curve ; You have already defined a X column! ; You must define a X column first! ; You have already defined a Y column! ; This kind of curve is not handled by SciDAVis! ; You have already defined a Z column! ; You must define a Y column first! ; You have already defined an error-bars column! ; You must add a new curve first!
+## PluginFit
+Plugin Fit ; File not found ; Plugin file: <p><b> %1 </b> <p>not found. Operation aborted! ; Plugin Error ; The plugin does not implement a %1 method necessary for simplex fitting. ; The plugin does not implement a %1 method necessary for Levenberg-Marquardt fitting.
+## PolynomFitDialog
+Polynomial Fit Options ; Polynomial Fit of ; Order (1 - 9, 1 = linear) ; Fit curve Xmin ; 0 ; Fit curve Xmax ; Color ; Show Formula on Graph? ; &Fit ; &Close ; Warning ; The curve <b> %1 </b> doesn't exist anymore! Operation aborted!
+## PolynomialFit
+Poly ; Polynomial ; Fit Error ; You need at least %1 data points for this fit operation. Operation aborted!
+## Project
+Unnamed ; invalid or missing project version ; unknown element '%1' ; no scidavis_project element found ; no valid XML document found
+## ProjectConfigPage
+Form ; By default, show the subwindows ... ; in the current folder ; in the current folder and its subfolders ; all subwindows in the project
+## PythonScripting
+Failed to export SciDAVis API ; Accessing SciDAVis functions or objects from Python code won't work.Probably your version of SIP differs from …
+## QObject
+%1: insert %2 column(s) ; %1: change column type ; %1: rename to %2 ; %1: set date-time format to %2 ; set date-time format to %1 ; XML reader error:  ;  (loading failed) ; XML reader warning:  ; %1: change comment ; %1: insert %2 row(s) ;  ; ASCII table ; %1: set the number of rows to %2 ; %1: set numeric format to '%2' ; line %1, column %2:  ; set numeric format to '%1' ; %1: change caption ; %1: remove %2 column(s) ; unexpected end of document ; %1: set decimal digits to %2 ; set decimal digits to %1 ; %1: set creation time ; %1: change cell value(s) ; %1: remove %2 row(s) ; In%1 ; %1: move column %2 from position %3 to %4 ; %1: remove %2 ; %1: clear ; General ; About SciDAVis ; %1: set matrix size to %2x%3 ; \nReleased ; %1: add %2 ; %1: move child from position %2 to %3. ; %1: clear column %2 ; %1: set cell value ; %1: move %2 to %3. ; %1: set matrix coordinates ; %1: set plot designation ; &Remove ; %1: clear all masks ; %1: clear column ; %1: add column ; %1: set formula ; %1: add %2 column(s) ; %1: insert empty column(s) ; %1: set cell values ; %1: remove selected column(s) ; %1: mark all cells valid ; %1: clear selected column(s) ; %1: insert empty rows(s) ; %1: clear masks ; %1: transpose ; %1: remove selected rows(s) ; %1: mark cells invalid ; %1: mark cells valid ; %1: clear selected rows(s) ; %1: mirror horizontally ; %1: mask cells ; %1: unmask cells ; %1: mirror vertically ; %1: set cell formula ; %1: clear all formulas ; %1: set values for multiple cells ; %1: set text for row %2 ; %1: set value for row %2 ; %1: replace the texts for rows %2 to %3 ; %1: replace the values for rows %2 to %3 ; %1: set plot designation(s) ; %1: normalize column(s) ; %1: copy %2 ; %1: normalize selection ; %1: clear selected cell(s) ; %1: add %2 rows(s) ; Released
+## RangeSelectorTool
+All the curves on this plot are empty! ; Warning ; Click or use Ctrl+arrow key to select range (arrows select active cursor)! ; Right ; Left
+## RenameWindowDialog
+Rename Window ; Window Title ; &Name (single word) ; &Label ; &Both Name and Label ; &OK ; &Cancel ; Warning ; For internal consistency reasons the underscore character is replaced with a minus sign.
+## SciDAVisAbout
+Dialog ; SciDAVis XX.XX.XX-betaXX ; Released XXXX-XX-XX ; Close
+## ScreenPickerTool
+Click on plot or move cursor to display coordinates!
+## ScriptEdit
+E&xecute ; Ctrl+J ; Execute &All ; Ctrl+Shift+J ; &Evaluate Expression ; Ctrl+Return ; &Print ; &Import ; &Export ; Auto&exec ; &Functions ; Text ; All Files ; Import Text From File ; Error Opening File ; Could not open file "%1" for reading. ; Save Text to File ; File Save Error ; Could not write to file: <br><h4> %1 </h4><p>Please verify that you have the right to write to this location!
+## ScriptingEnv
+%1 Source (*.%2);;
+## ScriptingLangDialog
+Select scripting language ; OK ; Cancel ; Scripting Error ; Scripting language "%1" failed to initialize.
+## SigmoidalFit
+(center) ; (final value) ; (init value) ; (time constant) ; Boltzmann (Sigmoidal) Fit
+## SmoothCurveDialog
+Smoothing Options ; Curve ; Polynomial Order ; Points to the Left ; Points to the Right ; Color ; Points ; &Smooth ; &Close
+## SmoothFilter
+Smoothed ; Error ; SciDAVis ; Unknown smooth filter. Valid values are: 1 - Savitky-Golay, 2 - FFT, 3 - Moving Window Average. ; points ; Savitzky-Golay smoothing ; FFT smoothing ; average smoothing ; The polynomial order must be lower than the number of left points plus the number of right points! ; Tried to smooth over more points (left+right+1=%1) than given as input (%2). ; Internal error in Savitzky-Golay algorithm.\n ; Internal error in Savitzky-Golay algorithm: QR decomposition failed.\n ; Internal error in Savitzky-Golay algorithm: least-squares solution failed.\n ; The number of points must be positive! ; Setting polynomial order is only available for Savitzky-Golay smooth filters! Ignored option!
+## SurfaceDialog
+Define surface plot ; f(x,y)= ; X - axis ; -1 ; 1 ; From ; To ; Y - axis ; Z - axis ; Clear &list ; &OK ; &Close ; X Start limit error ; X End limit error ; Y Start limit error ; Y End limit error ; Z Start limit error ; Z End limit error ; Input error ; Please enter limits that satisfy: from < end! ; Input function error
+## SymbolBox
+No Symbol ; Ellipse ; Rectangle ; Diamond ; Triangle ; Down Triangle ; Up Triangle ; Left Triangle ; Right Triangle ; Cross ; Diagonal Cross ; Horizontal Line ; Vertical Line ; Star 1 ; Star 2 ; Hexagon
+## SymbolDialog
+&Close ; Choose Symbol
+## Table
+ASCII Export Error ; Could not write to file: <br><h4> ; </h4><p>Please verify that you have the right to write to this location! ; SciDAVis ; Do you want to hide or delete ; Cancel ; Delete ; Hide ; %1: apply formula to column
+## TableConfigPage
+Form ; TODO
+## TableModel
+(masked) ; invalid cell (ignored in all operations) ; -
+## TableStatistics
+RowStats ; Row Statistics of %1 ; Row ; Cols ; Mean ; StandardDev ; Variance ; Sum ; Max ; Min ; ColStats ; Column Statistics of %1 ; Col ; Rows ; iMax ; iMin ; S&et Column(s) As
+## TableView
+Ctrl+A ; Show/hide control tabs ; Numeric ; Text ; Month names ; Day names ; Date and time ; years ; months ; days ; hours ; minutes ; seconds ; milliseconds ; Current column:\nName: %1\nPosition: %2 ; Decimal ; Scientific (e) ; Scientific (E) ; Automatic (e) ; Automatic (E) ; Number without leading zero ; Number with leading zero ; Abbreviated month name ; Full month name ; Abbreviated day name ; Full day name ; Predefined: ; Format: ; Selected column type:\n ; Double precision\nfloating point values\n ; Text\n ; Month names\n ; Days of the week\n ; Dates and/or times\n ; Example:  ; Hello world!\n
+## TeXTableExportDialog
+TeX table export dialog
+## TeXTableSettingsWidget
+Table caption ; Table labes ; TeX table columns alignment ; Left ; Center ; Right
+## TextDialog
+Text options ; Text Color ; &OK ; Font ; &Font ; &Apply ; Alignment ; Center ; Left ; Right ; Frame ; None ; Rectangle ; Shadow ; &Cancel ; Opacity ; Transparent ; Background color ; Set As &Default
+## TextFormatButtons
+B ; It ; U
+## ThreeExpFit
+Exponential decay ; (first amplitude) ; (first lifetime) ; (second amplitude) ; (second lifetime) ; (third amplitude) ; (third lifetime) ; (offset)
+## TranslateCurveTool
+Curve selected! Move cursor and click to choose a point and double-click/press 'Enter' to finish! ; Warning ; This operation cannot be performed on function curves. ; This operation cannot be performed on curves plotted from columns having a non-numerical format.
+## TwoExpFit
+Exponential decay ; (first amplitude) ; (first lifetime) ; (second amplitude) ; (offset) ; (second lifetime)
+## future::Folder
+unknown element '%1' ; no folder element found ; Folder %1 ; Column %1 ; creation of aspect from element '%1' failed ; no plugin to load element '%1' found
+## future::Matrix
+%1: cut selected cell(s) ; %1: paste from clipboard ; %1: clear selected cell(s) ; Cu&t ; &Copy ; Past&e ; Clea&r ; Assign &Formula ; Alt+Q ; Recalculate ; Ctrl+Return ; F12 ; Select All ; Clear Matrix ; &Go to Cell ; Ctrl+Alt+G ; &Transpose ; Mirror &Horizontally ; Mirror &Vertically ; &Import Image ; &Duplicate ; &Dimensions ; Set &Coordinates ; Set Display &Format ; &Insert Empty Columns ; Remo&ve Columns ; Clea&r Columns ; &Add Columns ; &Insert Empty Rows ; Remo&ve Rows ; Clea&r Rows ; &Add Rows ; &Matrix ; Enter column ; Go to Cell ; Enter row ; Enter number of columns ; Set Matrix Dimensions ; Enter number of rows ; Images ; Import image from file ; Error importing image ; Import of image '%1' failed ; invalid row or column count ; unknown element '%1' ; no matrix element found ; invalid or missing numeric format ; invalid or missing number of displayed digits ; invalid x start value ; invalid x end value ; invalid y start value ; invalid y end value ; invalid or missing row index ; invalid row height ; invalid or missing column index ; invalid column width ; invalid cell value ; Hide Controls ; Show Controls ; %1: apply formula to selection ; Matrix ; Import image... ; SciDAVis ; Matrix %1
+## future::SortDialog
+Sorting Options ; Sort columns ; Separately ; Together ; Order ; Ascending ; Descending ; Leading column ; &Sort ; &Close
+## future::Table
+%1: cut selected cell(s) ; %1: paste from clipboard ; %1: mask selected cell(s) ; %1: unmask selected cell(s) ; %1: apply formula to selection ; %1: fill cells with row numbers ; %1: fill cells with random values ; &Table ; S&et Column(s) As ; Fi&ll Selection with ; Edit Column &Description ; Cu&t ; &Copy ; Past&e ; Paste transposed ; &Mask ; &Unmask ; Assign &Formula ; Alt+Q ; Clea&r ; Recalculate ; Ctrl+Return ; Row Numbers ; Random Values ; F12 ; Formula Edit Mode ; Select All ; &Add Column ; append a new column to the table ; Clear Table ; Export to TeX... ; Clear Masks ; &Sort Table ; &Go to Cell ; Ctrl+Alt+G ; &Dimensions ; change the table size ; &Insert Empty Columns ; Remo&ve Columns ; Clea&r Columns ; &Add Columns ; X ; Y ; Z ; X Error ; Y Error ; None ; &Normalize Columns ; &Normalize Selection ; &Sort Columns ; Column Statisti&cs ; statistics on columns ; Change &Type && Format ; Ctrl+Alt+O ; &Insert Empty Rows ; Remo&ve Rows ; Clea&r Rows ; &Add Rows ; Row Statisti&cs ; statistics on rows ; TeX Export Error ; Could not write to file: <br><h4>%1</h4><p>Please verify that you have the right to write to this location! ; Enter column ; Go to Cell ; Enter row ; Set Table Dimensions ; %1: move column %2 from position %3 to %4. ; %1: sort column(s) ; invalid row or column count ; Column %1 ; unknown element '%1' ; columns attribute and number of read columns do not match ; no table element found ; Hide Comments ; Show Comments ; Hide Controls ; Show Controls ; invalid or missing column index ; invalid column width ; Table

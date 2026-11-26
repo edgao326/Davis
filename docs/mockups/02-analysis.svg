@@ -1,0 +1,332 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+<rect x="0.00" y="0.00" width="1280.00" height="52.00" fill="#ECECEC" stroke="none" stroke-width="1" rx="0"/>
+<circle cx="20.00" cy="20.00" r="6.00" fill="#FF5F57" stroke="rgba(0,0,0,0.15)" stroke-width="0.5"/>
+<circle cx="40.00" cy="20.00" r="6.00" fill="#FEBC2E" stroke="rgba(0,0,0,0.15)" stroke-width="0.5"/>
+<circle cx="60.00" cy="20.00" r="6.00" fill="#28C840" stroke="rgba(0,0,0,0.15)" stroke-width="0.5"/>
+<rect x="74.50" y="14.50" width="15.00" height="15.00" fill="none" stroke="#000000" stroke-width="1.25" rx="2"/>
+<line x1="80.20" y1="14.50" x2="80.20" y2="29.50" stroke="#000000" stroke-width="1.25" stroke-linecap="butt"/>
+<text x="104.00" y="26.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" font-weight="500">Decay experiment</text>
+<line x1="324.00" y1="26.00" x2="336.00" y2="26.00" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<line x1="330.00" y1="20.00" x2="330.00" y2="32.00" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M339 24 L343 28 L347 24" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M366.5 22.25 L366.5 33.5 L381.5 33.5 L381.5 22.25" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="374.00" y1="18.50" x2="374.00" y2="29.38" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M371 26.2 L374 29.375 L377 26.2" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="400.00" y1="16.00" x2="400.00" y2="36.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<path d="M414.5 18.5 L414.5 33.5 L429.5 33.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M416.50 30.50 L420.00 26.00 L423.50 28.00 L428.00 20.50" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M431 24 L435 28 L439 24" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="460.00" y="31.00" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle" fill="#000000" >ƒ</text>
+<path d="M469 24 L473 28 L477 24" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="498.00" y1="16.00" x2="498.00" y2="36.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="512.00" y="15.00" width="224.00" height="22.00" fill="rgba(0,0,0,0.05)" stroke="#D6D6D6" stroke-width="0.5" rx="5"/>
+<rect x="513.00" y="16.00" width="26.00" height="20.00" fill="#FFFFFF" stroke="none" stroke-width="1" rx="4"/>
+<path d="M522.75 19.5 L529.9 27 L526.5 27.5 L527.2 32.5 L525.6 30.875 L525 28 L522.75 19.5 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<circle cx="553.00" cy="25.00" r="4.68" fill="none" stroke="#000000" stroke-width="1.25"/>
+<line x1="556.60" y1="28.60" x2="560.50" y2="32.50" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<line x1="550.00" y1="25.00" x2="556.00" y2="25.00" stroke="#000000" stroke-width="1.125" stroke-linecap="butt"/>
+<line x1="553.00" y1="22.00" x2="553.00" y2="28.00" stroke="#000000" stroke-width="1.125" stroke-linecap="butt"/>
+<line x1="540.00" y1="19.00" x2="540.00" y2="33.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<path d="M578.1 32.5 L578.1 26 Q578.1 23.5 580.05 23.5 L580.05 20.15 Q580.05 19.5 582 19.5 L582 23.5 Q582 20.475 583.95 22.1 L583.95 24.5 Q583.95 22 585.9 24.5 L585.9 27 L585.9 32.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<line x1="568.00" y1="19.00" x2="568.00" y2="33.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<circle cx="610.00" cy="26.00" r="5.20" fill="none" stroke="#000000" stroke-width="1.25"/>
+<line x1="610.00" y1="19.50" x2="610.00" y2="23.40" stroke="#000000" stroke-width="1.25" stroke-linecap="butt"/>
+<line x1="610.00" y1="28.60" x2="610.00" y2="32.50" stroke="#000000" stroke-width="1.25" stroke-linecap="butt"/>
+<line x1="603.50" y1="26.00" x2="607.40" y2="26.00" stroke="#000000" stroke-width="1.25" stroke-linecap="butt"/>
+<line x1="612.60" y1="26.00" x2="616.50" y2="26.00" stroke="#000000" stroke-width="1.25" stroke-linecap="butt"/>
+<line x1="596.00" y1="19.00" x2="596.00" y2="33.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<line x1="631.50" y1="26.00" x2="644.50" y2="26.00" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M634.5 23 L631.5 26 L634.5 29" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M641.5 23 L644.5 26 L641.5 29" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<line x1="624.00" y1="19.00" x2="624.00" y2="33.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<text x="667.00" y="31.20" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.700000000000001" text-anchor="middle" fill="#000000" >aA</text>
+<line x1="652.00" y1="19.00" x2="652.00" y2="33.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<line x1="688.80" y1="31.20" x2="699.20" y2="20.80" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<circle cx="688.80" cy="31.20" r="1.60" fill="#000000" stroke="none" stroke-width="1"/>
+<circle cx="699.20" cy="20.80" r="1.60" fill="#000000" stroke="none" stroke-width="1"/>
+<line x1="680.00" y1="19.00" x2="680.00" y2="33.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<line x1="716.80" y1="31.20" x2="727.20" y2="20.80" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M722.5 20.8 L727.2 20.8 L727.2 26.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="708.00" y1="19.00" x2="708.00" y2="33.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<path d="M1132.5 22.25 L1132.5 33.5 L1147.5 33.5 L1147.5 22.25" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="1140.00" y1="29.38" x2="1140.00" y2="18.50" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M1137 22.625 L1140 18.5 L1143 22.625" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1181.00" cy="25.00" r="5.40" fill="none" stroke="#000000" stroke-width="1.25"/>
+<line x1="1185.00" y1="29.00" x2="1189.50" y2="33.50" stroke="#000000" stroke-width="1.25" stroke-linecap="round"/>
+<rect x="1218.50" y="18.50" width="15.00" height="15.00" fill="none" stroke="#000000" stroke-width="1.25" rx="2"/>
+<line x1="1228.70" y1="18.50" x2="1228.70" y2="33.50" stroke="#000000" stroke-width="1.25" stroke-linecap="butt"/>
+<rect x="1228.70" y="18.50" width="4.80" height="15.00" fill="#000000" stroke="none" stroke-width="1" rx="1"/>
+<line x1="0.00" y1="52.00" x2="1280.00" y2="52.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="0.00" y="52.00" width="220.00" height="726.00" fill="#E6E6E6" stroke="none" stroke-width="1" rx="0"/>
+<rect x="10.00" y="60.00" width="200.00" height="22.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="5"/>
+<circle cx="21.00" cy="70.00" r="3.96" fill="none" stroke="#AEAEB2" stroke-width="1.25"/>
+<line x1="24.20" y1="73.20" x2="27.50" y2="76.50" stroke="#AEAEB2" stroke-width="1.25" stroke-linecap="round"/>
+<text x="32.00" y="75.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#AEAEB2" >Filter</text>
+<path d="M8 99 L12 103 L16 99" fill="none" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25.5 96.1 L31 96.1 L32.5 99.025 L38.5 99.025 L38.5 103.9 L25.5 103.9 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="42.00" y="105.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Data</text>
+<rect x="41.50" y="117.50" width="13.00" height="13.00" fill="none" stroke="#000000" stroke-width="1.25" rx="1.5"/>
+<line x1="41.50" y1="121.83" x2="54.50" y2="121.83" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<line x1="41.50" y1="126.17" x2="54.50" y2="126.17" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<line x1="48.00" y1="117.50" x2="48.00" y2="130.50" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<text x="58.00" y="129.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Table1</text>
+<rect x="41.50" y="141.50" width="13.00" height="13.00" fill="none" stroke="#000000" stroke-width="1.25" rx="1.5"/>
+<line x1="41.50" y1="145.83" x2="54.50" y2="145.83" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<line x1="41.50" y1="150.17" x2="54.50" y2="150.17" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<line x1="48.00" y1="141.50" x2="48.00" y2="154.50" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<text x="58.00" y="153.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Calibration</text>
+<rect x="41.50" y="165.50" width="13.00" height="13.00" fill="none" stroke="#000000" stroke-width="1.25" rx="1.5"/>
+<line x1="41.50" y1="169.83" x2="54.50" y2="169.83" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<line x1="41.50" y1="174.17" x2="54.50" y2="174.17" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<line x1="48.00" y1="165.50" x2="48.00" y2="178.50" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<text x="58.00" y="177.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Fit1</text>
+<text x="93.20" y="177.00" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >ƒ</text>
+<path d="M8 195 L12 199 L16 195" fill="none" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M25.5 192.1 L31 192.1 L32.5 195.025 L38.5 195.025 L38.5 199.9 L25.5 199.9 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="42.00" y="201.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Figures</text>
+<rect x="4.00" y="210.00" width="212.00" height="22.00" fill="rgba(10,122,255,0.14)" stroke="none" stroke-width="1" rx="5"/>
+<path d="M41.5 213.5 L41.5 226.5 L54.5 226.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M43.50 223.50 L46.00 220.00 L49.50 222.00 L53.00 215.50" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="58.00" y="225.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Graph1</text>
+<rect x="26.80" y="237.50" width="10.40" height="13.00" fill="none" stroke="#000000" stroke-width="1.25" rx="1.5"/>
+<line x1="28.75" y1="242.00" x2="34.27" y2="242.00" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<line x1="28.75" y1="245.00" x2="34.27" y2="245.00" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<line x1="28.75" y1="248.00" x2="32.98" y2="248.00" stroke="#000000" stroke-width="1.0" stroke-linecap="butt"/>
+<text x="42.00" y="249.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" >Notes</text>
+<line x1="0.00" y1="748.00" x2="220.00" y2="748.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<line x1="12.00" y1="765.00" x2="24.00" y2="765.00" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round"/>
+<line x1="18.00" y1="759.00" x2="18.00" y2="771.00" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round"/>
+<line x1="220.00" y1="52.00" x2="220.00" y2="778.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="220.00" y="52.00" width="780.00" height="30.00" fill="#ECECEC" stroke="none" stroke-width="1" rx="0"/>
+<rect x="220.00" y="52.00" width="95.00" height="30.00" fill="#FFFFFF" stroke="none" stroke-width="1" rx="0"/>
+<line x1="220.00" y1="52.00" x2="220.00" y2="82.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<line x1="315.00" y1="52.00" x2="315.00" y2="82.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<path d="M228.0 61.0 L228.0 73.0 L240.0 73.0" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M230.00 70.00 L232.00 67.00 L235.50 69.00 L238.50 63.00" fill="none" stroke="#000000" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="244.00" y="71.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000" >Graph1</text>
+<text x="303.00" y="71.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#6E6E72" >×</text>
+<line x1="321.50" y1="67.00" x2="332.50" y2="67.00" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round"/>
+<line x1="327.00" y1="61.50" x2="327.00" y2="72.50" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round"/>
+<line x1="220.00" y1="82.00" x2="1000.00" y2="82.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="220.00" y="82.00" width="780.00" height="24.00" fill="#FFFFFF" stroke="none" stroke-width="1" rx="0"/>
+<text x="230.00" y="98.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Figure ▸ Layer 1 ▸ Series &quot;Gaussian fit&quot;</text>
+<line x1="220.00" y1="106.00" x2="1000.00" y2="106.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="220.00" y="106.00" width="780.00" height="492.00" fill="#ECECEC" stroke="none" stroke-width="1" rx="0"/>
+<rect x="299.33" y="119.00" width="621.33" height="466.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="0"/>
+<line x1="374.12" y1="524.59" x2="906.28" y2="524.59" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="374.12" y1="133.38" x2="374.12" y2="524.59" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="374.12" y1="524.59" x2="374.12" y2="530.35" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="418.47" y1="524.59" x2="418.47" y2="527.47" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="462.82" y1="524.59" x2="462.82" y2="530.35" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="507.16" y1="524.59" x2="507.16" y2="527.47" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="551.51" y1="524.59" x2="551.51" y2="530.35" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="595.86" y1="524.59" x2="595.86" y2="527.47" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="640.20" y1="524.59" x2="640.20" y2="530.35" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="684.55" y1="524.59" x2="684.55" y2="527.47" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="728.90" y1="524.59" x2="728.90" y2="530.35" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="773.24" y1="524.59" x2="773.24" y2="527.47" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="817.59" y1="524.59" x2="817.59" y2="530.35" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="861.94" y1="524.59" x2="861.94" y2="527.47" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="906.28" y1="524.59" x2="906.28" y2="530.35" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="368.37" y1="524.59" x2="374.12" y2="524.59" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="371.25" y1="468.71" x2="374.12" y2="468.71" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="368.37" y1="412.82" x2="374.12" y2="412.82" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="371.25" y1="356.93" x2="374.12" y2="356.93" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="368.37" y1="301.04" x2="374.12" y2="301.04" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="371.25" y1="245.16" x2="374.12" y2="245.16" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<line x1="368.37" y1="189.27" x2="374.12" y2="189.27" stroke="#1A1A1A" stroke-width="1.0787037037037037" stroke-linecap="butt"/>
+<text x="374.12" y="547.60" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="middle" fill="#1A1A1A" >−6</text>
+<text x="462.82" y="547.60" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="middle" fill="#1A1A1A" >−4</text>
+<text x="551.51" y="547.60" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="middle" fill="#1A1A1A" >−2</text>
+<text x="640.20" y="547.60" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="middle" fill="#1A1A1A" >0</text>
+<text x="728.90" y="547.60" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="middle" fill="#1A1A1A" >2</text>
+<text x="817.59" y="547.60" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="middle" fill="#1A1A1A" >4</text>
+<text x="906.28" y="547.60" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="middle" fill="#1A1A1A" >6</text>
+<text x="362.62" y="529.34" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="end" fill="#1A1A1A" >0</text>
+<text x="362.62" y="417.56" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="end" fill="#1A1A1A" >2</text>
+<text x="362.62" y="305.79" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="end" fill="#1A1A1A" >4</text>
+<text x="362.62" y="194.02" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="end" fill="#1A1A1A" >6</text>
+<text x="640.20" y="573.49" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15.820987654320987" text-anchor="middle" fill="#1A1A1A" >x</text>
+<text x="310.84" y="328.99" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="15.82" text-anchor="middle" fill="#1A1A1A" transform="rotate(-90 310.84 328.99)">Signal (a.u.)</text>
+<circle cx="418.47" cy="469.35" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="425.99" cy="469.48" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="433.50" cy="469.20" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="441.02" cy="465.57" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="448.54" cy="469.28" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="456.05" cy="475.40" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="463.57" cy="467.22" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="471.08" cy="469.90" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="478.60" cy="469.68" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="486.12" cy="468.19" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="493.63" cy="467.67" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="501.15" cy="463.50" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="508.67" cy="465.76" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="516.18" cy="468.19" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="523.70" cy="471.96" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="531.22" cy="473.12" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="538.73" cy="467.31" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="546.25" cy="462.17" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="553.77" cy="467.08" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="561.28" cy="466.25" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="568.80" cy="460.65" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="576.31" cy="464.75" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="583.83" cy="451.81" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="591.35" cy="436.11" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="598.86" cy="416.79" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="606.38" cy="397.72" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="613.90" cy="364.25" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="621.41" cy="328.34" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="628.93" cy="285.89" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="636.45" cy="254.29" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="643.96" cy="211.10" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="651.48" cy="193.70" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="658.99" cy="184.63" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="666.51" cy="176.39" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="674.03" cy="193.17" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="681.54" cy="212.96" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="689.06" cy="250.23" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="696.58" cy="298.92" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="704.09" cy="329.51" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="711.61" cy="373.77" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="719.13" cy="399.74" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="726.64" cy="424.04" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="734.16" cy="439.23" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="741.67" cy="447.71" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="749.19" cy="455.99" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="756.71" cy="461.81" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="764.22" cy="463.06" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="771.74" cy="465.23" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="779.26" cy="470.89" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="786.77" cy="471.64" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="794.29" cy="470.69" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="801.81" cy="466.43" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="809.32" cy="469.81" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="816.84" cy="458.26" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="824.36" cy="472.37" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="831.87" cy="473.62" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="839.39" cy="465.27" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="846.90" cy="462.35" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="854.42" cy="466.44" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<circle cx="861.94" cy="464.97" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<path d="M418.47 468.78 L422.90 468.78 L427.34 468.78 L431.77 468.78 L436.21 468.78 L440.64 468.78 L445.08 468.78 L449.51 468.78 L453.95 468.78 L458.38 468.78 L462.82 468.78 L467.25 468.78 L471.69 468.78 L476.12 468.78 L480.56 468.78 L484.99 468.78 L489.42 468.78 L493.86 468.78 L498.29 468.78 L502.73 468.78 L507.16 468.77 L511.60 468.77 L516.03 468.76 L520.47 468.74 L524.90 468.72 L529.34 468.67 L533.77 468.60 L538.21 468.49 L542.64 468.31 L547.08 468.02 L551.51 467.59 L555.94 466.95 L560.38 466.00 L564.81 464.65 L569.25 462.73 L573.68 460.08 L578.12 456.49 L582.55 451.73 L586.99 445.53 L591.42 437.64 L595.86 427.81 L600.29 415.82 L604.73 401.53 L609.16 384.88 L613.60 365.94 L618.03 344.96 L622.47 322.31 L626.90 298.57 L631.33 274.46 L635.77 250.85 L640.20 228.66 L644.64 208.86 L649.07 192.38 L653.51 180.03 L657.94 172.44 L662.38 169.99 L666.81 172.82 L671.25 180.79 L675.68 193.47 L680.12 210.22 L684.55 230.23 L688.99 252.56 L693.42 276.24 L697.85 300.35 L702.29 324.03 L706.72 346.57 L711.16 367.42 L715.59 386.19 L720.03 402.66 L724.46 416.79 L728.90 428.61 L733.33 438.29 L737.77 446.05 L742.20 452.13 L746.64 456.80 L751.07 460.31 L755.51 462.89 L759.94 464.76 L764.37 466.09 L768.81 467.01 L773.24 467.63 L777.68 468.05 L782.11 468.32 L786.55 468.50 L790.98 468.61 L795.42 468.68 L799.85 468.72 L804.29 468.75 L808.72 468.76 L813.16 468.77 L817.59 468.77 L822.03 468.78 L826.46 468.78 L830.89 468.78 L835.33 468.78 L839.76 468.78 L844.20 468.78 L848.63 468.78 L853.07 468.78 L857.50 468.78 L861.94 468.78" fill="none" stroke="#1A1A1A" stroke-width="1.7978395061728394" stroke-linecap="butt" stroke-linejoin="round"/>
+<circle cx="777.99" cy="147.33" r="3.60" fill="#0072B2" stroke="none" stroke-width="1"/>
+<text x="798.13" y="152.08" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="start" fill="#1A1A1A" >signal</text>
+<line x1="763.61" y1="166.03" x2="792.37" y2="166.03" stroke="#1A1A1A" stroke-width="1.7978395061728394" stroke-linecap="butt"/>
+<text x="798.13" y="170.78" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14.382716049382715" text-anchor="start" fill="#1A1A1A" >Gaussian fit</text>
+<rect x="220.00" y="598.00" width="780.00" height="180.00" fill="#F7F7F7" stroke="none" stroke-width="1" rx="0"/>
+<line x1="220.00" y1="598.00" x2="1000.00" y2="598.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<text x="234.00" y="616.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" font-weight="500">Results</text>
+<text x="286.00" y="616.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Console</text>
+<rect x="830.00" y="604.00" width="120.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="9"/>
+<circle cx="841.00" cy="612.00" r="3.24" fill="none" stroke="#AEAEB2" stroke-width="1.25"/>
+<line x1="843.80" y1="614.80" x2="846.50" y2="617.50" stroke="#AEAEB2" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M972 611 L976 615 L980 611" fill="none" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="232.00" y="626.00" width="756.00" height="72.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="8"/>
+<text x="244.00" y="644.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000" font-weight="500">Gaussian fit of signal</text>
+<text x="976.00" y="644.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#6E6E72" >14:32</text>
+<text x="244.00" y="662.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >y0</text>
+<text x="244.00" y="678.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">0.9987 ± 0.0072</text>
+<text x="430.00" y="662.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >A</text>
+<text x="430.00" y="678.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">10.059 ± 0.045</text>
+<text x="616.00" y="662.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >xc</text>
+<text x="616.00" y="678.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">0.4963 ± 0.0030</text>
+<text x="802.00" y="662.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >w</text>
+<text x="802.00" y="678.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">1.5012 ± 0.0067</text>
+<text x="244.00" y="692.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" style="font-variant-numeric: tabular-nums">χ²/dof 0.00313 · R² 0.99892 · 7 iterations</text>
+<rect x="232.00" y="702.00" width="756.00" height="72.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="8"/>
+<text x="244.00" y="720.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#000000" font-weight="500">Column statistics of Table1</text>
+<text x="976.00" y="720.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#6E6E72" >11:07</text>
+<text x="244.00" y="738.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >n</text>
+<text x="244.00" y="754.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">9</text>
+<text x="430.00" y="738.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >mean</text>
+<text x="430.00" y="754.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">5.189</text>
+<text x="616.00" y="738.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >sd</text>
+<text x="616.00" y="754.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">2.079</text>
+<text x="802.00" y="738.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >sum</text>
+<text x="802.00" y="754.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">46.7</text>
+<text x="244.00" y="768.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" style="font-variant-numeric: tabular-nums">Table1 · column y</text>
+<rect x="1000.00" y="52.00" width="280.00" height="726.00" fill="#F2F2F2" stroke="none" stroke-width="1" rx="0"/>
+<line x1="1000.00" y1="52.00" x2="1000.00" y2="778.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="1012.00" y="60.00" width="256.00" height="22.00" fill="rgba(0,0,0,0.05)" stroke="#D6D6D6" stroke-width="0.5" rx="5"/>
+<rect x="1183.67" y="61.00" width="83.33" height="20.00" fill="#FFFFFF" stroke="none" stroke-width="1" rx="4"/>
+<text x="1054.67" y="74.96" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000" >Format</text>
+<text x="1140.00" y="74.96" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000" >Data</text>
+<line x1="1097.33" y1="64.00" x2="1097.33" y2="78.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<text x="1225.33" y="74.96" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000" >Analysis</text>
+<line x1="1182.67" y1="64.00" x2="1182.67" y2="78.00" stroke="#D6D6D6" stroke-width="0.75" stroke-linecap="butt"/>
+<text x="1012.00" y="108.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" text-anchor="start" fill="#000000" font-weight="600">Gaussian fit</text>
+<text x="1260.00" y="108.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" fill="#6E6E72" >ⓘ</text>
+<line x1="1012.00" y1="120.00" x2="1268.00" y2="120.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<text x="1012.00" y="140.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" font-weight="600">Input</text>
+<text x="1012.00" y="165.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Series</text>
+<rect x="1100.00" y="152.00" width="168.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="4"/>
+<text x="1105.00" y="165.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >signal (Table1)</text>
+<path d="M1254 159 L1258 163 L1262 159" fill="none" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1012.00" y="189.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Range</text>
+<circle cx="1106.00" cy="184.00" r="4.50" fill="#FFFFFF" stroke="#6E6E72" stroke-width="1"/>
+<circle cx="1106.00" cy="184.00" r="2.20" fill="#000000" stroke="none" stroke-width="1"/>
+<text x="1114.00" y="188.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >All</text>
+<circle cx="1106.00" cy="204.00" r="4.50" fill="#FFFFFF" stroke="#6E6E72" stroke-width="1"/>
+<text x="1114.00" y="208.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >Selected range</text>
+<text x="1114.00" y="228.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#AEAEB2" >From</text>
+<rect x="1142.00" y="216.00" width="40.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="4"/>
+<text x="1178.00" y="229.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#AEAEB2" style="font-variant-numeric: tabular-nums">1.2</text>
+<text x="1192.00" y="228.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#AEAEB2" >To</text>
+<rect x="1212.00" y="216.00" width="40.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="4"/>
+<text x="1248.00" y="229.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#AEAEB2" style="font-variant-numeric: tabular-nums">8.4</text>
+<text x="1012.00" y="255.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Weighting</text>
+<rect x="1100.00" y="242.00" width="168.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="4"/>
+<text x="1105.00" y="255.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >None</text>
+<path d="M1254 249 L1258 253 L1262 249" fill="none" stroke="#6E6E72" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1012.00" y="280.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" font-weight="600">Model</text>
+<text x="1012.00" y="302.00" font-family="'SF Mono', Menlo, monospace" font-size="10" text-anchor="start" fill="#6E6E72" >y0 + A·√(2/π)/w · exp(−2((x−xc)/w)²)</text>
+<text x="1012.00" y="326.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >Parameter</text>
+<text x="1108.00" y="326.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#6E6E72" >Value</text>
+<text x="1140.00" y="326.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="start" fill="#6E6E72" >Fixed</text>
+<text x="1268.00" y="326.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" text-anchor="end" fill="#6E6E72" >± Error</text>
+<rect x="1012.00" y="332.00" width="1096.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="0.5" rx="3"/>
+<text x="1016.00" y="345.00" font-family="'SF Mono', Menlo, monospace" font-size="11" text-anchor="start" fill="#000000" >y0</text>
+<text x="1108.00" y="345.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#000000" style="font-variant-numeric: tabular-nums">0.9987</text>
+<rect x="1136.00" y="334.00" width="13.00" height="13.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="3"/>
+<text x="1268.00" y="345.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#000000" style="font-variant-numeric: tabular-nums">0.0072</text>
+<rect x="1012.00" y="354.00" width="1096.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="0.5" rx="3"/>
+<text x="1016.00" y="367.00" font-family="'SF Mono', Menlo, monospace" font-size="11" text-anchor="start" fill="#000000" >A</text>
+<text x="1108.00" y="367.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#000000" style="font-variant-numeric: tabular-nums">10.059</text>
+<rect x="1136.00" y="356.00" width="13.00" height="13.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="3"/>
+<text x="1268.00" y="367.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#000000" style="font-variant-numeric: tabular-nums">0.045</text>
+<rect x="1012.00" y="376.00" width="1096.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="0.5" rx="3"/>
+<text x="1016.00" y="389.00" font-family="'SF Mono', Menlo, monospace" font-size="11" text-anchor="start" fill="#000000" >xc</text>
+<text x="1108.00" y="389.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#000000" style="font-variant-numeric: tabular-nums">0.4963</text>
+<rect x="1136.00" y="378.00" width="13.00" height="13.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="3"/>
+<text x="1268.00" y="389.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#000000" style="font-variant-numeric: tabular-nums">0.0030</text>
+<rect x="1012.00" y="398.00" width="1096.00" height="18.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="0.5" rx="3"/>
+<text x="1016.00" y="411.00" font-family="'SF Mono', Menlo, monospace" font-size="11" text-anchor="start" fill="#000000" >w</text>
+<text x="1108.00" y="411.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#000000" style="font-variant-numeric: tabular-nums">1.5012</text>
+<rect x="1136.00" y="400.00" width="13.00" height="13.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="3"/>
+<text x="1268.00" y="411.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="end" fill="#000000" style="font-variant-numeric: tabular-nums">0.0067</text>
+<text x="1012.00" y="438.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" font-weight="600">Output</text>
+<text x="1012.00" y="463.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" >Curve</text>
+<circle cx="1106.00" cy="458.00" r="4.50" fill="#FFFFFF" stroke="#6E6E72" stroke-width="1"/>
+<circle cx="1106.00" cy="458.00" r="2.20" fill="#000000" stroke="none" stroke-width="1"/>
+<text x="1114.00" y="462.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >100 points</text>
+<circle cx="1190.00" cy="458.00" r="4.50" fill="#FFFFFF" stroke="#6E6E72" stroke-width="1"/>
+<text x="1198.00" y="462.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >Same x as data</text>
+<rect x="1100.00" y="475.00" width="13.00" height="13.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="3"/>
+<path d="M1103.0 481.5 L1105.5 484.5 L1110.5 477.5" fill="none" stroke="#0A7AFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1118.00" y="486.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >Add curve to figure</text>
+<rect x="1100.00" y="495.00" width="13.00" height="13.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="3"/>
+<text x="1118.00" y="506.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >Residuals column</text>
+<text x="1012.00" y="532.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" font-weight="600">Result</text>
+<text x="1012.00" y="556.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" style="font-variant-numeric: tabular-nums">χ²/dof 0.00313 · R² 0.99892 · 7 iterations · converged</text>
+<line x1="1000.00" y1="726.00" x2="1280.00" y2="726.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<rect x="1012.00" y="734.00" width="13.00" height="13.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="3"/>
+<path d="M1015.0 740.5 L1017.5 743.5 L1022.5 736.5" fill="none" stroke="#0A7AFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1030.00" y="745.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#000000" >Update when data changes</text>
+<rect x="1222.00" y="758.00" width="46.00" height="20.00" fill="#0A7AFF" stroke="none" stroke-width="1" rx="5"/>
+<text x="1245.00" y="772.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#FFFFFF" font-weight="500">Fit</text>
+<rect x="1162.00" y="758.00" width="54.00" height="20.00" fill="#FFFFFF" stroke="#D6D6D6" stroke-width="1" rx="5"/>
+<text x="1189.00" y="772.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" fill="#000000" >Revert</text>
+<rect x="0.00" y="778.00" width="1280.00" height="22.00" fill="#ECECEC" stroke="none" stroke-width="1" rx="0"/>
+<line x1="0.00" y1="778.00" x2="1280.00" y2="778.00" stroke="#D6D6D6" stroke-width="1" stroke-linecap="butt"/>
+<text x="10.00" y="793.00" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" fill="#6E6E72" style="font-variant-numeric: tabular-nums">Graph1 — 432 × 324 pt</text>
+</svg>

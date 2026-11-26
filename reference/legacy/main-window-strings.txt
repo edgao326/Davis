@@ -1,0 +1,654 @@
+# Every user-visible string of the legacy main window (class ApplicationWindow), in source order.
+# Format: <source line>\t<string>. '&' marks the menu mnemonic. Shortcuts appear right after their action.
+194	UNTITLED
+209	&Next
+211	&Previous
+217	SciDAVis - untitled
+232	Project Explorer
+242	Folder
+280	Created
+280	Label
+280	Name
+280	Type
+280	View
+292	Results Log
+302	Scripting Console
+326	F5
+329	F6
+417	File
+435	New Aspect
+455	Edit
+467	Graph
+475	Disable &Tools
+489	Manage layers
+502	Add curves / error bars
+514	Enrichments
+517	Add &Text
+518	ALT+T
+524	Draw &Arrow
+525	CTRL+ALT+A
+531	Draw &Line
+532	CTRL+ALT+L
+544	&Zoom In
+545	Ctrl++
+551	&Zoom Out
+552	Ctrl+-
+562	S&creen Reader
+568	&Data Reader
+569	CTRL+D
+575	&Select Data Range
+576	ALT+S
+582	&Move Data Points...
+583	Ctrl+ALT+M
+588	Remove &Bad Data Points...
+589	Alt+B
+596	Plot
+606	Lines and/or symbols
+646	Table
+664	Matrix Plot
+732	3D Surface
+734	&File
+735	&Edit
+736	&View
+737	Scripting
+738	&Graph
+739	3D &Plot
+740	&Matrix
+741	&Table
+742	&Plot
+743	&Analysis
+744	&Tools
+746	&Quick Fit
+747	For&mat
+748	&Windows
+749	&Help
+751	&New
+752	&Recent Projects
+753	&Export Graph
+755	Special Line/Symb&ol
+756	Statistical &Graphs
+757	Pa&nel
+758	3&D Plot
+760	&Translate
+761	&Smooth
+762	&FFT Filter
+763	Fit E&xponential Decay
+764	Fit &Multi-Peak
+851	Toolbars
+970	Fit &Multi-peak
+1394	Plot error
+1395	You must select exactly one column for plotting!
+1490	Error
+1491	Please set a default X column for this table, first!
+1499	Please select a column to plot!
+1518	Please select four columns for this operation!
+1550	English
+1686	Warning
+1687	<h4>There are no tables available in this project.</h4><p><h4>Please create a table and try again!</h4>
+1696	There are no available columns with plot designation set to Z!
+1700	Column
+1703	Choose data set
+1722	Matrix
+1726	Choose matrix to plot
+1752	<h4>There are no matrices available in this project.</h4><p><h4>Please create a matrix and try again!</h4>
+2055	Images
+2064	Import image from file
+2085	Load image from file
+2127	Y Axis Title
+2128	X Axis Title
+2423	pixels
+2424	pixel intensity (a.u.)
+2467	Renamed Window
+2468	The table '%1' already exists. It has been renamed '%2'.
+2566	Notes
+2633	Determinant of 
+2795	<h4>There are no plot layers available in this window.</h4><p><h4>Please add a layer and try again!</h4>
+2806	There are no curves available on this plot!
+2812	This functionality is not available for pie plots!
+2841	Error bars error
+2842	This feature is not available for user defined function curves!
+2898	The selected columns have different numbers of rows!
+2907	You can only define error bars for numeric columns.
+3265	ASCII Import Failed
+3266	Numeric data cannot be imported into non-numeric column "%1".
+3276	Non-numeric data cannot be imported into non-text column "%1".
+3296	new_by_import
+3363	File opening error
+3364	The file: <b>%1</b> is the current file!
+3379	The file: <b>%1</b> doesn't exist!
+3401	The file <b>%1</b> is not a valid project file.
+3423	SciDAVis currently does not support Origin import. If you are interested in reviving and maintaining an Origin import filter, contact the developers.
+3455	File Open Error
+3456	The file: <b> %1 </b> <p>does not exist anymore!<p>It will be removed from the list.
+3470	The file: <p><b> %1 </b><p> is the current file!
+3500	zlib can't open %1.
+3508	Can't create temporary file for writing uncompressed copy of %1.
+3526	Error writing to temporary file: %1
+3570	The file <b>%1</b> is corrupted, but there exists a backup copy.<br>Do you want to open the backup instead?
+3576	Opening backup copy
+3577	The original (corrupt) file is being left untouched, in case you want to try rescuing data manually. If you want to continue working with the automatically restored backup copy, you have to explicitly overwrite the original file.
+3602	SciDAVis does not support QtiPlot project files from versions later than 0.9.0.
+3611	SciDAVis
+3629	The file "%1" was created using "%2" as scripting language.\n\nInitializing support for this language FAILED; I'm using "%3" instead.\nVarious parts of this file may not be displayed as expected.
+3645	Window
+3652	Opening file
+3773	Invalid WindowLabel line:\n'%1'\nin file %2.
+3890	Script Error
+3951	Scripting Error
+3952	Scripting language "%1" failed to initialize.
+3963	Open Template File
+3987	The file: <b> %1 </b> was not created using SciDAVis!
+3999	SciDAVis does not support QtiPlot template files from versions later than 0.9.0.
+4076	Table1
+4112	The file: <b>%1</b> is not a SciDAVis template file!
+4665	Export Error
+4666	<h4>There are no plot layers available in this window!</h4>
+4692	Could not write to file: <br><h4> %1 </h4><p>Please verify that you have the right to write to this location!
+4774	Choose a directory to export the graphs to
+4778	Output format:
+4779	Directory:
+4810	There are no plot layers available in window <b>%1</b>.<br>Graph window not exported!
+4826	Overwrite file?
+4827	A file called: <p><b>%1</b><p>already exists. Do you want to overwrite it?
+4830	&All
+4830	&Cancel
+4830	&Yes
+4846	Could not write to file: <br><h4>%1</h4><p>Please verify that you have the right to write to this location!
+4918	Minimized
+4921	Maximized
+4988	SciDAVis project
+4989	Compressed SciDAVis project
+4992	Save Project As
+5035	SciDAVis/QtiPlot Matrix Template
+5037	SciDAVis/QtiPlot 2D Graph Template
+5039	SciDAVis/QtiPlot Table Template
+5041	SciDAVis/QtiPlot 3D Surface Template
+5045	Save Window As Template
+5105	Please enter a valid name!
+5110	The name you chose is not valid: only letters and digits are allowed!
+5111	Please choose another name!
+5119	Name <b>%1</b> already exists!
+5121	Warning: for internal consistency reasons the underscore character is replaced with a minus sign.
+5131	The table name must be different from the names of its columns!
+5342	Right Axis Title
+5367	Top Axis Title
+5393	Choose a directory to export the tables to
+5447	Choose a filename to save under
+5472	Please select two columns for this operation!
+5490	Please select exactly one columns for this operation!
+5508	Please select two columns for this operation:\n the first represents the signal and the second the response function!
+5550	Column selection error
+5551	Please select a column first!
+5567	Please select a row first!
+5567	Row selection error
+5676	Not available for empty 3D surface plots!
+5782	&Worksheet
+6020	<h4>There are no plot layers available in this window.</h4>
+6058	This will modify the data in the worksheets!\nAre you sure you want to continue?
+6060	Cancel
+6060	Continue
+6143	Could not write to file: <h4>%1</h4><p>Please verify that you have the right to write to this location or that the file is not being used by another application!
+6467	Sorry, there are no results to display!
+6514	There are no plot layers available in this window!
+6622	Add new layer?
+6623	Do you want to add the text on a new layer or on the active layer?
+6624	On &Active Layer
+6624	On &New Layer
+6678	Insert image from file
+6763	There are no plot layers available in this window.
+6786	Layer Geometry
+7034	Duplicate window error
+7035	There are no windows available in this project!
+7062	Duplicate error
+7063	Empty 3D surface plots cannot be duplicated!
+7184	Window Geometry
+7344	&Cascade
+7345	&Tile
+7354	&Hide Window
+7355	Close &Window
+7383	More windows...
+7396	&View Pixel Line profile
+7398	&Intensity Matrix
+7402	&Cut
+7403	&Copy
+7404	&Delete
+7407	&Properties...
+7420	Please use the project explorer to select a window!
+7441	Normal
+7542	Save changes to project: <p><b> %1 </b> ?
+7543	No
+7543	Yes
+7617	&Delete Selection
+7624	New &Window
+7632	New F&older
+7635	Auto &Column Width
+7762	Anal&yze
+7766	Re&move Pie Curve
+7823	&Paste Layer
+7828	&Paste Text
+7831	&Paste Line/Arrow
+7834	&Paste Image
+7840	&Layer
+7841	&Window
+7843	E&xport
+7847	&Print
+7853	&Geometry...
+7855	P&roperties...
+7857	&Delete Layer
+8005	&Copy Page
+8006	E&xport Page
+8015	&Matrix...
+8019	Choose &Data Set...
+8021	Choose &Matrix...
+8024	C&lear
+8031	&Copy Graph
+8032	&Export
+8038	Cu&t
+8040	&Paste
+8042	&Insert Row
+8043	&Insert Column
+8045	&Delete Rows
+8047	&Delete Columns
+8050	Clea&r
+8077	Choose the location of the SciDAVis help folder!
+8086	index.html File Not Found!
+8087	There is no file called <b>index.html</b> in this folder.<br>Please choose another folder!
+8101	Help Files Not Found!
+8102	Please indicate the location of the help file!
+8103	The manual can be downloaded from the following internet address:
+8117	unable to open index.html!
+8118	<b>index.html</b> file cannot be opened
+8198	Edit function
+8838	Set the number of pixels to average
+8839	Number of averaged pixels
+8867	Error importing image
+8868	Import of image '%1' failed
+8895	Guess best origin for the new layer?
+8896	Do you want SciDAVis to guess the best position for the new layer?\n Warning: this will rearrange existing layers!
+8898	&Guess
+8898	&Top-left corner
+9028	Error reading matrix from project file
+9032	The following problems occured when loading the project file:\n
+9036	Project loading partly failed
+9171	Error reading table from project file
+10033	Curve
+10254	New &Project
+10255	Ctrl+N
+10258	New &Graph
+10259	Ctrl+G
+10262	New &Note / Script
+10263	Ctrl+ALT+N
+10266	New &Table
+10267	Ctrl+T
+10270	New &Matrix
+10271	Ctrl+M
+10275	New &Function Plot
+10276	Ctrl+F
+10280	New 3D &Surface Plot
+10281	Ctrl+ALT+Z
+10285	&Open
+10286	Ctrl+O
+10289	Open Image &File
+10290	Ctrl+I
+10293	Import I&mage...
+10296	&Save Project
+10297	Ctrl+S
+10301	Save Project &As...
+10305	Open Temp&late...
+10309	Save As &Template...
+10312	Save Note As...
+10315	&Import ASCII...
+10318	&Undo
+10319	Ctrl+Z
+10323	&Redo
+10324	Ctrl+R
+10328	&Duplicate
+10331	Cu&t Selection
+10332	Ctrl+X
+10335	&Copy Selection
+10336	Ctrl+C
+10340	&Paste Selection
+10341	Ctrl+V
+10346	Del
+10349	&Lock Toolbars
+10355	Ctrl+E
+10360	Undo/Redo &History
+10367	Add La&yer
+10368	ALT+L
+10373	Arran&ge Layers
+10374	ALT+A
+10378	Automatic Layout
+10382	&Current
+10383	Alt+G
+10388	Alt+X
+10392	&Export PDF
+10393	Ctrl+Alt+P
+10398	Ctrl+P
+10401	Print All Plo&ts
+10405	E&xport ASCII
+10408	&Quit
+10409	Ctrl+Q
+10412	Clear &Log Information
+10416	Delete &Fit Tables
+10421	Plot &Wizard
+10422	Ctrl+Alt+W
+10425	&Preferences...
+10429	Add/Remove &Curve...
+10430	ALT+C
+10434	Add &Error Bars...
+10435	Ctrl+B
+10438	Add &Function...
+10439	Ctrl+Alt+F
+10442	&Rescale to Show All
+10443	Ctrl+Shift+R
+10446	New &Legend
+10447	Ctrl+L
+10450	Add Time Stamp
+10451	Ctrl+ALT+T
+10454	Add &Image
+10455	ALT+I
+10461	&Line
+10465	&Scatter
+10469	Line + S&ymbol
+10474	Vertical &Drop Lines
+10478	&Spline
+10482	&Horizontal Steps
+10487	&Vertical Steps
+10492	&Vertical Bars
+10497	&Horizontal Bars
+10501	&Area
+10505	&Pie
+10508	Vectors XY&AM
+10511	Vectors &XYXY
+10514	&Histogram
+10519	&Stacked Histogram
+10523	&Vertical 2 Layers
+10527	&Horizontal 2 Layers
+10530	&4 Layers
+10534	&Stacked Layers
+10537	&Ribbon
+10540	&Bars
+10547	&Trajectory
+10551	Statistics on &Columns
+10555	Statistics on &Rows
+10558	&Integrate ...
+10561	Inte&rpolate ...
+10564	&Low Pass...
+10567	&High Pass...
+10570	&Band Pass...
+10573	&Band Block...
+10576	&FFT...
+10579	&Savitzky-Golay...
+10582	&FFT Filter...
+10585	Moving Window &Average...
+10588	&Differentiate
+10591	Fit &Linear
+10594	Fit &Polynomial ...
+10597	&First Order ...
+10600	&Second Order ...
+10603	&Third Order ...
+10606	Fit Exponential Gro&wth ...
+10609	Fit &Boltzmann (Sigmoidal)
+10612	Fit &Gaussian
+10615	Fit Lorent&zian
+10618	Fit &Wizard...
+10619	Ctrl+Y
+10622	&Plot ...
+10625	&Scales...
+10628	&Axes...
+10631	&Grid ...
+10634	&Title ...
+10637	&About SciDAVis
+10638	F1
+10642	Ctrl+H
+10646	&Choose Help Folder...
+10650	&Rename Window
+10654	Ctrl+W
+10657	&Remove Layer
+10658	Alt+R
+10662	Window &Geometry...
+10672	&View Pixel Line Profile
+10675	&Intensity Table
+10678	&Properties
+10687	&Activate Window
+10690	Mi&nimize Window
+10693	Ma&ximize Window
+10696	Re&size Window...
+10699	&Print Window
+10703	&Layer Geometry
+10707	&Surface...
+10710	&Data Set...
+10713	&Invert
+10716	&Determinant
+10719	&Convert to Table
+10722	Convert to &Matrix
+10726	3D &Wire Frame
+10730	3D &Hidden Line
+10733	3D &Polygons
+10737	3D Wire &Surface
+10741	Contour - &Color Fill
+10744	Contour &Lines
+10747	&Gray Scale Map
+10750	Co&rrelate
+10753	&Autocorrelate
+10756	&Convolute
+10759	&Deconvolute
+10762	&Horizontal
+10765	&Vertical
+10768	&Box Plot
+10772	&Gaussian...
+10775	&Lorentzian...
+10779	Search for &Updates
+10783	&SciDAVis Homepage
+10786	SciDAVis &Forums
+10789	Report a &Bug
+10793	Download &Manual
+10798	Scripting &Language
+10802	&Restart Scripting
+10805	E&xecute
+10806	Ctrl+J
+10808	Execute &All
+10809	Ctrl+Shift+J
+10811	&Evaluate Expression
+10812	Ctrl+Return
+10814	&Plot details...
+10820	&Reset to Full Range
+10823	Edit &Range...
+10829	&Hide
+10832	Hide &Other Curves
+10835	&Show All Curves
+10838	&Edit Function...
+10841	&Copy status bar text
+10860	Open a new project
+10864	Create an empty 2D plot
+10869	Create an empty note / script window
+10873	New table
+10877	New matrix
+10880	Create a new 2D function plot
+10884	Create a new 3D surface plot
+10890	Open project
+10899	Save project
+10904	Open Te&mplate...
+10905	Open template
+10908	Save window as template
+10911	Import data file(s)
+10912	Ctrl+K
+10915	Undo changes
+10919	Redo changes
+10923	Duplicate window
+10926	Cut selection
+10930	Copy selection
+10934	Paste selection
+10938	Delete selection
+10941	Project &Explorer
+10943	Show project explorer
+10945	Results &Log
+10946	Show analysis results
+10949	&Console
+10950	Show Scripting console
+10954	Add Layer
+10959	Arrange Layers
+10968	Export current graph
+10973	Export all graphs
+10978	Export to PDF
+10983	Print window
+11004	Add curve to graph
+11007	Add Error Bars...
+11011	Add Function...
+11016	Best fit
+11020	Add new legend
+11024	Date & time 
+11027	Add Image
+11031	Plot as line
+11034	Plot as symbols
+11037	Plot as line + symbols
+11046	Plot with vertical bars
+11049	Plot with horizontal bars
+11052	Plot area
+11055	Plot pie
+11058	Vectors XYXY
+11061	Vectors XYAM
+11071	Plot 3D ribbon
+11074	Plot 3D bars
+11077	Plot 3D scatter
+11080	Plot 3D trajectory
+11082	Contour + &Color Fill
+11083	Contour Lines + Color Fill
+11086	Contour Lines
+11089	Gray Scale Map
+11092	Selected columns statistics
+11095	Selected rows statistics
+11146	More Windows...
+11176	Box and whiskers plot
+11184	Visit SciDAVis &Forums
+11204	Disable &tools
+11205	Pointer
+11209	Zoom In
+11211	Zoom &Out
+11213	Zoom Out
+11217	Data reader
+11221	Select data range
+11224	Screen reader
+11228	Move data points
+11232	Remove data points
+11235	Add Text
+11243	Draw arrow
+11247	Draw line
+11253	Box
+11257	Frame
+11258	&Frame
+11261	No Axes
+11263	No axes
+11266	Front grid
+11267	Back grid
+11268	Right grid
+11269	Left grid
+11270	Ceiling grid
+11271	Floor grid
+11273	Wireframe
+11277	Hidden Line
+11279	Hidden line
+11281	Polygon Only
+11283	Polygon only
+11285	Mesh & Filled Polygons
+11287	Mesh & filled Polygons
+11289	Dots
+11293	Bars
+11297	Cones
+11301	Crosshairs
+11309	Floor Data Projection
+11311	Floor data projection
+11313	Floor Isolines
+11315	Floor isolines
+11317	Empty Floor
+11319	Empty floor
+11322	Animation
+11327	Enable perspective
+11332	Reset rotation
+11337	Fit frame to window
+11658	Enter the number of peaks
+11658	Peaks
+11704	<b> %1 </b>: This command line option must be used without other arguments!
+11714	Version
+11720	Usage
+11721	file
+11721	name
+11721	options
+11722	Valid options are
+11723	or
+11723	show about dialog and exit
+11724	show command line options
+11725	start SciDAVis in language
+11728	show SciDAVis manual in a standalone window
+11729	print SciDAVis version and release date
+11731	execute the script file given as argument
+11735	can be any .sciprj, .sciprj.gz, .qti, qti.gz, .opj, .ogm, .ogw, .ogg, .org, .py or ASCII file
+11740	can be any .sciprj, .sciprj.gz, .qti, qti.gz, .py or ASCII file
+11744	SciDAVis - Help
+11757	<b> %1 </b>: Wrong locale option or no translation available!
+11763	<b> %1 </b> unknown command line option!
+11764	Type %1 to see the list of the valid options.
+11787	<b>%1</b> is a directory, please specify a file name!
+11791	You don't have the permission to open this file: <b>%1</b>
+12002	The file: <b>%1</b> is not a SciDAVis or Origin project file!
+12257	File save error
+12258	The file: <br><b>%1</b> is opened in read-only mode
+12288	Error writing data to disk
+12289	<html>%1<br><br>Your data may or may not have ended up in <em>%2</em> (%3). 					If there already was a version of this project on disk, it has not been touched.</html>
+12311	Error renaming backup files
+12312	<html>%1<br><br>Data was written to <em>%2</em>, but saving the original file as <em>%3</em>					and moving the new file to <em>%4</em> failed. In case you wonder why the original file hasn't					been simply replaced, see here:					<a href="http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54">					http://bugs.launchpad.net/ubuntu/+source/linux/+bug/317781/comments/54</a>.</html>
+12338	Save project as
+12379	&Find...
+12381	App&end Project...
+12383	Save &As Project...
+12389	&Show All Windows
+12390	&Hide All Windows
+12395	&Delete Folder
+12397	&Rename
+12415	&View Windows
+12417	&None
+12417	&Windows in Active Folder
+12418	Windows in &Active Folder && Subfolders
+12450	Hidden
+12521	Name already exists!
+12632	Project
+12634	Path
+12637	Size
+12637	bytes
+12640	Contents
+12640	windows
+12642	folders
+12653	Modified
+12657	Properties
+12693	New Folder
+12713	Delete folder?
+12714	Delete folder '%1' and all the windows it contains?
+12957	Note
+12963	3D Graph
+13006	Status
+13074	No match found
+13075	Sorry, no match found for string: '%1'
+13093	Cannot move an object to itself!
+13099	Cannot move a parent folder into a child folder!
+13112	Skipped moving folder
+13113	The destination folder already contains a folder called '%1'! Folder skipped!
+13201	SciDAVis will now try to determine whether a new version of SciDAVis is available. Please modify your firewall settings in order to allow SciDAVis to connect to the internet.
+13204	Do you wish to continue?
+13218	HTTP get version file
+13219	Error while fetching version file with HTTP: %1.
+13246	Updates Available
+13247	There is a newer version of SciDAVis (%1) available for download. Would you like to download it now?
+13257	No updates available. You are already running the latest version.
+13260	Invalid version file
+13261	The version file (contents: "%1") could not be decoded into a valid version number.
+13314	This will clear the contents of all the data associated with the table. Are you sure?
+13316	&No
+13509	D&epending Graphs
+13520	D&epending 3D Graphs
+13531	D&epends on
+13573	You need at least two columns for this operation!
+13578	Please select a Z column for this operation!
+13582	You need to define a X column first!
+13586	You need to define a Y column first!
+13605	Please select a Y column to plot!
+13702	Undo/Redo History

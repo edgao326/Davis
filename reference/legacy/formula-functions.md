@@ -1,0 +1,50 @@
+# Formula functions of the legacy expression language (muParser), with the legacy descriptions
+# Extracted from the shipped translation sources (context MuParserScripting).
+
+- `abs(x)` — Absolute value of x.
+- `acos(x)` — Inverse cos function.
+- `acosh(x)` — Hyperbolic inverse cos function.
+- `asin(x)` — Inverse sin function.
+- `asinh(x)` — Hyperbolic inverse sin function.
+- `atan(x)` — Inverse tan function.
+- `atanh(x)` — Hyperbolic inverse tan function.
+- `avg(x,y,...)` — Mean value of all arguments.
+- `bessel_j0(x)` — Regular cylindrical Bessel function of zeroth order, J_0(x).
+- `bessel_j1(x)` — Regular cylindrical Bessel function of first order, J_1(x).
+- `bessel_jn(double x, int n)` — Regular cylindrical Bessel function of order n, J_n(x).
+- `bessel_jn_zero(double n, unsigned int s)` — s-th positive zero x_s of regular cylindrical Bessel function of order n, J_n(x_s)=0
+- `bessel_y0(x)` — Irregular cylindrical Bessel function of zeroth order, Y_0(x), for x>0.
+- `bessel_y1(x)` — Irregular cylindrical Bessel function of first order, Y_1(x), for x>0.
+- `bessel_yn(double x, int n)` — Irregular cylindrical Bessel function of order n, Y_n(x), for x>0.
+- `beta(a,b)` — Computes the Beta Function, B(a,b) = Gamma(a)*Gamma(b)/Gamma(a+b) for a > 0, b > 0.
+- `ceil(x)` — Round to the next larger integer, smallest integer larger or equal to x.
+- `cos(x)` — Calculate cosine.
+- `cosh(x)` — Hyperbolic cos function.
+- `erf(x)` — The error function.
+- `erfc(x)` — Complementary error function erfc(x) = 1 - erf(x).
+- `erfz(x)` — The Gaussian probability density function Z(x).
+- `erfq(x)` — The upper tail of the Gaussian probability function Q(x).
+- `exp(x)` — Exponential function: e raised to the power of x.
+- `floor(x)` — Round to the next smaller integer, largest integer smaller or equal to x.
+- `gamma(x)` — Computes the Gamma function, subject to x not being a negative integer.
+- `gammaln(x)` — Computes the logarithm of the Gamma function, subject to x not a being negative integer. For x<0, log(|Gamma(x)|) is returned.
+- `hazard(x)` — Computes the hazard function for the normal distribution h(x) = erfz(x)/erfq(x).
+- `(e1)?(e2)` — (e3): if e1 then e2 else e3.
+- `ln(x)` — Calculate natural logarithm log_e.
+- `log(x)` — Calculate decimal logarithm log_10.
+- `log10(x)` — Calculate decimal logarithm log_10.
+- `log2(x)` — Calculate binary logarithm log_2.
+- `min(x,y,...)` — Calculate minimum of all arguments.
+- `max(x,y,...)` — Calculate maximum of all arguments.
+- `mod(x,y)` — Calculate rest of integer division x/y, x modulo y.
+- `pow(x,y)` — Raise x to the power of y, x^y.
+- `rint(x)` — Round to nearest integer.
+- `sign(x)` — Sign function: -1 if x<0; 1 if x>0.
+- `sin(x)` — Calculate sine.
+- `sinh(x)` — Hyperbolic sin function.
+- `sqrt(x)` — Square root function.
+- `sum(x,y,...)` — Calculate sum of all arguments.
+- `tan(x)` — Calculate tangent function.
+- `tanh(x)` — Hyperbolic tan function.
+- `w0(x)` — Compute the principal branch of Lambert's W function, W_0(x). W is defined as a solution to the equation W(x)*exp(W(x))=x. For x<0, there are two real-valued branches; this function computes the one where W>-1 for x<0 (also see wm1(x)).
+- `wm1(x)` — Compute the secondary branch of Lambert's W function, W_{-1}(x). W is defined as a solution to the equation W(x)*exp(W(x))=x. For x<0, there are two real-valued branches; this function computes the one where W<-1 for x<0. (also see w0(x)).

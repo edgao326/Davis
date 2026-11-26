@@ -1,0 +1,115 @@
+import Foundation
+#if canImport(Testing)
+import Testing
+#endif
+
+public enum Goldens {
+    private static let root: [String: Any] = {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .appendingPathComponent("numeric-goldens.json")
+        guard let data = try? Data(contentsOf: url),
+              let object = try? JSONSerialization.jsonObject(with: data),
+              let dictionary = object as? [String: Any] else {
+            preconditionFailure("numeric-goldens.json missing or invalid at \(url.path)")
+        }
+        return dictionary
+    }()
+
+    private static func node(_ path: String) -> Any {
+        var current: Any = root
+        for component in path.split(separator: ".") {
+            guard let dictionary = current as? [String: Any],
+                  let next = dictionary[String(component)] else {
+                preconditionFailure("missing golden path \(path)")
+            }
+            current = next
+        }
+        return current
+    }
+
+    public static func value(_ path: String) -> Double {
+        guard let number = node(path) as? NSNumber else {
+            preconditionFailure("golden path \(path) is not a number")
+        }
+        return number.doubleValue
+    }
+
+    public static func doubles(_ path: String) -> [Double] {
+        guard let array = node(path) as? [Any] else {
+            preconditionFailure("golden path \(path) is not an array")
+        }
+        return array.map { element in
+            guard let number = element as? NSNumber else {
+                preconditionFailure("golden path \(path) contains a non-number")
+            }
+            return number.doubleValue
+        }
+    }
+
+    public static func ints(_ path: String) -> [Int] {
+        guard let array = node(path) as? [Any] else {
+            preconditionFailure("golden path \(path) is not an array")
+        }
+        return array.map { element in
+            guard let number = element as? NSNumber else {
+                preconditionFailure("golden path \(path) contains a non-number")
+            }
+            return number.intValue
+        }
+    }
+
+    public static func strings(_ path: String) -> [String] {
+        guard let array = node(path) as? [String] else {
+            preconditionFailure("golden path \(path) is not a string array")
+        }
+        return array
+    }
+
+    public static func matrix(_ path: String) -> [[Double]] {
+        guard let array = node(path) as? [Any] else {
+            preconditionFailure("golden path \(path) is not a matrix")
+        }
+        return array.map { row in
+            guard let values = row as? [Any] else {
+                preconditionFailure("golden path \(path) contains a non-array row")
+            }
+            return values.map { element in
+                guard let number = element as? NSNumber else {
+                    preconditionFailure("golden path \(path) contains a non-number")
+                }
+                return number.doubleValue
+            }
+        }
+    }
+
+    public static func object(_ path: String) -> [String: Any] {
+        guard let dictionary = node(path) as? [String: Any] else {
+            preconditionFailure("golden path \(path) is not an object")
+        }
+        return dictionary
+    }
+
+    public static func array(_ path: String) -> [Any] {
+        guard let array = node(path) as? [Any] else {
+            preconditionFailure("golden path \(path) is not an array")
+        }
+        return array
+    }
+
+#if canImport(Testing)
+    public static func expectClose(_ a: Double, _ b: Double, rel: Double = 0, abs absTol: Double = 0,
+                                   sourceLocation: SourceLocation = #_sourceLocation) {
+        let tolerance = max(absTol, rel * max(Swift.abs(a), Swift.abs(b)))
+        #expect(Swift.abs(a - b) <= tolerance, "\(a) is not close to \(b) (tolerance \(tolerance))", sourceLocation: sourceLocation)
+    }
+
+    public static func expectClose(_ a: [Double], _ b: [Double], rel: Double = 0, abs absTol: Double = 0,
+                                   sourceLocation: SourceLocation = #_sourceLocation) {
+        #expect(a.count == b.count, "array counts differ: \(a.count) vs \(b.count)", sourceLocation: sourceLocation)
+        for (left, right) in zip(a, b) {
+            expectClose(left, right, rel: rel, abs: absTol, sourceLocation: sourceLocation)
+        }
+    }
+#endif
+}

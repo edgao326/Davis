@@ -1,0 +1,224 @@
+import DavisCore
+import SwiftUI
+
+/// The Quick Actions palette (UI §14.1): a 560 pt overlay in the upper third,
+/// at most 8 results grouped Commands / Items / Help. Disabled commands stay
+/// listed with their reason; Return runs, arrow keys navigate, Esc closes.
+public struct CommandPalette: View {
+    public struct Entry: Identifiable {
+        public let id: String
+        public let group: String
+        public let title: String
+        public let detail: String
+        public let symbol: String?
+        public let shortcut: String?
+        public let disabled: String?
+        public let action: () -> Void
+    }
+
+    @Binding var presented: Bool
+    let context: CommandContext
+    @State var query: String
+    @State private var selected = 0
+    @FocusState private var focused: Bool
+
+    public init(
+        presented: Binding<Bool>, context: CommandContext,
+        query: String = ""
+    ) {
+        _presented = presented
+        self.context = context
+        _query = State(initialValue: query)
+    }
+
+    public var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: DS.Space.s) {
+                Image(systemName: "sparkle.magnifyingglass")
+                    .font(.system(size: DS.Fonts.icon))
+                    .foregroundStyle(DS.secondaryLabel)
+                TextField(
+                    String(localized: "Type a command or item name"),
+                    text: $query
+                )
+                .textFieldStyle(.plain)
+                .font(DS.Fonts.body)
+                .focused($focused)
+                .onKeyPress(.return) {
+                    run()
+                    return .handled
+                }
+                .onKeyPress(.escape) {
+                    presented = false
+                    return .handled
+                }
+                .onMoveCommand { direction in
+                    move(direction == .up ? -1 : 1)
+                }
+            }
+            .padding(DS.Space.l)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(DS.separator).frame(height: 1)
+            }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(grouped(), id: \.0) { group, entries in
+                        Text(group)
+                            .font(DS.Fonts.section)
+                            .foregroundStyle(DS.secondaryLabel)
+                            .padding(.horizontal, DS.Space.l)
+                            .padding(.top, DS.Space.s)
+                            .padding(.bottom, DS.Space.xxs)
+                        ForEach(entries) { entry in
+                            row(entry)
+                        }
+                    }
+                }
+                .padding(.vertical, DS.Space.xs)
+            }
+            .frame(maxHeight: 8 * 34 + 60)
+        }
+        .frame(width: DS.Size.paletteWidth)
+        .background(DS.windowBackground)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card))
+        .overlay(
+            RoundedRectangle(cornerRadius: DS.Radius.card)
+                .stroke(DS.separator, lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
+        .onAppear { focused = true }
+        .onChange(of: query) { selected = 0 }
+    }
+
+    /// The flat entry list (≤ 8) and its grouping.
+    public func entries() -> [Entry] {
+        Array(allEntries().prefix(8))
+    }
+
+    private func grouped() -> [(String, [Entry])] {
+        let all = entries()
+        var result: [(String, [Entry])] = []
+        for entry in all {
+            if let last = result.indices.last, result[last].0 == entry.group {
+                result[last].1.append(entry)
+            } else {
+                result.append((entry.group, [entry]))
+            }
+        }
+        return result
+    }
+
+    private func allEntries() -> [Entry] {
+        var entries: [Entry] = []
+        let registry = CommandRegistry.standard
+        let titles = registry.commands.map { $0.title }
+        let commandHits =
+            query.isEmpty
+            ? Array(titles.indices)
+            : FuzzyMatcher.rank(query: query, titles: titles)
+        for index in commandHits {
+            let command = registry.commands[index]
+            let availability = command.isEnabled(context)
+            let reason =
+                availability.isEnabled
+                ? nil
+                : (availability == .disabled("") ? nil : reason(of: availability))
+            entries.append(
+                Entry(
+                    id: command.id, group: String(localized: "Commands"),
+                    title: command.title,
+                    detail: command.menuPath.joined(separator: " ▸ "),
+                    symbol: command.symbol, shortcut: command.shortcutText,
+                    disabled: reason,
+                    action: {
+                        CommandRegistry.run(
+                            command.id, registry: registry,
+                            context: context)
+                    }))
+        }
+        entries.append(contentsOf: itemEntries())
+        return entries
+    }
+
+    private func reason(of availability: CommandAvailability) -> String? {
+        if case .disabled(let reason) = availability, !reason.isEmpty {
+            return reason
+        }
+        return nil
+    }
+
+    /// Sidebar items matching the query (name match, not fuzzy-subsequence
+    /// across words — same case-insensitive contains as the sidebar filter).
+    private func itemEntries() -> [Entry] {
+        let rows = SidebarTree.rows(
+            state: context.state, expanded: context.workspace.expandedNodes,
+            filter: query)
+        return rows.filter { !$0.isFolder }.map { row in
+            Entry(
+                id: "item.\(row.node.id.uuidString)",
+                group: String(localized: "Items"),
+                title: context.state.itemName(row.node) ?? "",
+                detail: String(localized: "Open"),
+                symbol: EditorRegistry.symbol(for: row.node),
+                shortcut: nil, disabled: nil,
+                action: {
+                    context.workspace.open(row.node, state: context.state)
+                })
+        }
+    }
+
+    private func row(_ entry: Entry) -> some View {
+        let isSelected = entries().firstIndex(where: { $0.id == entry.id }) == selected
+        return HStack(spacing: DS.Space.m) {
+            if let symbol = entry.symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: DS.Fonts.icon))
+                    .foregroundStyle(DS.secondaryLabel)
+                    .frame(width: 16)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(entry.title).font(DS.Fonts.body)
+                if let reason = entry.disabled {
+                    Text(reason)
+                        .font(DS.Fonts.dataMeta)
+                        .foregroundStyle(DS.tertiaryLabel)
+                }
+            }
+            Spacer()
+            Text(entry.disabled == nil ? entry.detail : "")
+                .font(DS.Fonts.dataMeta)
+                .foregroundStyle(DS.tertiaryLabel)
+            if let shortcut = entry.shortcut {
+                Text(shortcut)
+                    .font(DS.Fonts.dataMeta)
+                    .foregroundStyle(DS.secondaryLabel)
+            }
+        }
+        .padding(.horizontal, DS.Space.l)
+        .frame(height: 34)
+        .contentShape(Rectangle())
+        .background(isSelected ? DS.sidebarSelection : Color.clear)
+        .foregroundStyle(entry.disabled == nil ? DS.label : DS.secondaryLabel)
+        .onTapGesture {
+            if entry.disabled == nil {
+                entry.action()
+                presented = false
+            }
+        }
+    }
+
+    private func move(_ delta: Int) {
+        let count = entries().count
+        guard count > 0 else { return }
+        selected = (selected + delta + count) % count
+    }
+
+    private func run() {
+        let all = entries()
+        guard all.indices.contains(selected) else { return }
+        let entry = all[selected]
+        guard entry.disabled == nil else { return }
+        entry.action()
+        presented = false
+    }
+}

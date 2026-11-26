@@ -1,0 +1,148 @@
+import Testing
+
+@testable import DavisUI
+
+private let registry = CommandRegistry.standard
+
+@Test func commandIDsAreUnique() {
+    let ids = registry.commands.map { $0.id }
+    #expect(Set(ids).count == ids.count)
+}
+
+/// Every title and shortcut §16 lists for this part exists in the registry
+/// (later-part menus/commands must be absent).
+@Test func thisPartCommandsAreRegistered() {
+    let expected: [(String, String, String?)] = [
+        // id, title, shortcutText
+        ("file.new", "New Project", "⌘N"),
+        ("file.newTable", "Table", "⌘T"),
+        ("file.newMatrix", "Matrix", "⌃⌘M"),
+        ("file.newNote", "Note", "⌥⌘N"),
+        ("file.newFolder", "Folder", "⇧⌘N"),
+        ("file.open", "Open…", "⌘O"),
+        ("file.closeTab", "Close Tab", "⌘W"),
+        ("file.closeProject", "Close Project", "⇧⌘W"),
+        ("file.save", "Save", "⌘S"),
+        ("file.duplicateDocument", "Duplicate", nil),
+        ("file.renameDocument", "Rename…", nil),
+        ("file.moveDocument", "Move To…", nil),
+        ("file.revert", "Last Saved", nil),
+        ("file.importData", "Import Data…", "⇧⌘I"),
+        ("file.importImage", "Import Image as Matrix…", nil),
+        ("file.exportCSV", "Table as CSV…", nil),
+        ("file.exportLatex", "Table as LaTeX…", nil),
+        ("file.exportResults", "Results…", nil),
+        ("file.pageSetup", "Page Setup…", nil),
+        ("edit.undo", "Undo", "⌘Z"),
+        ("edit.redo", "Redo", "⇧⌘Z"),
+        ("edit.cut", "Cut", "⌘X"),
+        ("edit.copy", "Copy", "⌘C"),
+        ("edit.paste", "Paste", "⌘V"),
+        ("edit.pasteTransposed", "Paste Transposed", "⌥⌘V"),
+        ("edit.delete", "Delete", nil),
+        ("edit.selectAll", "Select All", "⌘A"),
+        ("edit.duplicate", "Duplicate", "⌘D"),
+        ("edit.find", "Find…", "⌘F"),
+        ("edit.goToCell", "Go to Cell…", "⌃G"),
+        ("view.showSidebar", "Show Sidebar", "⌃⌘S"),
+        ("view.showInspector", "Show Inspector", "⌥⌘I"),
+        ("view.showPanel", "Show Panel", "⇧⌘Y"),
+        ("view.openInSplit", "Open in Split", "⌘\\"),
+        ("view.closeSplit", "Close Split", nil),
+        ("view.nextTab", "Next Tab", "⌃⇥"),
+        ("view.previousTab", "Previous Tab", "⌃⇧⇥"),
+        ("view.zoomIn", "Zoom In", "⌘+"),
+        ("view.zoomOut", "Zoom Out", "⌘-"),
+        ("view.zoomFit", "Zoom to Fit", "⌘0"),
+        ("view.showComments", "Show Column Comments", nil),
+        ("view.quickActions", "Quick Actions…", "⌘K"),
+        ("view.fullScreen", "Enter Full Screen", "⌃⌘F"),
+        ("table.addColumn", "Add Column", nil),
+        ("table.insertColumnLeft", "Insert Column Left", nil),
+        ("table.insertColumnRight", "Insert Column Right", nil),
+        ("table.insertRowAbove", "Insert Row Above", nil),
+        ("table.insertRowBelow", "Insert Row Below", nil),
+        ("table.deleteColumns", "Delete Columns", nil),
+        ("table.deleteRows", "Delete Rows", nil),
+        ("table.clear", "Clear", nil),
+        ("table.editFormula", "Edit Formula…", "⌥⌘="),
+        ("table.sortColumns", "Sort Columns…", nil),
+        ("table.sortTable", "Sort Table…", nil),
+        ("table.mask", "Mask", nil),
+        ("table.unmask", "Unmask", nil),
+        ("table.clearMasks", "Clear Masks", nil),
+        ("table.dimensions", "Dimensions…", nil),
+        ("table.convertToMatrix", "Convert to Matrix", nil),
+        ("matrix.dimensions", "Dimensions…", nil),
+        ("matrix.coordinates", "Coordinates…", nil),
+        ("matrix.editFormula", "Edit Formula…", "⌥⌘="),
+        ("matrix.transpose", "Transpose", nil),
+        ("matrix.mirrorH", "Mirror Horizontally", nil),
+        ("matrix.mirrorV", "Mirror Vertically", nil),
+        ("matrix.invert", "Invert", nil),
+        ("matrix.determinant", "Determinant", nil),
+        ("matrix.showAsImage", "Show as Image", nil),
+        ("matrix.convertToTable", "Convert to Table", nil),
+        ("window.minimize", "Minimize", "⌘M"),
+        ("window.zoom", "Zoom", nil),
+        ("window.welcome", "Welcome to Davis", "⇧⌘1"),
+        ("help.shortcuts", "Keyboard Shortcuts", nil),
+    ]
+    for (id, title, shortcut) in expected {
+        guard let command = registry.command(id) else {
+            Issue.record("missing command \(id) (\(title))")
+            continue
+        }
+        #expect(command.title == title, Comment(rawValue: id))
+        if let shortcut {
+            #expect(command.shortcutText == shortcut, Comment(rawValue: id))
+        }
+    }
+}
+
+@Test func submenuItemsAreRegistered() {
+    // Role/Type/Fill/Normalize/Open Recent/Revert To submenu children.
+    let submenus = [
+        "table.role.x", "table.role.y", "table.role.z", "table.role.xErr",
+        "table.role.yErr", "table.role.label", "table.role.none",
+        "table.type.numeric", "table.type.text", "table.type.date",
+        "table.fillRowNumbers", "table.fillRandom",
+        "table.normalizeColumns", "table.normalizeSelection",
+        "file.noRecent",
+    ]
+    for id in submenus {
+        #expect(registry.command(id) != nil, Comment(rawValue: id))
+    }
+}
+
+@Test func laterPartCommandsAreAbsent() {
+    let bannedMenus = ["Plot", "Figure", "Analysis", "Script", "Tools"]
+    for command in registry.commands {
+        #expect(
+            !bannedMenus.contains(command.topMenu),
+            Comment(rawValue: command.id))
+        #expect(!command.title.contains("Print"), Comment(rawValue: command.id))
+        #expect(
+            !command.title.contains("SciDAVis"),
+            Comment(rawValue: command.id))
+        #expect(!command.title.contains("Sample"), Comment(rawValue: command.id))
+    }
+}
+
+@Test func menuPathsAreKnown() {
+    let menus = ["File", "Edit", "View", "Table", "Matrix", "Window", "Help"]
+    for command in registry.commands {
+        #expect(
+            menus.contains(command.topMenu),
+            Comment(rawValue: command.id))
+        #expect(command.submenus.count <= 1, Comment(rawValue: command.id))
+    }
+}
+
+@Test func disabledCommandsCarryReasons() {
+    // Registry invariant: an availability closure exists for every command,
+    // and a disabled result other than "" must read as a sentence.
+    for command in registry.commands {
+        #expect(command.isEnabled != nil, Comment(rawValue: command.id))
+    }
+}

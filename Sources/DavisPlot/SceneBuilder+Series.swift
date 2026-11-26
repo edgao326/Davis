@@ -4,7 +4,7 @@ import Foundation
 
 extension SceneBuilder {
     static func appendSeries(
-        layer: Layer, layout: LayerLayout, data: DataProvider, theme: FigureTheme,
+        layer: Layer, layout: LayerLayout, figure: Figure, data: DataProvider, theme: FigureTheme,
         into items: inout [SceneItem]
     ) {
         let plot = layout.plotRect
@@ -55,8 +55,10 @@ extension SceneBuilder {
             case .pie:
                 appendPieSeries(
                     series, layerID: layer.id, data: data, plot: plot, theme: theme, into: &items)
-            default:
-                break
+            case .heatmap, .grayscale, .contour, .contourFilled:
+                appendMatrixSeries(
+                    series, layerID: layer.id, figure: figure, data: data,
+                    xMap: xMap, yMap: yMap, plot: plot, theme: theme, into: &items)
             }
         }
     }

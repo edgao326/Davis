@@ -47,7 +47,7 @@ public enum SceneBuilder {
                             angle: 0)))
             }
             appendSeries(
-                layer: layer, layout: layout, data: data, theme: theme, into: &items)
+                layer: layer, layout: layout, figure: figure, data: data, theme: theme, into: &items)
             appendLegend(
                 layer: layer, layout: layout, figure: figure, data: data, theme: theme, into: &items)
 

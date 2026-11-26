@@ -3,6 +3,40 @@ import DavisNumerics
 import DavisPlot
 import Foundation
 
+func buildSample9Figure(contour: Bool) -> (state: ProjectState, figure: Figure) {
+    var state = ProjectState()
+    let n = 60
+    let mid = (try? state.addMatrix(name: "Surface", rows: n, columns: n)) ?? UUID()
+    state.matrices[mid]?.xFrom = -3
+    state.matrices[mid]?.xTo = 3
+    state.matrices[mid]?.yFrom = -3
+    state.matrices[mid]?.yTo = 3
+    var vals = [Double](repeating: 0, count: n * n)
+    for r in 0..<n {
+        let y = -3.0 + 6.0 * Double(r) / Double(n - 1)
+        for c in 0..<n {
+            let x = -3.0 + 6.0 * Double(c) / Double(n - 1)
+            vals[r * n + c] =
+                exp(-((x - 1) * (x - 1) + (y - 1) * (y - 1)))
+                + 0.6 * exp(-((x + 1) * (x + 1) + (y + 0.5) * (y + 0.5)) / 0.5)
+        }
+    }
+    state.matrices[mid]?.values = vals
+
+    var fig = Figure(id: UUID(), name: contour ? "Sample9Contour" : "Sample9Heatmap")
+    fig.layers[0].title = contour ? "Sample 9 — Contour (8 levels)" : "Sample 9 — Heatmap (viridis)"
+    fig.layers[0].bottom.title = "x"
+    fig.layers[0].left.title = "y"
+    fig.layers[0].legend.visible = false
+    var s = Series(
+        id: UUID(), label: "Surface", kind: contour ? .contourFilled : .heatmap,
+        source: .matrix(mid))
+    s.style.colorMap.name = "viridis"
+    s.style.contour.levels = 8
+    fig.layers[0].series = [s]
+    return (state, fig)
+}
+
 /// `DavisTool gallery --out build/gallery.png`: renders one page with one small layer
 /// per SeriesKind (part-3 M3).
 func galleryCommand(_ args: [String]) {

@@ -269,6 +269,10 @@ func renderCommand(_ args: [String]) {
         let built = buildS03Figure()
         state = built.state
         figure = built.figure
+    } else if projectPath == "--matrix-heatmap" || projectPath == "--matrix-contour" {
+        let built = buildSample9Figure(contour: projectPath == "--matrix-contour")
+        state = built.state
+        figure = built.figure
     } else {
         guard let loaded = try? ProjectCodec.read(from: URL(fileURLWithPath: projectPath)) else {
             fail("cannot read project")

@@ -208,6 +208,12 @@ public enum FigureLayout {
             top += labelToTitleGap + lh
         }
 
+        let hasColorBar = layer.series.contains {
+            $0.visible && ($0.kind == .heatmap || $0.kind == .grayscale || $0.kind == .contourFilled)
+        }
+        if hasColorBar {
+            right = max(right, 52)
+        }
         return Margins(left: left, right: right, bottom: bottom, top: top)
     }
 

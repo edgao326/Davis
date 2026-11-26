@@ -1,6 +1,13 @@
 import AppKit
 import DavisCore
+import DavisPlot
 import SwiftUI
+
+/// Display mode of the matrix editor (UI §10).
+public enum MatrixDisplayMode: String, CaseIterable {
+    case data = "Data"
+    case image = "Image"
+}
 
 /// Sheets presented by the matrix editor.
 public enum MatrixSheet: String, Identifiable, Equatable {
@@ -9,7 +16,7 @@ public enum MatrixSheet: String, Identifiable, Equatable {
     public var id: String { rawValue }
 }
 
-/// The matrix editor: compact-header grid wired to the workspace (UI §10).
+/// The matrix editor: compact-header grid + Data | Image switch wired to the workspace (UI §10).
 public struct MatrixEditorView: View {
     let matrixID: UUID
     @Bindable var workspace: WorkspaceModel
@@ -17,6 +24,8 @@ public struct MatrixEditorView: View {
 
     @State private var adapter: MatrixGridAdapter
     @State private var sheet: MatrixSheet?
+    @State private var mode: MatrixDisplayMode = .data
+    @State private var colorMapName: String = "viridis"
 
     public init(matrixID: UUID, workspace: WorkspaceModel, project: ProjectModel) {
         self.matrixID = matrixID
@@ -29,9 +38,43 @@ public struct MatrixEditorView: View {
 
     public var body: some View {
         let _ = project.revision
-        GridEditorView(adapter: adapter, revision: project.revision) { grid in
-            adapter.grid = grid
-            installActions()
+        VStack(spacing: 0) {
+            HStack(spacing: DS.Space.m) {
+                Picker("", selection: $mode) {
+                    ForEach(MatrixDisplayMode.allCases, id: \.self) { m in
+                        Text(m.rawValue).tag(m)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .controlSize(.small)
+                .frame(width: 130)
+
+                if mode == .image {
+                    Picker("Colour map", selection: $colorMapName) {
+                        ForEach(ColorMaps.allNames, id: \.self) { name in
+                            Text(name).tag(name)
+                        }
+                    }
+                    .controlSize(.small)
+                    .frame(width: 160)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, DS.Space.m)
+            .padding(.vertical, DS.Space.s)
+            .background(DS.windowBackground)
+
+            Divider()
+
+            if mode == .data {
+                GridEditorView(adapter: adapter, revision: project.revision) { grid in
+                    adapter.grid = grid
+                    installActions()
+                }
+            } else {
+                matrixImageView
+            }
         }
         .onAppear { installActions() }
         .onDisappear { uninstallActions() }
@@ -45,6 +88,31 @@ public struct MatrixEditorView: View {
             MatrixSheets(request: request, matrixID: matrixID, project: project)
         }
         .background(DS.textBackground)
+    }
+
+    @ViewBuilder
+    private var matrixImageView: some View {
+        if let matrix = project.state.matrices[matrixID],
+            let built = ColorMaps.image(for: matrix, mapName: colorMapName)
+        {
+            GeometryReader { _ in
+                ZStack {
+                    DS.canvasBackdrop
+                    Image(decorative: built.image, scale: 1.0, orientation: .up)
+                        .interpolation(.none)
+                        .resizable()
+                        .aspectRatio(
+                            CGFloat(max(1, matrix.columns)) / CGFloat(max(1, matrix.rows)),
+                            contentMode: .fit)
+                        .padding(DS.Space.l)
+                }
+            }
+        } else {
+            Text("Empty matrix")
+                .font(DS.Fonts.body)
+                .foregroundStyle(DS.secondaryLabel)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 
     private func installActions() {

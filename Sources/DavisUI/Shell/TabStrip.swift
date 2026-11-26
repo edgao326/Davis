@@ -61,18 +61,12 @@ public struct TabStrip: View {
         .frame(height: DS.Size.tabBar - 1)
         .contentShape(Rectangle())
         .background(isActive ? DS.textBackground : Color.clear)
-        .overlay(alignment: .bottom) {
-            if isActive {
-                Rectangle().fill(DS.accent).frame(height: DS.Size.roleBar)
-            }
-        }
         .overlay(alignment: .trailing) {
             Rectangle().fill(DS.separator).frame(width: 1)
         }
         .foregroundStyle(isActive && isFocusedPane ? DS.label : DS.secondaryLabel)
         .onHover { hovered = $0 ? tab : nil }
         .onTapGesture { workspace.activateTab(tab, pane: pane) }
-        .onTapGesture(count: 1) {}
         .contextMenu {
             Button(String(localized: "Close Tab")) {
                 workspace.closeTab(tab, pane: pane)

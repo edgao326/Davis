@@ -70,7 +70,7 @@ private let registry = CommandRegistry.standard
         ("table.sortTable", "Sort Table…", nil),
         ("table.mask", "Mask", nil),
         ("table.unmask", "Unmask", nil),
-        ("table.clearMasks", "Clear Masks", nil),
+        ("table.clearMasks", "Clear All Masks", nil),
         ("table.dimensions", "Dimensions…", nil),
         ("table.convertToMatrix", "Convert to Matrix", nil),
         ("matrix.dimensions", "Dimensions…", nil),
@@ -142,7 +142,14 @@ private let registry = CommandRegistry.standard
 @Test func disabledCommandsCarryReasons() {
     // Registry invariant: an availability closure exists for every command,
     // and a disabled result other than "" must read as a sentence.
+    let context = CommandContext(
+        project: ProjectModel(), workspace: WorkspaceModel(), window: nil)
     for command in registry.commands {
-        #expect(command.isEnabled != nil, Comment(rawValue: command.id))
+        let availability = command.isEnabled(context)
+        if case .disabled(let reason) = availability {
+            #expect(
+                reason.isEmpty || reason.hasSuffix("."),
+                Comment(rawValue: command.id))
+        }
     }
 }

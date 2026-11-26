@@ -45,12 +45,12 @@ public struct PanelView: View {
             Button {
                 workspace.panelVisible = false
             } label: {
-                Image(systemName: "xmark")
+                Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .medium))
                     .foregroundStyle(DS.secondaryLabel)
             }
             .buttonStyle(.plain)
-            .help(String(localized: "Close Panel"))
+            .help(String(localized: "Hide Panel"))
         }
         .padding(.horizontal, DS.Space.l)
         .frame(height: DS.Size.tabBar)

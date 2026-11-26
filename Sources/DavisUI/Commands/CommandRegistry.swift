@@ -26,7 +26,7 @@ public final class CommandRegistry {
 
     /// Commands of one top-level menu in registration order, section-grouped.
     public func menuItems(_ menu: String) -> [AppCommand] {
-        commands.filter { $0.topMenu == menu }
+        commands.filter { $0.topMenu == menu && !$0.unlisted }
     }
 
     /// Runs `id` when enabled; returns whether it ran.

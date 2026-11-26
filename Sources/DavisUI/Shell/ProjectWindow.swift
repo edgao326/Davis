@@ -67,6 +67,7 @@ public struct ProjectWindow: View {
         }
         .background(WindowAccessor(document: document))
         .toolbar { toolbar }
+        .toolbar(removing: .sidebarToggle)
         .focusedSceneValue(\.commandContext, context)
         .onAppear {
             CommandRunner.contextProvider = { context }
@@ -91,10 +92,21 @@ public struct ProjectWindow: View {
             context: context)
     }
 
-    /// Left: New ▸, Import. Right: Export, Quick Actions, inspector toggle
-    /// (UI §4; the figure commands arrive in Part 3).
+    /// Sidebar toggle (system) │ title │ New ▸, Import │ flexible space │
+    /// Export, Quick Actions, inspector toggle (UI §4; the figure commands
+    /// arrive in Part 3).
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .navigation) {
+        ToolbarItem(placement: .navigation) {
+            Button {
+                workspace.sidebarVisible.toggle()
+            } label: {
+                Label(
+                    String(localized: "Sidebar"),
+                    systemImage: "sidebar.left")
+            }
+            .help(String(localized: "Show Sidebar"))
+        }
+        ToolbarItemGroup {
             Menu {
                 ForEach(
                     CommandRegistry.standard.menuItems("File")
@@ -168,14 +180,33 @@ public struct ProjectWindow: View {
 struct WindowAccessor: NSViewRepresentable {
     weak var document: DavisDocument?
 
+    /// UI §4 uses our own leading sidebar toggle; the split view's automatic
+    /// `toggleSidebar` item (which `.toolbar(removing:)` cannot catch) would
+    /// duplicate it mid-bar.
+    static let autoToggleID = "com.apple.SwiftUI.navigationSplitView.toggleSidebar"
+
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
-        DispatchQueue.main.async { document?.window = view.window }
+        DispatchQueue.main.async {
+            document?.window = view.window
+            removeAutoToggle(from: view.window)
+        }
         return view
     }
 
     func updateNSView(_ view: NSView, context: Context) {
-        DispatchQueue.main.async { document?.window = view.window }
+        DispatchQueue.main.async {
+            document?.window = view.window
+            removeAutoToggle(from: view.window)
+        }
+    }
+
+    private func removeAutoToggle(from window: NSWindow?) {
+        guard let toolbar = window?.toolbar else { return }
+        for i in (0..<toolbar.items.count).reversed()
+        where toolbar.items[i].itemIdentifier.rawValue == Self.autoToggleID {
+            toolbar.removeItem(at: i)
+        }
     }
 }
 

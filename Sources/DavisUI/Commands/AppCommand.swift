@@ -57,6 +57,12 @@ public struct AppCommand {
     public let symbol: String?
     /// Groups the item into a section; a separator is drawn between sections.
     public let section: Int
+    /// The title used where the menu path is not visible (palette, context
+    /// menus). Defaults to the leaf of `menuPath` prefixed by its parent
+    /// submenu — "Normalize Columns", "New Table".
+    public let displayTitle: String?
+    /// Commands the menu bar does not list (context menus and the palette).
+    public let unlisted: Bool
     /// False for commands that act without a focused project (New, Open).
     public let needsContext: Bool
     public let isEnabled: (CommandContext) -> CommandAvailability
@@ -66,6 +72,7 @@ public struct AppCommand {
         id: String, title: String, menuPath: [String],
         shortcut: KeyboardShortcut? = nil, shortcutText: String? = nil,
         symbol: String? = nil, section: Int = 0,
+        displayTitle: String? = nil, unlisted: Bool = false,
         needsContext: Bool = true,
         isEnabled: @escaping (CommandContext) -> CommandAvailability,
         run: @escaping (CommandContext) -> Void
@@ -77,6 +84,8 @@ public struct AppCommand {
         self.shortcutText = shortcutText
         self.symbol = symbol
         self.section = section
+        self.displayTitle = displayTitle
+        self.unlisted = unlisted
         self.needsContext = needsContext
         self.isEnabled = isEnabled
         self.run = run
@@ -85,4 +94,12 @@ public struct AppCommand {
     public var topMenu: String { menuPath.first ?? "" }
     /// Submenu path under the top menu, e.g. "New" in File ▸ New ▸ Table.
     public var submenus: [String] { Array(menuPath.dropFirst()) }
+
+    /// The title shown in the palette: the explicit `displayTitle`, else the
+    /// leaf disambiguated by its parent submenu ("Normalize Columns").
+    public var paletteTitle: String {
+        if let displayTitle { return displayTitle }
+        if let parent = submenus.last { return "\(parent) \(title)" }
+        return title
+    }
 }

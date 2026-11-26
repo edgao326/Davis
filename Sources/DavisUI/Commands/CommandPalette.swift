@@ -86,8 +86,16 @@ public struct CommandPalette: View {
                 .stroke(DS.separator, lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
-        .onAppear { focused = true }
-        .onChange(of: query) { selected = 0 }
+        .onAppear {
+            focused = true
+            selectFirstEnabled()
+        }
+        .onChange(of: query) { selectFirstEnabled() }
+    }
+
+    /// The initially highlighted row is the first *enabled* result.
+    private func selectFirstEnabled() {
+        selected = entries().firstIndex(where: { $0.disabled == nil }) ?? 0
     }
 
     /// The flat entry list (≤ 8) and its grouping.
@@ -111,25 +119,36 @@ public struct CommandPalette: View {
     private func allEntries() -> [Entry] {
         var entries: [Entry] = []
         let registry = CommandRegistry.standard
-        let titles = registry.commands.map { $0.title }
-        let commandHits =
-            query.isEmpty
-            ? Array(titles.indices)
-            : FuzzyMatcher.rank(query: query, titles: titles)
-        for index in commandHits {
-            let command = registry.commands[index]
-            let availability = command.isEnabled(context)
-            let reason =
-                availability.isEnabled
-                ? nil
-                : (availability == .disabled("") ? nil : reason(of: availability))
+        var hits: [(index: Int, score: Int, enabled: Bool)] = []
+        for (index, command) in registry.commands.enumerated() {
+            let score =
+                query.isEmpty
+                ? 0
+                : (FuzzyMatcher.match(query: query, title: command.paletteTitle)
+                    ?? FuzzyMatcher.match(query: query, title: command.title))
+            guard let score else { continue }
+            hits.append(
+                (index, score, command.isEnabled(context).isEnabled))
+        }
+        // Relevance first; enabled commands before disabled ones at equal
+        // relevance; shorter titles first; registration order last.
+        hits.sort { a, b in
+            if a.score != b.score { return a.score > b.score }
+            if a.enabled != b.enabled { return a.enabled }
+            let ta = registry.commands[a.index].paletteTitle
+            let tb = registry.commands[b.index].paletteTitle
+            if ta.count != tb.count { return ta.count < tb.count }
+            return a.index < b.index
+        }
+        for hit in hits {
+            let command = registry.commands[hit.index]
             entries.append(
                 Entry(
                     id: command.id, group: String(localized: "Commands"),
-                    title: command.title,
+                    title: command.paletteTitle,
                     detail: command.menuPath.joined(separator: " ▸ "),
                     symbol: command.symbol, shortcut: command.shortcutText,
-                    disabled: reason,
+                    disabled: hit.enabled ? nil : reason(of: command.isEnabled(context)),
                     action: {
                         CommandRegistry.run(
                             command.id, registry: registry,
@@ -170,12 +189,15 @@ public struct CommandPalette: View {
     private func row(_ entry: Entry) -> some View {
         let isSelected = entries().firstIndex(where: { $0.id == entry.id }) == selected
         return HStack(spacing: DS.Space.m) {
-            if let symbol = entry.symbol {
-                Image(systemName: symbol)
-                    .font(.system(size: DS.Fonts.icon))
-                    .foregroundStyle(DS.secondaryLabel)
-                    .frame(width: 16)
+            // The icon slot is fixed width whether or not a symbol exists.
+            Group {
+                if let symbol = entry.symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: DS.Fonts.icon))
+                        .foregroundStyle(DS.secondaryLabel)
+                }
             }
+            .frame(width: 16)
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.title).font(DS.Fonts.body)
                 if let reason = entry.disabled {
@@ -185,7 +207,7 @@ public struct CommandPalette: View {
                 }
             }
             Spacer()
-            Text(entry.disabled == nil ? entry.detail : "")
+            Text(entry.detail)
                 .font(DS.Fonts.dataMeta)
                 .foregroundStyle(DS.tertiaryLabel)
             if let shortcut = entry.shortcut {

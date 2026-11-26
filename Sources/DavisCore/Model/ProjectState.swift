@@ -23,23 +23,37 @@ public struct Folder: Codable, Equatable {
     public var id: UUID
     public var name: String
     public var children: [NodeRef]
+
     public init(id: UUID, name: String, children: [NodeRef] = []) {
-        self.id = id; self.name = name; self.children = children
+        self.id = id
+        self.name = name
+        self.children = children
     }
 }
 
 public enum NodeRef: Hashable, Codable {
-    case folder(UUID), table(UUID), matrix(UUID), figure(UUID), note(UUID)
+    case folder(UUID)
+    case table(UUID)
+    case matrix(UUID)
+    case figure(UUID)
+    case note(UUID)
 
     public var id: UUID {
-        switch self { case .folder(let id), .table(let id), .matrix(let id), .figure(let id), .note(let id): return id }
+        switch self {
+        case .folder(let id), .table(let id), .matrix(let id),
+            .figure(let id), .note(let id):
+            return id
+        }
     }
 }
 
+/// Open tabs, panel and sidebar state — saved with the project, not undoable.
 public struct WorkspaceState: Codable, Equatable {
     public var openTabs: [UUID] = []
     public var sidebarVisible = true
     public var inspectorVisible = true
     public var panelVisible = false
+    public var expandedNodes: [UUID] = []
+
     public init() {}
 }

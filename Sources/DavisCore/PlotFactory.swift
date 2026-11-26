@@ -1,32 +1,126 @@
 import Foundation
 
+/// Turns a column selection into series following the role rules: the X of a Y
+/// column is the nearest X to its left, else the first X, else the row number;
+/// error columns attach to the nearest Y to their left.
 public enum PlotFactory {
-    public static func figure(kind: SeriesKind, table: Table, columns: [UUID], theme: FigureTheme = .standard) -> Figure {
+    public static func figure(
+        kind: SeriesKind, table: Table, columns: [UUID],
+        theme: FigureTheme = .plain
+    ) -> Figure {
         var figure = Figure(id: UUID(), name: table.name)
         figure.layers[0].series = series(kind: kind, table: table, columns: columns, theme: theme)
         return figure
     }
-    public static func series(kind: SeriesKind, table: Table, columns: [UUID], theme: FigureTheme = .standard) -> [Series] {
+
+    public static func series(
+        kind: SeriesKind, table: Table, columns: [UUID],
+        theme: FigureTheme = .plain
+    ) -> [Series] {
         columns.compactMap { id in
-            guard let index = table.columns.firstIndex(where: { $0.id == id }) else { return nil }
+            guard let index = table.columns.firstIndex(where: { $0.id == id }),
+                table.columns[index].role != .x,
+                table.columns[index].role != .xError,
+                table.columns[index].role != .yError
+            else { return nil }
             let column = table.columns[index]
             let x = xColumn(for: index, in: table)
             let errors = errorColumns(for: index, in: table)
-            var series = Series(id: UUID(), label: column.name, kind: kind, source: .columns(table: table.id, x: x?.id, y: column.id, xError: errors.x?.id, yError: errors.y?.id, extra: []))
-            let color = theme.colors[(seriesIndex(in: columns, id: id))%max(theme.colors.count,1)]
-            series.style.line.color=color;series.style.symbol.fill=color;series.style.symbol.edge=color
-            series.style.symbol.shape=theme.symbols[(seriesIndex(in: columns,id:id))%max(theme.symbols.count,1)]
+            var series = Series(
+                id: UUID(), label: column.name, kind: kind,
+                source: .columns(
+                    table: table.id, x: x?.id, y: column.id,
+                    xError: errors.x?.id, yError: errors.y?.id, extra: []))
+            applyStyle(
+                kind: kind, to: &series, index: columns.firstIndex(of: id) ?? 0,
+                theme: theme, hasErrorBars: errors.x != nil || errors.y != nil)
             return series
         }
     }
-    private static func seriesIndex(in columns:[UUID],id:UUID)->Int{columns.firstIndex(of:id) ?? 0}
+
+    /// The sentence shown in the plot gallery footer, e.g.
+    /// "Y: signal, noise · X: time" or "Y: signal · X: row number".
+    public static func mappingDescription(table: Table, columns: [UUID]) -> String {
+        var yNames: [String] = []
+        var xNames: [String] = []
+        for id in columns {
+            guard let index = table.columns.firstIndex(where: { $0.id == id }) else { continue }
+            let role = table.columns[index].role
+            guard role != .x, role != .xError, role != .yError else { continue }
+            yNames.append(table.columns[index].name)
+            let xName = xColumn(for: index, in: table)?.name ?? "row number"
+            if !xNames.contains(xName) { xNames.append(xName) }
+        }
+        return "Y: \(yNames.joined(separator: ", ")) · X: \(xNames.joined(separator: ", "))"
+    }
+
+    /// The nearest X column to the left of `yIndex`; else the first X column;
+    /// else nil (the caller uses the row number).
     public static func xColumn(for yIndex: Int, in table: Table) -> Column? {
-        if yIndex>0{for i in stride(from:yIndex-1,through:0,by:-1) where table.columns[i].role == .x{return table.columns[i]}}
+        if yIndex > 0 {
+            for i in stride(from: yIndex - 1, through: 0, by: -1)
+            where table.columns[i].role == .x {
+                return table.columns[i]
+            }
+        }
         return table.columns.first { $0.role == .x }
     }
+
+    /// Error columns attach to the nearest Y column to their left: scan right
+    /// from `yIndex` until another X, Y or Z column bounds the range.
     public static func errorColumns(for yIndex: Int, in table: Table) -> (x: Column?, y: Column?) {
-        var x:Column?,y:Column?
-        if yIndex>0{for i in stride(from:yIndex-1,through:0,by:-1){if table.columns[i].role == .xError && x == nil{x=table.columns[i]};if table.columns[i].role == .yError && y == nil{y=table.columns[i]};if x != nil && y != nil{break};if table.columns[i].role == .y && i != yIndex{break}}}
-        return (x,y)
+        var x: Column?
+        var y: Column?
+        for i in (yIndex + 1)..<table.columns.count {
+            let role = table.columns[i].role
+            if role == .x || role == .y || role == .z { break }
+            if role == .xError && x == nil { x = table.columns[i] }
+            if role == .yError && y == nil { y = table.columns[i] }
+            if x != nil && y != nil { break }
+        }
+        return (x, y)
+    }
+
+    private static func applyStyle(
+        kind: SeriesKind, to series: inout Series, index: Int,
+        theme: FigureTheme, hasErrorBars: Bool
+    ) {
+        let color = theme.color(at: index)
+        series.style.line = LineStyle(visible: true, color: color, width: theme.lineWidth)
+        series.style.symbol.visible = true
+        series.style.symbol.shape = theme.symbol(at: index)
+        series.style.symbol.size = theme.symbolSize
+        series.style.symbol.fill = color
+        series.style.symbol.edgeWidth = 0
+        series.style.fill = FillStyle(visible: false, color: color, opacity: theme.areaOpacity)
+        series.style.errorBars.width = theme.errorBarWidth
+        series.style.errorBars.cap = theme.errorBarCap
+        series.style.errorBars.color = nil
+        series.style.bars.gapPercent = theme.barGapPercent
+        series.style.colorMap.name = theme.colorMap
+
+        switch kind {
+        case .scatter:
+            series.style.line.visible = false
+        case .line, .spline, .stepsVertical, .stepsHorizontal, .dropLines:
+            series.style.symbol.visible = false
+        case .lineSymbol:
+            series.style.line.width = theme.lineSymbolLineWidth
+            series.style.symbol.size = theme.lineSymbolSize
+        case .area:
+            series.style.symbol.visible = false
+            series.style.fill.visible = true
+        case .columns, .bars, .histogram:
+            series.style.line.visible = false
+            series.style.symbol.visible = false
+            series.style.fill.visible = true
+            series.style.fill.opacity = 1
+        default:
+            break
+        }
+        if !hasErrorBars {
+            series.style.errorBars.plus = false
+            series.style.errorBars.minus = false
+        }
     }
 }

@@ -13,6 +13,16 @@ extension SnapshotScenes {
             return (AnyView(guideBarSnapshotView(showDetails: false)), defaultSize)
         case "guide-bar-details":
             return (AnyView(guideBarSnapshotView(showDetails: true)), defaultSize)
+        case "handbook-page":
+            return (
+                AnyView(HandbookWindow(initialPageID: "analysis-fit-builtin")),
+                CGSize(width: HandbookWindow.width, height: HandbookWindow.height)
+            )
+        case "handbook-search":
+            return (
+                AnyView(HandbookWindow(initialPageID: "analysis-fit-builtin", initialSearch: "gauss")),
+                CGSize(width: HandbookWindow.width, height: HandbookWindow.height)
+            )
         default:
             return nil
         }

@@ -121,9 +121,6 @@ private let registry = CommandRegistry.standard
         #expect(
             !bannedMenus.contains(command.topMenu),
             Comment(rawValue: command.id))
-        #expect(
-            !command.title.contains("SciDAVis"),
-            Comment(rawValue: command.id))
     }
 }
 

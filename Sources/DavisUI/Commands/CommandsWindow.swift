@@ -30,8 +30,30 @@ extension CommandDefinitions {
                 }))
         r.register(
             AppCommand(
-                id: "help.shortcuts", title: String(localized: "Keyboard Shortcuts"),
+                id: "help.handbook", title: String(localized: "Davis Handbook"),
                 menuPath: ["Help"],
+                shortcut: .init("?"), shortcutText: "⌘?",
+                section: 0, needsContext: false,
+                isEnabled: { _ in .enabled },
+                run: { _ in LaunchCoordinator.shared.openHandbook(topic: nil) }))
+        r.register(
+            AppCommand(
+                id: "help.functionReference", title: String(localized: "Function Reference"),
+                menuPath: ["Help"],
+                section: 0, needsContext: false,
+                isEnabled: { _ in .enabled },
+                run: { _ in LaunchCoordinator.shared.openHandbook(topic: "reference.functions") }))
+        r.register(
+            AppCommand(
+                id: "help.fromScidavis", title: String(localized: "Coming from SciDAVis"),
+                menuPath: ["Help"],
+                section: 0, needsContext: false,
+                isEnabled: { _ in .enabled },
+                run: { _ in LaunchCoordinator.shared.openHandbook(topic: "scidavis.migration") }))
+        r.register(
+            AppCommand(
+                id: "help.shortcuts", title: String(localized: "Keyboard Shortcuts"),
+                menuPath: ["Help"], section: 2,
                 isEnabled: { _ in .enabled },
                 run: { ctx in ctx.openShortcuts() }))
         for item in TutorialSummaries.all {

@@ -179,7 +179,9 @@ public enum TutorialActions {
             return true
 
         case "enableYErrorWeighting":
-            guard let tbl = project.state.tables.values.first,
+            guard let tbl = project.state.tables.values.first(where: {
+                    $0.columns.contains { $0.role == .yError }
+                }),
                 let yErr = tbl.columns.first(where: { $0.role == .yError }),
                 let deriv = project.state.derivations.values.first(where: {
                     if case .fit = $0.spec { return true }

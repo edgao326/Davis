@@ -3,16 +3,34 @@ import SwiftUI
 /// One inspector section: a sentence-case title over stacked rows (UI §8.4).
 public struct InspectorSection<Content: View>: View {
     let title: String
+    let helpTopic: String?
     @ViewBuilder let content: () -> Content
 
-    public init(title: String, @ViewBuilder content: @escaping () -> Content) {
+    public init(
+        title: String, helpTopic: String? = nil,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
         self.title = title
+        self.helpTopic = helpTopic
         self.content = content
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.xs) {
-            Text(title).font(DS.Fonts.section)
+            HStack(spacing: DS.Space.xs) {
+                Text(title).font(DS.Fonts.section)
+                if let topic = helpTopic {
+                    Button {
+                        LaunchCoordinator.shared.openHandbook(topic: topic)
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .font(DS.Fonts.control)
+                            .foregroundStyle(DS.secondaryLabel)
+                    }
+                    .buttonStyle(.plain)
+                    .help(String(localized: "Open in Handbook"))
+                }
+            }
             VStack(spacing: DS.Space.xxs) { content() }
         }
         .padding(.horizontal, DS.Space.l)

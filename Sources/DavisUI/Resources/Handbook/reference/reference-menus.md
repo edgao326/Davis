@@ -1,0 +1,199 @@
+---
+title: Menus
+summary: Every menu command in Davis, grouped by menu bar item.
+keywords: menus, commands, file, edit, view, table, plot, figure, analysis, window, help
+---
+
+Every menu command is also available from the command palette (**⌘K**).
+
+## File
+
+| Command | Path | Shortcut |
+|---|---|---|
+| New Project | File | ⌘N |
+| Table | File ▸ New | ⌘T |
+| Matrix | File ▸ New | ⌃⌘M |
+| Note | File ▸ New | ⌥⌘N |
+| Folder | File ▸ New | ⇧⌘N |
+| Open… | File | ⌘O |
+| First Plot | File ▸ Open Sample | — |
+| Two Y Axes | File ▸ Open Sample | — |
+| Fit with Error Bars | File ▸ Open Sample | — |
+| Function Plots | File ▸ Open Sample | — |
+| Exponential Decay | File ▸ Open Sample | — |
+| Multi-Peak Spectrum | File ▸ Open Sample | — |
+| Signal Processing | File ▸ Open Sample | — |
+| Statistics | File ▸ Open Sample | — |
+| Matrix and Contour | File ▸ Open Sample | — |
+| Time Series | File ▸ Open Sample | — |
+| No Recent Projects | File ▸ Open Recent | — |
+| Close Tab | File | ⌘W |
+| Close Project | File | ⇧⌘W |
+| Save | File | ⌘S |
+| Duplicate | File | — |
+| Rename… | File | — |
+| Move To… | File | — |
+| Last Saved | File ▸ Revert To | — |
+| Import Data… | File | ⇧⌘I |
+| Import Image as Matrix… | File | — |
+| Table as CSV… | File ▸ Export | — |
+| Table as LaTeX… | File ▸ Export | — |
+| Results… | File ▸ Export | — |
+| Figure… | File ▸ Export | — |
+| All Figures… | File ▸ Export | — |
+| Page Setup… | File | — |
+| Print… | File | ⌘P |
+
+## Edit
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Undo | Edit | ⌘Z |
+| Redo | Edit | ⇧⌘Z |
+| Cut | Edit | ⌘X |
+| Copy | Edit | ⌘C |
+| Paste | Edit | ⌘V |
+| Paste Transposed | Edit | ⌥⌘V |
+| Copy Figure | Edit | — |
+| Delete | Edit | — |
+| Select All | Edit | ⌘A |
+| Duplicate | Edit | ⌘D |
+| Find… | Edit | ⌘F |
+| Go to Cell… | Edit | ⌃G |
+
+## View
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Show Sidebar | View | ⌃⌘S |
+| Show Inspector | View | ⌥⌘I |
+| Show Panel | View | ⇧⌘Y |
+| Open in Split | View | ⌘\ |
+| Close Split | View | — |
+| Next Tab | View | ⌃⇥ |
+| Previous Tab | View | ⌃⇧⇥ |
+| Zoom In | View | ⌘+ |
+| Zoom Out | View | ⌘- |
+| Zoom to Fit | View | ⌘0 |
+| Show Column Comments | View | — |
+| Quick Actions… | View | ⌘K |
+| Enter Full Screen | View | ⌃⌘F |
+
+## Table
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Add Column | Table | — |
+| Insert Column Left | Table | — |
+| Insert Column Right | Table | — |
+| Insert Row Above | Table | — |
+| Insert Row Below | Table | — |
+| Delete Columns | Table | — |
+| Delete Rows | Table | — |
+| Clear | Table | — |
+| X | Table ▸ Role | — |
+| Y | Table ▸ Role | — |
+| Z | Table ▸ Role | — |
+| xErr | Table ▸ Role | — |
+| yErr | Table ▸ Role | — |
+| Lbl | Table ▸ Role | — |
+| – | Table ▸ Role | — |
+| Numeric | Table ▸ Type | — |
+| Text | Table ▸ Type | — |
+| Date & Time | Table ▸ Type | — |
+| Row Numbers | Table ▸ Fill | — |
+| Random Values | Table ▸ Fill | — |
+| Edit Formula… | Table | ⌥⌘= |
+| Sort Columns… | Table | — |
+| Sort Table… | Table | — |
+| Columns | Table ▸ Normalize | — |
+| Selection | Table ▸ Normalize | — |
+| Mask | Table | — |
+| Unmask | Table | — |
+| Clear All Masks | Table | — |
+| Dimensions… | Table | — |
+| Column Statistics | Table ▸ Statistics | — |
+| Row Statistics | Table ▸ Statistics | — |
+| Convert to Matrix | Table | — |
+
+## Matrix
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Dimensions… | Matrix | — |
+| Coordinates… | Matrix | — |
+| Edit Formula… | Matrix | ⌥⌘= |
+| Transpose | Matrix | — |
+| Mirror Horizontally | Matrix | — |
+| Mirror Vertically | Matrix | — |
+| Invert | Matrix | — |
+| Determinant | Matrix | — |
+| Show as Image | Matrix | — |
+| Convert to Table | Matrix | — |
+
+## Plot
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Line | Plot | — |
+| Scatter | Plot | — |
+| Line + Symbol | Plot | — |
+| Spline | Plot | — |
+| Columns | Plot | — |
+| Bars | Plot | — |
+| Area | Plot | — |
+| Histogram | Plot | — |
+| Box | Plot | — |
+| Pie | Plot | — |
+| Plot Gallery… | Plot | — |
+
+## Figure
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Rescale to Show All | Figure | ⇧⌘R |
+| Add Layer | Figure | — |
+| Arrange Layers 2 × 2 | Figure | — |
+
+## Analysis
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Linear | Analysis ▸ Quick Fit | — |
+| Polynomial… | Analysis ▸ Quick Fit | — |
+| Exponential Decay | Analysis ▸ Quick Fit | — |
+| Gaussian | Analysis ▸ Quick Fit | — |
+| Lorentzian | Analysis ▸ Quick Fit | — |
+| Multi-Peak Fit… | Analysis | — |
+| Custom Fit… | Analysis | — |
+| Smooth… | Analysis | — |
+| FFT Filter… | Analysis | — |
+| FFT… | Analysis | — |
+| Interpolate… | Analysis | — |
+| Integrate… | Analysis | — |
+| Differentiate | Analysis | — |
+| Vertical | Analysis ▸ Translate | — |
+| Horizontal | Analysis ▸ Translate | — |
+
+## Window
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Minimize | Window | ⌘M |
+| Zoom | Window | — |
+| Welcome to Davis | Window | ⇧⌘1 |
+
+## Help
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Davis Handbook | Help | ⌘? |
+| Function Reference | Help | — |
+| Coming from SciDAVis | Help | — |
+| Keyboard Shortcuts | Help | — |
+| Your first plot | Help ▸ Tutorials | — |
+| Import a data file | Help ▸ Tutorials | — |
+| Plot a function | Help ▸ Tutorials | — |
+| Fit a curve | Help ▸ Tutorials | — |
+| Clean a noisy signal | Help ▸ Tutorials | — |
+| Export for publication | Help ▸ Tutorials | — |

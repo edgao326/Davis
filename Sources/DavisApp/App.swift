@@ -30,6 +30,11 @@ struct DavisAppMain: App {
             SettingsView(settings: AppSettings.shared)
         }
 
+        Window(String(localized: "Davis Handbook"), id: "handbook") {
+            HandbookWindow()
+        }
+        .defaultSize(width: HandbookWindow.width, height: HandbookWindow.height)
+
         Window(String(localized: "Keyboard Shortcuts"), id: "keyboard-shortcuts") {
             ShortcutsView()
         }
@@ -39,6 +44,15 @@ struct DavisAppMain: App {
     private func wireAppWindows() {
         LaunchCoordinator.shared.onShowWelcome = {
             openWindow(id: "welcome")
+        }
+        LaunchCoordinator.shared.onOpenHandbook = { topic in
+            openWindow(id: "handbook")
+            if let topic {
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(
+                        name: .davisOpenHandbookTopic, object: topic)
+                }
+            }
         }
     }
 }

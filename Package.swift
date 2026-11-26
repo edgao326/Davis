@@ -13,7 +13,9 @@ let package = Package(
                 dependencies: ["DavisCore", "DavisIO", "DavisPlot", "DavisFormula", "DavisNumerics"],
                 resources: [.copy("Resources")]),
         .executableTarget(name: "DavisApp", dependencies: ["DavisUI"]),
-        .executableTarget(name: "DavisTool", dependencies: ["DavisCore", "DavisIO", "DavisPlot"]),
+        .executableTarget(
+            name: "DavisTool",
+            dependencies: ["DavisCore", "DavisIO", "DavisPlot", "DavisFormula", "DavisNumerics", "DavisUI"]),
         .target(name: "DavisTestSupport", dependencies: [], path: "Tests/Support",
                 exclude: ["numeric-goldens.json"]),
         .testTarget(name: "DavisNumericsTests", dependencies: ["DavisNumerics", "DavisTestSupport"]),

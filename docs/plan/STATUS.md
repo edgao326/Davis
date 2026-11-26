@@ -12,6 +12,7 @@ Updated by whoever is implementing. Keep it short and factual.
 | 1 | M3 Numerics C | done | 9db176c | Special functions, LM/simplex nonlinear fits, built-in models and guesses, and contours pass golden and acceptance tests. |
 | 1 | M4 Formula language | done | f54a6d6 | Formula golden cases, row contexts, exact errors, references, suggestions and function-library documentation pass. |
 | 1 | M5 Core model and edits | done | c91db11 | Codable model round trip and tree, table, column, matrix, figure and plot-factory edits pass happy-path and failure tests. |
+| 1 | M6 Session, undo, live analyses | done | | Session undo/coalescing, live formulas, cycle failure, fit derivation, analysis outputs and deleted-input failure tests pass. |
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 

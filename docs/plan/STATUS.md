@@ -6,7 +6,7 @@ Updated by whoever is implementing. Keep it short and factual.
 
 | Part | Milestone | State | Commit | Notes |
 |---|---|---|---|---|
-| 1 | M0 Scaffold | done | | Build clean; 6 scaffold tests pass; bundle verified; --selftest prints ok. |
+| 1 | M0 Scaffold | done | 919d0ab | Build clean; 6 scaffold tests pass; bundle verified; --selftest prints ok. |
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 

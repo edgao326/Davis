@@ -7,7 +7,7 @@ Updated by whoever is implementing. Keep it short and factual.
 | Part | Milestone | State | Commit | Notes |
 |---|---|---|---|---|
 | 1 | M0 Scaffold | done | 919d0ab | Build clean; 6 scaffold tests pass; bundle verified; --selftest prints ok. |
-| 1 | M1 Numerics A | done | | Numerics tests pass against rng, datasets, statistics, histogram, matrix, ticks and polynomial-fit golden groups. |
+| 1 | M1 Numerics A | done | cdcdcda | Numerics tests pass against rng, datasets, statistics, histogram, matrix, ticks and polynomial-fit golden groups. |
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 

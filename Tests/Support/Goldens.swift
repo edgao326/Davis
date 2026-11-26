@@ -18,12 +18,25 @@ public enum Goldens {
 
     private static func node(_ path: String) -> Any {
         var current: Any = root
-        for component in path.split(separator: ".") {
-            guard let dictionary = current as? [String: Any],
-                  let next = dictionary[String(component)] else {
+        let components = path.split(separator: ".").map(String.init)
+        var index = 0
+        while index < components.count {
+            guard let dictionary = current as? [String: Any] else {
                 preconditionFailure("missing golden path \(path)")
             }
-            current = next
+            var matched = false
+            for length in stride(from: components.count - index, through: 1, by: -1) {
+                let key = components[index..<(index + length)].joined(separator: ".")
+                if let next = dictionary[key] {
+                    current = next
+                    index += length
+                    matched = true
+                    break
+                }
+            }
+            if !matched {
+                preconditionFailure("missing golden path \(path)")
+            }
         }
         return current
     }

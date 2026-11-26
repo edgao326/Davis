@@ -44,6 +44,8 @@ public final class WorkspaceModel {
     /// Snapshots render the function browser inline (a popover would be a
     /// separate window and invisible to the capture).
     public var showFunctionBrowser = false
+    /// Active Import Data sheet model when files are queued for import.
+    public var importModel: ImportPreviewModel?
 
     public init(state: WorkspaceState = WorkspaceState()) {
         panes = state.panes

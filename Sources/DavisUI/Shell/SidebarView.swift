@@ -106,6 +106,9 @@ public struct SidebarView: View {
             footer
         }
         .background(DS.controlBackground)
+        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+            CommandHelpers.handleDroppedFiles(providers, workspace: workspace)
+        }
     }
 
     private var filterField: some View {

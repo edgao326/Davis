@@ -42,6 +42,10 @@ public enum DS {
         public static let windowMinHeight: CGFloat = 600
         public static let paletteWidth: CGFloat = 560
         public static let roleBar: CGFloat = 2
+        public static let hairline: CGFloat = 1
+        public static let importSheetWidth: CGFloat = 720
+        public static let importSheetHeight: CGFloat = 520
+        public static let importOptionsWidth: CGFloat = 260
     }
 
     public enum Radius {
@@ -148,6 +152,11 @@ public enum DS {
     /// Selected range: the accent at 14 % (light) / 24 % (dark).
     public static var gridSelectionFill: Color {
         accent.opacity(0.14)
+    }
+
+    /// Unreadable cell tint in the import preview.
+    public static var unreadableCellFill: Color {
+        systemRed.opacity(0.14)
     }
 
     /// Sidebar selection (list already uses the system colour; for drawn bits).

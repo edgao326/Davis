@@ -9,10 +9,13 @@ public enum SnapshotScenes {
     public static let names = [
         "shell-empty", "shell-two-panes", "shell-min-size", "palette",
         "grid-basic", "table-s03", "table-formula", "table-formula-error",
+        "import-sheet", "import-sheet-european",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
     public static let minSize = CGSize(width: 960, height: 600)
+    public static let importSize = CGSize(
+        width: DS.Size.importSheetWidth, height: DS.Size.importSheetHeight)
 
     /// The view and window content size for `name`, or nil if unknown.
     public static func scene(_ name: String) -> (AnyView, CGSize)? {
@@ -43,6 +46,20 @@ public enum SnapshotScenes {
             return (
                 AnyView(ProjectWindow(document: formulaDocument(error: true))),
                 defaultSize
+            )
+        case "import-sheet":
+            return (
+                AnyView(
+                    ImportSheet(
+                        model: importSheetModel(), onCancel: {}, onImport: {})),
+                importSize
+            )
+        case "import-sheet-european":
+            return (
+                AnyView(
+                    ImportSheet(
+                        model: europeanImportSheetModel(), onCancel: {}, onImport: {})),
+                importSize
             )
         default:
             return nil
@@ -195,5 +212,55 @@ public enum SnapshotScenes {
         document.workspace.tableSelection = .columns([1], active: 1)
         document.workspace.showFunctionBrowser = !error
         return document
+    }
+
+    /// `import-sheet`: 4-column CSV with header and two unreadable cells
+    /// tinted red in the preview and noted in the footer (M5 accept).
+    public static func importSheetModel() -> ImportPreviewModel {
+        let csv = """
+            time,voltage,current,sample
+            0.0,1.250,0.42,A1
+            0.5,1.184,0.39,A2
+            1.0,1.092,bad,A3
+            1.5,0.985,0.34,A4
+            2.0,0.871,0.31,A5
+            2.5,0.764,0.28,A6
+            3.0,0.658,0.25,A7
+            3.5,0.573,0.22,A8
+            4.0,-0.120,0.19,A9
+            4.5,0.412,0.17,A10
+            5.0,0.348,err,A11
+            5.5,0.295,0.14,A12
+            6.0,0.251,0.12,A13
+            6.5,0.214,0.11,A14
+            7.0,0.183,0.10,A15
+            7.5,0.156,0.09,A16
+            8.0,0.132,0.08,A17
+            8.5,0.114,0.07,A18
+            9.0,0.097,0.06,A19
+            9.5,0.082,0.05,A20
+            """
+        let file = ImportFile(name: "measurements", data: Data(csv.utf8))
+        return ImportPreviewModel(files: [file], hasTargetTable: true, useSavedDefaults: false)
+    }
+
+    /// `import-sheet-european`: semicolon-separated data with decimal commas
+    /// auto-detected and noted in the footer (M5 accept).
+    public static func europeanImportSheetModel() -> ImportPreviewModel {
+        let csv = """
+            Zeit;Spannung;Strom
+            0,0;1,25;0,42
+            0,5;1,18;0,39
+            1,0;1,09;0,36
+            1,5;0,98;0,34
+            2,0;0,87;0,31
+            2,5;0,76;0,28
+            3,0;0,66;0,25
+            3,5;0,57;0,22
+            4,0;-0,12;0,19
+            4,5;0,41;0,17
+            """
+        let file = ImportFile(name: "messungen", data: Data(csv.utf8))
+        return ImportPreviewModel(files: [file], hasTargetTable: true, useSavedDefaults: false)
     }
 }

@@ -65,6 +65,27 @@ public struct ProjectWindow: View {
                 .padding(.top, 60)
             }
         }
+        .sheet(item: importBinding) { model in
+            ImportSheet(
+                model: model,
+                onCancel: { workspace.importModel = nil },
+                onImport: {
+                    let target: UUID?
+                    if case .table(let id)? = workspace.activeItem {
+                        target = id
+                    } else {
+                        target = nil
+                    }
+                    var affected: [UUID] = []
+                    _ = project.perform(String(localized: "Import Data")) { state in
+                        affected = try model.apply(to: &state, targetTable: target)
+                    }
+                    if let first = affected.first {
+                        workspace.open(.table(first), state: project.state)
+                    }
+                    workspace.importModel = nil
+                })
+        }
         .background(WindowAccessor(document: document))
         .toolbar { toolbar }
         .toolbar(removing: .sidebarToggle)
@@ -84,6 +105,12 @@ public struct ProjectWindow: View {
         Binding(
             get: { workspace.inspectorVisible },
             set: { workspace.inspectorVisible = $0 })
+    }
+
+    private var importBinding: Binding<ImportPreviewModel?> {
+        Binding(
+            get: { workspace.importModel },
+            set: { workspace.importModel = $0 })
     }
 
     private func run(_ id: String) {

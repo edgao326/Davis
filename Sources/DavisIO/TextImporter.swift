@@ -27,10 +27,33 @@ public struct TextImportOptions: Equatable {
     public init() {}
 }
 
+public enum ImportedColumnKind: String, CaseIterable, Codable, Equatable {
+    case number, text, date
+}
+
+public struct RawImportedTable: Equatable {
+    public var headers: [String]
+    public var rows: [[String]]
+    public var totalRowCount: Int
+    public var columnCount: Int
+    public var hasHeader: Bool
+}
+
+public struct ParsedImportedColumn {
+    public var column: Column
+    public var kind: ImportedColumnKind
+    public var unreadableRows: Set<Int>
+}
+
 /// One imported column plus the count of fields that did not parse.
 public struct ImportedColumn {
     public var column: Column
     public var unreadable: Int
+
+    public init(column: Column, unreadable: Int) {
+        self.column = column
+        self.unreadable = unreadable
+    }
 }
 
 public struct ImportedTable {
@@ -39,6 +62,13 @@ public struct ImportedTable {
     public var rowCount: Int
     /// True when a header row supplied the column names.
     public var hasHeader: Bool
+
+    public init(name: String, columns: [ImportedColumn], rowCount: Int, hasHeader: Bool) {
+        self.name = name
+        self.columns = columns
+        self.rowCount = rowCount
+        self.hasHeader = hasHeader
+    }
 }
 
 public enum TextImporter {
@@ -99,12 +129,12 @@ public enum TextImporter {
 }
 
 extension TextImporter {
-    /// Reads bytes into an `ImportedTable` following the options and the rules
-    /// of architecture §9.2.
-    public static func read(
+    /// Splits `data` into raw header and data rows (up to `maxRows` if given),
+    /// recording the total row count in the file.
+    public static func readRaw(
         _ data: Data, options: TextImportOptions,
         maxRows: Int? = nil
-    ) throws -> ImportedTable {
+    ) throws -> RawImportedTable {
         let text = decode(data, options: options)
         var lines = splitLines(text)
         if options.skipLines > 0 {
@@ -123,28 +153,23 @@ extension TextImporter {
             names = header
             rows = Array(rows.dropFirst())
         }
+        let totalRowCount = rows.count
         if let maxRows { rows = Array(rows.prefix(maxRows)) }
-        let columnCount = rows.map { $0.count }.max() ?? names.count
+        let columnCount = max(rows.map { $0.count }.max() ?? 0, names.count)
         guard columnCount > 0 else { throw EditError("The file contains no data.") }
-        var imported: [ImportedColumn] = []
-        for c in 0..<columnCount {
-            let fields = rows.map { c < $0.count ? $0[c] : "" }
-            imported.append(
-                makeColumn(
-                    index: c, fields: fields,
-                    name: c < names.count ? names[c] : "",
-                    options: options, columnCount: columnCount))
-        }
-        return ImportedTable(
-            name: "Import", columns: imported, rowCount: rows.count,
+        return RawImportedTable(
+            headers: names, rows: rows, totalRowCount: totalRowCount,
+            columnCount: columnCount,
             hasHeader: options.firstRowIsHeader && !names.isEmpty)
     }
 
-    private static func makeColumn(
+    /// Parses one raw column, optionally overriding the inferred type or role.
+    public static func parseColumn(
         index: Int, fields: [String], name: String,
-        options: TextImportOptions,
-        columnCount: Int
-    ) -> ImportedColumn {
+        options: TextImportOptions, columnCount: Int,
+        typeOverride: ImportedColumnKind? = nil,
+        roleOverride: ColumnRole? = nil
+    ) -> ParsedImportedColumn {
         let missing = Set(options.missingTokens)
         func missingOrEmpty(_ s: String) -> Bool { s.isEmpty || missing.contains(s) }
         func number(_ s: String) -> Double? {
@@ -152,40 +177,94 @@ extension TextImporter {
             if options.decimal == .comma { t = t.replacingOccurrences(of: ",", with: ".") }
             return Double(t)
         }
-        let present = fields.filter { !missingOrEmpty($0) }
-        let parsedNumbers = present.map { number($0) }
-        let numericCount = parsedNumbers.filter { $0 != nil }.count
-        let isDate = !present.isEmpty && present.allSatisfy { parseDate($0) != nil }
-        let isNumber =
-            !present.isEmpty
-            && Double(numericCount) / Double(present.count) >= 0.9
+        let kind: ImportedColumnKind
+        if let typeOverride {
+            kind = typeOverride
+        } else {
+            let present = fields.filter { !missingOrEmpty($0) }
+            let numericCount = present.filter { number($0) != nil }.count
+            let isDate = !present.isEmpty && present.allSatisfy { parseDate($0) != nil }
+            let isNumber =
+                !present.isEmpty
+                && Double(numericCount) / Double(present.count) >= 0.9
+            if isDate {
+                kind = .date
+            } else if isNumber {
+                kind = .number
+            } else {
+                kind = .text
+            }
+        }
         let columnName = Naming.cleaned(name).isEmpty ? "\(index + 1)" : Naming.cleaned(name)
-        let role: ColumnRole = columnCount > 1 && index == 0 ? .x : .y
-        var unreadable = 0
-        if isDate {
-            let values = fields.map { missingOrEmpty($0) ? .nan : (parseDate($0) ?? .nan) }
+        let role: ColumnRole = roleOverride ?? (columnCount > 1 && index == 0 ? .x : .y)
+        var unreadableRows: Set<Int> = []
+        switch kind {
+        case .date:
+            var values: [Double] = []
+            values.reserveCapacity(fields.count)
+            for (row, s) in fields.enumerated() {
+                if missingOrEmpty(s) {
+                    values.append(.nan)
+                } else if let v = parseDate(s) {
+                    values.append(v)
+                } else {
+                    unreadableRows.insert(row)
+                    values.append(.nan)
+                }
+            }
             let column = Column(
                 id: UUID(), name: columnName, role: role,
                 values: .date(values), format: .date(pattern: "yyyy-MM-dd HH:mm:ss"))
-            return ImportedColumn(column: column, unreadable: unreadable)
-        }
-        if isNumber {
-            let values = fields.map { s -> Double in
-                if missingOrEmpty(s) { return .nan }
-                if let v = number(s) { return v }
-                unreadable += 1
-                return .nan
+            return ParsedImportedColumn(
+                column: column, kind: .date, unreadableRows: unreadableRows)
+        case .number:
+            var values: [Double] = []
+            values.reserveCapacity(fields.count)
+            for (row, s) in fields.enumerated() {
+                if missingOrEmpty(s) {
+                    values.append(.nan)
+                } else if let v = number(s) {
+                    values.append(v)
+                } else {
+                    unreadableRows.insert(row)
+                    values.append(.nan)
+                }
             }
             let column = Column(
                 id: UUID(), name: columnName, role: role,
                 values: .number(values))
-            return ImportedColumn(column: column, unreadable: unreadable)
+            return ParsedImportedColumn(
+                column: column, kind: .number, unreadableRows: unreadableRows)
+        case .text:
+            let values = fields.map { missingOrEmpty($0) ? "" : $0 }
+            let column = Column(
+                id: UUID(), name: columnName, role: role,
+                values: .text(values), format: .text)
+            return ParsedImportedColumn(
+                column: column, kind: .text, unreadableRows: [])
         }
-        let values = fields.map { missingOrEmpty($0) ? "" : $0 }
-        let column = Column(
-            id: UUID(), name: columnName, role: role,
-            values: .text(values), format: .text)
-        return ImportedColumn(column: column, unreadable: unreadable)
+    }
+
+    /// Reads bytes into an `ImportedTable` following the options and the rules
+    /// of architecture §9.2.
+    public static func read(
+        _ data: Data, options: TextImportOptions,
+        maxRows: Int? = nil
+    ) throws -> ImportedTable {
+        let raw = try readRaw(data, options: options, maxRows: maxRows)
+        var imported: [ImportedColumn] = []
+        for c in 0..<raw.columnCount {
+            let fields = raw.rows.map { c < $0.count ? $0[c] : "" }
+            let parsed = parseColumn(
+                index: c, fields: fields,
+                name: c < raw.headers.count ? raw.headers[c] : "",
+                options: options, columnCount: raw.columnCount)
+            imported.append(
+                ImportedColumn(column: parsed.column, unreadable: parsed.unreadableRows.count))
+        }
+        return ImportedTable(
+            name: "Import", columns: imported, rowCount: raw.rows.count,
+            hasHeader: raw.hasHeader)
     }
 
     /// `yyyy-MM-dd`, `yyyy-MM-dd HH:mm[:ss]` and `yyyy/MM/dd` → epoch seconds UTC.

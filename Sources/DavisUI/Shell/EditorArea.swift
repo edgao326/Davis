@@ -1,5 +1,6 @@
 import DavisCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// One or two editor panes (UI §6): a tab strip over the editor the registry
 /// supplies for the active item's kind.
@@ -18,6 +19,9 @@ public struct EditorArea: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+            CommandHelpers.handleDroppedFiles(providers, workspace: workspace)
+        }
     }
 
     private func paneView(_ pane: Int) -> some View {

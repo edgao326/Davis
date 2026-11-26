@@ -13,15 +13,20 @@ public struct InspectorHost: View {
             if tabs.isEmpty {
                 EmptyView()
             } else {
-                Picker(String(localized: "Inspector scope"), selection: $workspace.inspectorTab) {
-                    ForEach(tabs, id: \.self) { tab in
-                        Text(tab).tag(tab)
+                if tabs.count >= 2 {
+                    Picker(
+                        String(localized: "Inspector scope"),
+                        selection: $workspace.inspectorTab
+                    ) {
+                        ForEach(tabs, id: \.self) { tab in
+                            Text(tab).tag(tab)
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .controlSize(.small)
+                    .padding(DS.Space.m)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .controlSize(.small)
-                .padding(DS.Space.m)
                 ScrollView {
                     VStack(spacing: DS.Space.m) {
                         inspectorContent(tabs: tabs)
@@ -55,7 +60,7 @@ public struct InspectorHost: View {
         if let node = workspace.activeItem,
             let registration = EditorRegistry.registration(for: node)
         {
-            registration.inspector(workspace.inspectorTab, node, project)
+            registration.inspector(workspace.inspectorTab, node, project, workspace)
         }
     }
 }

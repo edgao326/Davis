@@ -25,6 +25,25 @@ public final class WorkspaceModel {
     public var renaming: NodeRef?
     /// The sidebar filter text.
     public var filter = ""
+    /// The status bar's centre slot: a hint from the active tool, editor or
+    /// a multi-step action; empty otherwise (UI §14).
+    public var hint = ""
+    /// The status bar's right slot: statistics over the editor's cell
+    /// selection; clicking copies them (UI §7).
+    public var selectionStats: SelectionStatistics?
+    /// The grid selection of the focused table editor (drives command
+    /// availability and the inspector's Column section).
+    public var tableSelection: GridSelection?
+    /// Actions the focused table editor installed (copy, paste, sheets, …).
+    public var tableActions: TableActions?
+    /// A sheet a command asked the focused table editor to show.
+    public var sheetRequest: TableSheet?
+    /// Column index the inspector's formula editor should focus (set by
+    /// Edit Formula… ⌥⌘= and the formula column selection).
+    public var formulaFocus: Int?
+    /// Snapshots render the function browser inline (a popover would be a
+    /// separate window and invisible to the capture).
+    public var showFunctionBrowser = false
 
     public init(state: WorkspaceState = WorkspaceState()) {
         panes = state.panes

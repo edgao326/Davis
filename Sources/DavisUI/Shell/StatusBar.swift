@@ -1,3 +1,4 @@
+import AppKit
 import DavisCore
 import SwiftUI
 
@@ -15,15 +16,24 @@ public struct StatusBar: View {
                 .foregroundStyle(DS.secondaryLabel)
                 .lineLimit(1)
             Spacer()
-            Text(hint)
+            Text(workspace.hint)
                 .font(DS.Fonts.status)
                 .foregroundStyle(DS.tertiaryLabel)
                 .lineLimit(1)
             Spacer()
-            Text(rightText)
-                .font(DS.Fonts.status)
-                .foregroundStyle(DS.secondaryLabel)
-                .lineLimit(1)
+            Button {
+                copyStats()
+            } label: {
+                Text(rightText)
+                    .font(DS.Fonts.status)
+                    .foregroundStyle(DS.secondaryLabel)
+                    .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            .help(
+                workspace.selectionStats == nil
+                    ? ""
+                    : String(localized: "Copy the statistics"))
         }
         .padding(.horizontal, DS.Space.l)
         .frame(height: DS.Size.statusBar)
@@ -41,18 +51,19 @@ public struct StatusBar: View {
         return "\(name) · \(sizeDescription(node))"
     }
 
-    private var hint: String {
-        workspace.selection == nil
-            ? String(localized: "Select an item in the sidebar")
-            : String(localized: "⌘K for Quick Actions")
-    }
-
     private var rightText: String {
+        if let stats = workspace.selectionStats { return stats.summary }
         guard let node = workspace.selection ?? workspace.activeItem,
             case .table(let id) = node,
             let table = project.state.tables[id]
         else { return "" }
         return TableStats.summary(of: table)
+    }
+
+    private func copyStats() {
+        guard let stats = workspace.selectionStats else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(stats.copyText, forType: .string)
     }
 
     private func sizeDescription(_ node: NodeRef) -> String {

@@ -25,7 +25,7 @@ public struct EditorArea: View {
             TabStrip(workspace: workspace, pane: pane, project: project, onNew: onNew)
             Group {
                 if let node = workspace.panes[pane].activeTab {
-                    EditorRegistry.editor(for: node, project: project)
+                    EditorRegistry.editor(for: node, project: project, workspace: workspace)
                 } else {
                     emptyState
                 }

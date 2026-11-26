@@ -6,14 +6,14 @@ import SwiftUI
 public struct EditorRegistration {
     /// Inspector tab names this editor provides, in order.
     public var inspectorTabs: [String]
-    public var make: (NodeRef, ProjectModel) -> AnyView
+    public var make: (NodeRef, ProjectModel, WorkspaceModel) -> AnyView
     /// The inspector content for one of `inspectorTabs`.
-    public var inspector: (String, NodeRef, ProjectModel) -> AnyView
+    public var inspector: (String, NodeRef, ProjectModel, WorkspaceModel) -> AnyView
 
     public init(
         inspectorTabs: [String],
-        make: @escaping (NodeRef, ProjectModel) -> AnyView,
-        inspector: @escaping (String, NodeRef, ProjectModel) -> AnyView
+        make: @escaping (NodeRef, ProjectModel, WorkspaceModel) -> AnyView,
+        inspector: @escaping (String, NodeRef, ProjectModel, WorkspaceModel) -> AnyView
     ) {
         self.inspectorTabs = inspectorTabs
         self.make = make
@@ -43,13 +43,15 @@ public enum EditorRegistry {
         }
     }
 
-    public static func editor(for node: NodeRef, project: ProjectModel) -> AnyView {
+    public static func editor(
+        for node: NodeRef, project: ProjectModel, workspace: WorkspaceModel
+    ) -> AnyView {
         guard let registration = registration(for: node) else {
             return AnyView(
                 Text(String(localized: "This item cannot be shown."))
                     .foregroundStyle(DS.secondaryLabel))
         }
-        return registration.make(node, project)
+        return registration.make(node, project, workspace)
     }
 
     /// The SF Symbol for an item kind (UI §2.4).

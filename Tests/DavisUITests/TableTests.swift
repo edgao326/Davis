@@ -1,0 +1,103 @@
+import DavisCore
+import DavisNumerics
+import Foundation
+import Testing
+
+@testable import DavisUI
+
+/// M4 accept: adapter edits go through the session and undo restores state;
+/// SelectionStatistics on S03 `y` and status-bar text; paste grows the table.
+@Suite struct TableEditorTests {
+    private static func number(_ table: Table, _ column: Int, _ row: Int) -> Double {
+        guard case .number(let values) = table.columns[column].values else {
+            return .nan
+        }
+        return values[row]
+    }
+
+    private func makeAdapter(_ model: ProjectModel, _ table: UUID) -> TableGridAdapter {
+        TableGridAdapter(
+            tableID: table, project: model, workspace: WorkspaceModel())
+    }
+
+    private func modelWithTable() -> (ProjectModel, UUID) {
+        let model = ProjectModel()
+        var table: UUID!
+        _ = model.perform("New Table") { state in
+            table = try state.addTable(name: "Table1", rows: 3, columns: 2)
+            try state.setColumnName(table: table, column: 0, name: "x")
+            try state.setValues(table: table, column: 0, values: [1, 2, 3])
+        }
+        return (model, table)
+    }
+
+    @Test func cellEditCommitsAndUndoRestores() {
+        let (model, table) = modelWithTable()
+        let adapter = makeAdapter(model, table)
+        let grid = GridContainerView(frame: .zero)
+        #expect(adapter.grid(grid, commit: "42", row: 0, column: 0))
+        #expect(Self.number(model.state.tables[table]!, 0, 0) == 42)
+        model.session.undo()
+        #expect(Self.number(model.state.tables[table]!, 0, 0) == 1)
+    }
+
+    @Test func pasteAtLastRowGrowsTable() {
+        let (model, table) = modelWithTable()
+        let adapter = makeAdapter(model, table)
+        let grid = GridContainerView(frame: .zero)
+        // Starting at row 2 (last): needs rows 2...4 → grows to 5 rows.
+        adapter.grid(
+            grid, paste: [["7", "8"], ["9", "10"], ["11", "12"]],
+            at: GridPoint(row: 2, column: 0))
+        #expect(model.state.tables[table]?.rowCount == 5)
+        #expect(Self.number(model.state.tables[table]!, 0, 4) == 11)
+        #expect(Self.number(model.state.tables[table]!, 1, 4) == 12)
+    }
+
+    @Test func deleteCellsPerformsClearCells() {
+        let (model, table) = modelWithTable()
+        let adapter = makeAdapter(model, table)
+        adapter.gridDeleteSelection(GridContainerView(frame: .zero))
+        #expect(Self.number(model.state.tables[table]!, 0, 0).isNaN)
+    }
+
+    @Test func statisticsOnS03ColumnY() {
+        let model = ProjectModel()
+        var table: UUID!
+        _ = model.perform("New Table") { state in
+            table = try state.addTable(name: "Table1", rows: 9, columns: 4)
+            try state.setValues(table: table, column: 1, values: ReferenceData.S03().y)
+        }
+        let stats = makeAdapter(model, table).statistics(
+            of: .columns([1], active: 1))
+        #expect(stats?.n == 9)
+        #expect(abs((stats?.mean ?? 0) - 5.18889) < 0.001)
+        #expect(abs((stats?.sd ?? 0) - 2.07933) < 0.001)
+        #expect(stats?.min == 2)
+        #expect(stats?.max == 8.3)
+        #expect(abs((stats?.sum ?? 0) - 46.7) < 0.001)
+        #expect(
+            stats?.summary
+                == "n 9   mean 5.189   sd 2.079   min 2   max 8.3   sum 46.7")
+    }
+
+    @Test func statisticsIgnoreMaskAndEmptyRows() {
+        let model = ProjectModel()
+        var table: UUID!
+        _ = model.perform("New Table") { state in
+            table = try state.addTable(name: "Table1", rows: 3, columns: 1)
+            try state.setValues(table: table, column: 0, values: [1, .nan, 3])
+            try state.mask(table: table, column: 0, rows: 2..<3)
+        }
+        let stats = makeAdapter(model, table).statistics(
+            of: .columns([0], active: 0))
+        #expect(stats?.n == 1)
+        #expect(stats?.sum == 1)
+    }
+
+    @Test func copyTextOfSelectedColumns() {
+        let (model, table) = modelWithTable()
+        let text = makeAdapter(model, table).copyText(of: .columns([0], active: 0))
+        #expect(text == "1\n2\n3")
+    }
+}

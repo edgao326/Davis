@@ -30,10 +30,13 @@ public enum DS {
         public static let guideBar: CGFloat = 44
         public static let gridRow: CGFloat = 22
         public static let gridHeader: CGFloat = 40
+        public static let gridHeaderWithComment: CGFloat = 54
         public static let gridHeaderCompact: CGFloat = 22
         public static let gridRowHeader: CGFloat = 44
         public static let gridColumn: CGFloat = 96
         public static let gridColumnMin: CGFloat = 48
+        public static let gridAddColumn: CGFloat = 32
+        public static let gridCellPadding: CGFloat = 6
         public static let inspectorLabel: CGFloat = 88
         public static let windowMinWidth: CGFloat = 960
         public static let windowMinHeight: CGFloat = 600
@@ -74,16 +77,62 @@ public enum DS {
 
     // MARK: - Custom light/dark pairs (UI §2.3)
 
+    private static func nsPair(_ light: UInt32, _ dark: UInt32) -> NSColor {
+        NSColor(name: nil) { appearance in
+            let hex = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+            return NSColor(
+                red: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: 1)
+        }
+    }
+
     private static func pair(_ light: UInt32, _ dark: UInt32) -> Color {
-        Color(
-            nsColor: NSColor(name: nil) { appearance in
-                let hex = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
-                return NSColor(
-                    red: CGFloat((hex >> 16) & 0xFF) / 255,
-                    green: CGFloat((hex >> 8) & 0xFF) / 255,
-                    blue: CGFloat(hex & 0xFF) / 255,
-                    alpha: 1)
-            })
+        Color(nsColor: nsPair(light, dark))
+    }
+
+    /// AppKit variants of the custom colours for views that draw directly.
+    public enum NSColors {
+        public static var separator: NSColor { .separatorColor }
+        public static var label: NSColor { .labelColor }
+        public static var secondaryLabel: NSColor { .secondaryLabelColor }
+        public static var tertiaryLabel: NSColor { .tertiaryLabelColor }
+        public static var controlBackground: NSColor { .controlBackgroundColor }
+        public static var textBackground: NSColor { .textBackgroundColor }
+        public static var accent: NSColor { .controlAccentColor }
+        public static var gridLine: NSColor { nsPair(0xE3E3E3, 0x38383A) }
+        public static var gridHeaderFill: NSColor { nsPair(0xF5F5F5, 0x2A2A2C) }
+        public static var gridReadOnlyFill: NSColor { nsPair(0xFAFAFA, 0x232325) }
+        public static var roleX: NSColor { nsPair(0x4F7396, 0x8FB0CC) }
+        public static var roleY: NSColor { nsPair(0x6B6B6B, 0xA0A0A0) }
+        public static var roleZ: NSColor { nsPair(0x75659A, 0xA99BD0) }
+        public static var roleError: NSColor { nsPair(0x94753F, 0xC9A86C) }
+        public static var roleLabel: NSColor { nsPair(0x4F8560, 0x8FBF9A) }
+        public static var gridSelectionFill: NSColor {
+            .controlAccentColor.withAlphaComponent(0.14)
+        }
+
+        public static func roleColor(_ role: ColumnRoleKind) -> NSColor {
+            switch role {
+            case .x: return roleX
+            case .y, .none: return roleY
+            case .z: return roleZ
+            case .xError, .yError: return roleError
+            case .label: return roleLabel
+            }
+        }
+    }
+
+    /// AppKit text attributes matching the `Fonts` tokens.
+    public enum NSFonts {
+        public static var data: NSFont {
+            .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
+        }
+        public static var dataHeader: NSFont { .systemFont(ofSize: 12, weight: .medium) }
+        public static var dataMeta: NSFont { .systemFont(ofSize: 10) }
+        public static var control: NSFont { .systemFont(ofSize: 11) }
+        public static var icon: NSFont { .systemFont(ofSize: 13) }
     }
 
     public static let gridLine = pair(0xE3E3E3, 0x38383A)

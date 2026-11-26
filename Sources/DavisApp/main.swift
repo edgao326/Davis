@@ -125,6 +125,14 @@ func snapshot(dir: URL, sceneName: String?) -> Never {
 
 if args.contains("--selftest-save"), let i = args.firstIndex(of: "--selftest-save"), i + 1 < args.count {
     selfTestSave(dir: args[i + 1])
+} else if args.contains("--bench-grid") {
+    // Draws the visible part of a 1,000,000 x 20 grid; budget 8 ms/frame.
+    if let ms = GridBench.run() {
+        print(String(format: "grid draw: %.2f ms per frame (budget 8 ms)", ms))
+        exit(ms < 8 ? 0 : 1)
+    }
+    FileHandle.standardError.write(Data("bench-grid: no bitmap\n".utf8))
+    exit(1)
 } else if args.contains("--snapshot"), let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
     let dir = URL(fileURLWithPath: args[i + 1], isDirectory: true)
     var scene: String?

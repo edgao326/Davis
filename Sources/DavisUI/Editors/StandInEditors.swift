@@ -48,13 +48,11 @@ public enum StandInEditors {
         EditorRegistry.register(
             "figure",
             EditorRegistration(
-                inspectorTabs: ["Format"],
-                make: { _, _, _ in
+                inspectorTabs: ["Format", "Data", "Analysis"],
+                make: { node, project, workspace in
                     AnyView(
-                        Text(String(localized: "This figure cannot be shown yet."))
-                            .font(DS.Fonts.body)
-                            .foregroundStyle(DS.secondaryLabel)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity))
+                        FigureEditorView(
+                            figureID: node.id, workspace: workspace, project: project))
                 },
                 inspector: { _, _, _, _ in AnyView(EmptyView()) }))
     }

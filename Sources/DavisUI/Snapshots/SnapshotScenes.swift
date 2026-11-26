@@ -11,6 +11,7 @@ public enum SnapshotScenes {
         "grid-basic", "table-s03", "table-formula", "table-formula-error",
         "import-sheet", "import-sheet-european",
         "matrix", "note", "results-panel", "settings-tables",
+        "figure-s03",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
@@ -77,6 +78,8 @@ public enum SnapshotScenes {
                 AnyView(SettingsView(settings: settings, initialPane: .tables)),
                 settingsSize
             )
+        case "figure-s03":
+            return (AnyView(ProjectWindow(document: figureS03Document())), defaultSize)
         default:
             return nil
         }

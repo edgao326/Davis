@@ -50,6 +50,8 @@ public enum SceneBuilder {
                 layer: layer, layout: layout, figure: figure, data: data, theme: theme, into: &items)
             appendLegend(
                 layer: layer, layout: layout, figure: figure, data: data, theme: theme, into: &items)
+            appendAnnotations(
+                layer: layer, layout: layout, figure: figure, theme: theme, into: &items)
 
             geometries.append(
                 LayerGeometry(

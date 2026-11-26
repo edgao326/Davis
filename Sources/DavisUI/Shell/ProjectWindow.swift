@@ -152,6 +152,35 @@ public struct ProjectWindow: View {
                     systemImage: "square.and.arrow.down")
             }
             .help(String(localized: "Import Data…"))
+            Button {
+                run("plot.gallery")
+            } label: {
+                Label(String(localized: "Plot"), systemImage: "chart.xyaxis.line")
+            }
+            .help(String(localized: "Plot…"))
+            Button {
+                workspace.inspectorVisible = true
+                workspace.inspectorTab = "Analysis"
+            } label: {
+                Label(String(localized: "Analyze"), systemImage: "function")
+            }
+            .help(String(localized: "Analyze"))
+        }
+        ToolbarItem(placement: .principal) {
+            Picker(
+                String(localized: "Tool"),
+                selection: Binding(
+                    get: { workspace.activeTool },
+                    set: { workspace.activeTool = $0 })
+            ) {
+                ForEach(CanvasToolKind.allCases) { tool in
+                    Image(systemName: tool.symbol)
+                        .help(tool.title)
+                        .tag(tool)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Menu {

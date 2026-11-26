@@ -70,6 +70,11 @@ public struct LayerGeometry: Equatable {
     public var top: ScaleMap
     public var right: ScaleMap
 
+    public var bottomMap: ScaleMap { bottom }
+    public var leftMap: ScaleMap { left }
+    public var topMap: ScaleMap { top }
+    public var rightMap: ScaleMap { right }
+
     public init(
         layerID: UUID, frameRect: CGRect, plotRect: CGRect,
         bottom: ScaleMap, left: ScaleMap, top: ScaleMap, right: ScaleMap

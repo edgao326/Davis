@@ -1,0 +1,151 @@
+import AppKit
+import DavisCore
+import DavisPlot
+import SwiftUI
+
+/// Actions exposed by the focused figure editor to menus and shortcuts.
+public struct FigureActions {
+    public var zoomIn: () -> Void = {}
+    public var zoomOut: () -> Void = {}
+    public var zoomToFit: () -> Void = {}
+    public var rescaleAll: () -> Void = {}
+}
+
+/// Complete figure editor: breadcrumb + AppKit canvas + inline text editor (UI §8, part-3 M5).
+public struct FigureEditorView: View {
+    let figureID: UUID
+    @Bindable var workspace: WorkspaceModel
+    let project: ProjectModel
+
+    @State private var selection = CanvasSelection()
+    @State private var canvasRef: FigureCanvasNSView?
+    @State private var editingElement: ElementRef?
+    @State private var editingRect: CGRect = .zero
+    @State private var editingText: String = ""
+
+    public init(figureID: UUID, workspace: WorkspaceModel, project: ProjectModel) {
+        self.figureID = figureID
+        self.workspace = workspace
+        self.project = project
+    }
+
+    public var body: some View {
+        let _ = project.revision
+        VStack(spacing: 0) {
+            if let fig = project.state.figures[figureID] {
+                FigureBreadcrumb(figure: fig, selection: selection) { ref in
+                    workspace.figureSelection = ref
+                    canvasRef?.needsDisplay = true
+                }
+            }
+            ZStack(alignment: .topLeading) {
+                FigureCanvasRepresentable(
+                    figureID: figureID,
+                    project: project,
+                    workspace: workspace,
+                    selection: selection,
+                    revision: project.revision
+                ) { canvas in
+                    canvasRef = canvas
+                    canvas.onBeginTextEdit = { el, rect in
+                        beginTextEdit(el, rect: rect)
+                    }
+                    installActions(canvas)
+                }
+
+                if editingElement != nil {
+                    InPlaceTextEditor(
+                        text: $editingText,
+                        rect: editingRect,
+                        onCommit: commitTextEdit,
+                        onCancel: { editingElement = nil })
+                }
+            }
+        }
+        .onAppear {
+            selection.select(workspace.figureSelection)
+            if let canvasRef { installActions(canvasRef) }
+        }
+        .onChange(of: workspace.figureSelection) {
+            if selection.element != workspace.figureSelection {
+                selection.select(workspace.figureSelection)
+                canvasRef?.needsDisplay = true
+            }
+        }
+        .onChange(of: workspace.activeTool) {
+            if let canvasRef {
+                workspace.hint = canvasRef.activeTool.hint
+                canvasRef.needsDisplay = true
+            }
+        }
+    }
+
+    private func installActions(_ canvas: FigureCanvasNSView) {
+        var actions = FigureActions()
+        actions.zoomIn = { [weak canvas] in canvas?.zoomIn() }
+        actions.zoomOut = { [weak canvas] in canvas?.zoomOut() }
+        actions.zoomToFit = { [weak canvas] in canvas?.zoomToFit() }
+        actions.rescaleAll = { [weak canvas] in canvas?.rescaleAllAxes() }
+        workspace.figureActions = actions
+        workspace.hint = canvas.activeTool.hint
+    }
+
+    private func beginTextEdit(_ element: ElementRef, rect: CGRect) {
+        guard let fig = project.state.figures[figureID] else { return }
+        switch element {
+        case .layerTitle(let lid):
+            editingText = fig.layers.first(where: { $0.id == lid })?.title ?? ""
+        case .axisTitle(let lid, let pos):
+            if let layer = fig.layers.first(where: { $0.id == lid }) {
+                switch pos {
+                case .bottom: editingText = layer.bottom.title
+                case .left: editingText = layer.left.title
+                case .top: editingText = layer.top.title
+                case .right: editingText = layer.right.title
+                }
+            }
+        case .annotation(let lid, let aid):
+            if let layer = fig.layers.first(where: { $0.id == lid }),
+                case .text(let t) = layer.annotations.first(where: { $0.id == aid })
+            {
+                editingText = t.text
+            }
+        default:
+            return
+        }
+        editingRect = rect
+        editingElement = element
+    }
+
+    private func commitTextEdit() {
+        guard let element = editingElement else { return }
+        let newText = editingText
+        editingElement = nil
+        _ = project.perform(String(localized: "Edit Text")) { state in
+            guard var fig = state.figures[figureID] else { return }
+            switch element {
+            case .layerTitle(let lid):
+                if let idx = fig.layers.firstIndex(where: { $0.id == lid }) {
+                    fig.layers[idx].title = newText
+                }
+            case .axisTitle(let lid, let pos):
+                try state.updateAxis(figure: figureID, layer: lid, edge: pos) { axis in
+                    axis.title = newText
+                }
+                return
+            case .annotation(let lid, let aid):
+                if let lIdx = fig.layers.firstIndex(where: { $0.id == lid }),
+                    let aIdx = fig.layers[lIdx].annotations.firstIndex(where: { $0.id == aid }),
+                    case .text(var t) = fig.layers[lIdx].annotations[aIdx]
+                {
+                    t.text = newText
+                    fig.layers[lIdx].annotations[aIdx] = .text(t)
+                }
+            default:
+                break
+            }
+            fig.revision &+= 1
+            state.figures[figureID] = fig
+        }
+    }
+}

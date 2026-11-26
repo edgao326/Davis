@@ -52,6 +52,9 @@ public struct StatusBar: View {
     }
 
     private var rightText: String {
+        if case .figure = workspace.activeItem, !workspace.cursorCoords.isEmpty {
+            return workspace.cursorCoords
+        }
         if let stats = workspace.selectionStats { return stats.summary }
         guard let node = workspace.selection ?? workspace.activeItem,
             case .table(let id) = node,

@@ -1,4 +1,5 @@
 import DavisCore
+import DavisPlot
 import Foundation
 
 /// Tabs, split, focus and panel/sidebar state for one window (UI §3, §6).
@@ -48,6 +49,16 @@ public final class WorkspaceModel {
     public var showFunctionBrowser = false
     /// Active Import Data sheet model when files are queued for import.
     public var importModel: ImportPreviewModel?
+    /// Active figure canvas tool (UI §8.3).
+    public var activeTool: CanvasToolKind = .pointer
+    /// Currently selected element in the active figure (UI §8.2).
+    public var figureSelection: ElementRef = .figure
+    /// Active X data range per figure, set by the Range tool and offered to analyses.
+    public var figureRanges: [UUID: FigureDataRange] = [:]
+    /// Actions exposed by the focused figure editor (zoom, rescale).
+    public var figureActions: FigureActions?
+    /// Cursor coordinates in data units when hovering a figure plot area.
+    public var cursorCoords = ""
 
     public init(state: WorkspaceState = WorkspaceState()) {
         panes = state.panes

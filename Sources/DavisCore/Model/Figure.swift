@@ -256,6 +256,8 @@ public struct LineAnnotation: Codable, Equatable {
     public var y2 = 0.0
     public var arrowHead = false
     public var pageCoordinates = false
+
+    public init() {}
 }
 
 public struct ImageAnnotation: Codable, Equatable {
@@ -266,6 +268,8 @@ public struct ImageAnnotation: Codable, Equatable {
     public var width = 1.0
     public var height = 1.0
     public var pageCoordinates = false
+
+    public init() {}
 }
 
 public enum Annotation: Codable, Equatable {

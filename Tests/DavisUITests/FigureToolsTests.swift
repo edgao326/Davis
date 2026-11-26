@@ -1,0 +1,183 @@
+import CoreGraphics
+import DavisCore
+import DavisPlot
+import DavisUI
+import Foundation
+import Testing
+
+@Suite("FigureToolsTests")
+struct FigureToolsTests {
+    private final class MockContext: CanvasToolContext {
+        let figureID: UUID
+        var state: ProjectState
+        var scene: Scene
+        let selection = CanvasSelection()
+        var dataRange: FigureDataRange?
+        var editedElement: ElementRef?
+        var lastHint = ""
+        var overlayInvalidations = 0
+
+        init(figureID: UUID, state: ProjectState) {
+            self.figureID = figureID
+            self.state = state
+            self.scene = SceneBuilder.build(state.figures[figureID]!, data: state)
+        }
+
+        var figure: Figure? { state.figures[figureID] }
+        var projectState: ProjectState { state }
+
+        func performEdit(
+            _ title: String, coalesceKey: String?, _ body: (inout ProjectState) throws -> Void
+        ) {
+            try? body(&state)
+            if let fig = state.figures[figureID] {
+                scene = SceneBuilder.build(fig, data: state)
+            }
+        }
+
+        func beginTextEdit(for element: ElementRef) { editedElement = element }
+        func setStatusHint(_ text: String) { lastHint = text }
+        func invalidateOverlay() { overlayInvalidations += 1 }
+    }
+
+    private func makeFixture() throws -> (MockContext, UUID, UUID, UUID) {
+        var state = ProjectState()
+        let tid = try state.addTable(name: "T", rows: 5, columns: 2)
+        state.tables[tid]?.columns[0].values = .number([1, 2, 3, 4, 5])
+        state.tables[tid]?.columns[1].values = .number([2, 4, 6, 8, 10])
+        let xID = try #require(state.tables[tid]?.columns[0].id)
+        let yID = try #require(state.tables[tid]?.columns[1].id)
+
+        let fid = try state.addFigure(name: "Fig")
+        let lid = try #require(state.figures[fid]?.layers.first?.id)
+        let sid = UUID()
+        var s = Series(
+            id: sid, label: "y", kind: .scatter,
+            source: .columns(table: tid, x: xID, y: yID, xError: nil, yError: nil, extra: []))
+        s.style.symbol.visible = true
+        s.style.symbol.size = 6
+        state.figures[fid]?.layers[0].series = [s]
+        state.figures[fid]?.layers[0].bottom.autoRange = false
+        state.figures[fid]?.layers[0].bottom.min = 0
+        state.figures[fid]?.layers[0].bottom.max = 10
+        state.figures[fid]?.layers[0].left.autoRange = false
+        state.figures[fid]?.layers[0].left.min = 0
+        state.figures[fid]?.layers[0].left.max = 10
+
+        return (MockContext(figureID: fid, state: state), fid, lid, tid)
+    }
+
+    @Test func zoomToolUpdatesAxisRanges() throws {
+        let (ctx, fid, _, _) = try makeFixture()
+        let geom = try #require(ctx.scene.layers.first)
+        let tool = ZoomTool(context: ctx)
+
+        let p1 = CGPoint(x: geom.bottomMap.toPlot(2)!, y: geom.leftMap.toPlot(2)!)
+        let p2 = CGPoint(x: geom.bottomMap.toPlot(6)!, y: geom.leftMap.toPlot(8)!)
+        tool.mouseDown(CanvasEvent(point: p1))
+        tool.mouseDragged(CanvasEvent(point: p2))
+        #expect(!tool.overlay().isEmpty)
+        tool.mouseUp(CanvasEvent(point: p2))
+
+        let layer = try #require(ctx.state.figures[fid]?.layers.first)
+        #expect(!layer.bottom.autoRange && abs(layer.bottom.min - 2) < 1e-6 && abs(layer.bottom.max - 6) < 1e-6)
+        #expect(!layer.left.autoRange && abs(layer.left.min - 2) < 1e-6 && abs(layer.left.max - 8) < 1e-6)
+    }
+
+    @Test func panToolShiftsBothAxes() throws {
+        let (ctx, fid, _, _) = try makeFixture()
+        let geom = try #require(ctx.scene.layers.first)
+        let tool = PanTool(context: ctx)
+
+        let p1 = CGPoint(x: geom.plotRect.midX, y: geom.plotRect.midY)
+        let p2 = CGPoint(x: p1.x + geom.plotRect.width * 0.1, y: p1.y + geom.plotRect.height * 0.2)
+        tool.mouseDown(CanvasEvent(point: p1))
+        tool.mouseDragged(CanvasEvent(point: p2))
+        tool.mouseUp(CanvasEvent(point: p2))
+
+        let layer = try #require(ctx.state.figures[fid]?.layers.first)
+        #expect(abs(layer.bottom.min - (-1)) < 1e-6 && abs(layer.bottom.max - 9) < 1e-6)
+        #expect(abs(layer.left.min - (-2)) < 1e-6 && abs(layer.left.max - 8) < 1e-6)
+    }
+
+    @Test func rangeToolSetsAndClearsDataRange() throws {
+        let (ctx, _, lid, _) = try makeFixture()
+        let geom = try #require(ctx.scene.layers.first)
+        let tool = RangeTool(context: ctx)
+
+        let p1 = CGPoint(x: geom.bottomMap.toPlot(1)!, y: geom.plotRect.midY)
+        let p2 = CGPoint(x: geom.bottomMap.toPlot(4)!, y: geom.plotRect.midY)
+        tool.mouseDown(CanvasEvent(point: p1))
+        tool.mouseDragged(CanvasEvent(point: p2))
+        tool.mouseUp(CanvasEvent(point: p2))
+
+        let range = try #require(ctx.dataRange)
+        #expect(range.layerID == lid)
+        #expect(abs(range.minX - 1) < 1e-6 && abs(range.maxX - 4) < 1e-6)
+        #expect(tool.overlay().count == 2)
+
+        #expect(tool.keyDown(.escape))
+        #expect(ctx.dataRange == nil)
+    }
+
+    @Test func dataReaderSnapsToNearestPointAndStepsWithArrows() throws {
+        let (ctx, _, _, _) = try makeFixture()
+        let geom = try #require(ctx.scene.layers.first)
+        let tool = DataReaderTool(context: ctx)
+
+        let nearRow2 = CGPoint(x: geom.bottomMap.toPlot(3)! + 2, y: geom.leftMap.toPlot(6)! - 1)
+        tool.mouseDown(CanvasEvent(point: nearRow2))
+        #expect(tool.current?.row == 2)
+        #expect(tool.current?.dataX == 3 && tool.current?.dataY == 6)
+
+        #expect(tool.keyDown(.rightArrow))
+        #expect(tool.current?.row == 3 && tool.current?.dataX == 4)
+        #expect(tool.keyDown(.leftArrow))
+        #expect(tool.current?.row == 2)
+    }
+
+    @Test func pointerOptionDragMovesPointAndDeleteMasksRow() throws {
+        let (ctx, _, _, tid) = try makeFixture()
+        let geom = try #require(ctx.scene.layers.first)
+        let tool = PointerTool(context: ctx)
+
+        let ptRow1 = CGPoint(x: geom.bottomMap.toPlot(2)!, y: geom.leftMap.toPlot(4)!)
+        let target = CGPoint(x: geom.bottomMap.toPlot(2.5)!, y: geom.leftMap.toPlot(7.5)!)
+        tool.mouseDown(CanvasEvent(point: ptRow1, option: true))
+        tool.mouseDragged(CanvasEvent(point: target, option: true))
+        tool.mouseUp(CanvasEvent(point: target, option: true))
+
+        if case .number(let xs) = ctx.state.tables[tid]!.columns[0].values,
+            case .number(let ys) = ctx.state.tables[tid]!.columns[1].values
+        {
+            #expect(abs(xs[1] - 2.5) < 1e-6)
+            #expect(abs(ys[1] - 7.5) < 1e-6)
+        } else {
+            Issue.record("Expected numeric columns")
+        }
+
+        // Delete masks the selected point's row.
+        #expect(tool.keyDown(.delete))
+        #expect(ctx.state.tables[tid]?.columns[1].masked.contains(1) == true)
+    }
+
+    @Test func textAndArrowToolsAddAnnotationsAndBreadcrumbsReflectSelection() throws {
+        let (ctx, fid, lid, _) = try makeFixture()
+        let geom = try #require(ctx.scene.layers.first)
+
+        let textTool = TextTool(context: ctx)
+        textTool.mouseDown(CanvasEvent(point: CGPoint(x: geom.plotRect.midX, y: geom.plotRect.midY)))
+        #expect(ctx.state.figures[fid]?.layers[0].annotations.count == 1)
+        #expect(ctx.editedElement != nil)
+        #expect(ctx.selection.scope == .text)
+
+        let arrowTool = LineAnnotationTool(arrowHead: true, context: ctx)
+        arrowTool.mouseDown(CanvasEvent(point: CGPoint(x: geom.plotRect.minX + 10, y: geom.plotRect.minY + 10)))
+        arrowTool.mouseUp(CanvasEvent(point: CGPoint(x: geom.plotRect.minX + 60, y: geom.plotRect.minY + 60)))
+        #expect(ctx.state.figures[fid]?.layers[0].annotations.count == 2)
+
+        let crumbs = ctx.selection.breadcrumbs(in: ctx.state.figures[fid]!)
+        #expect(crumbs.map(\.title) == ["Figure", "Layer 1", "Annotation"])
+        _ = lid
+    }
+}

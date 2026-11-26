@@ -1,0 +1,237 @@
+import DavisCore
+import DavisNumerics
+import Foundation
+
+/// Resolved tick positions, formatted label blocks, and optional scale suffix for an axis.
+public struct ResolvedAxisTicks: Equatable {
+    public var major: [Double]
+    public var minor: [Double]
+    public var labels: [TextBlock]
+    /// Markup suffix appended to the axis title when automatic scientific factoring triggers,
+    /// e.g. `"(×10^{-5})"`.
+    public var titleSuffix: String?
+
+    public init(
+        major: [Double], minor: [Double], labels: [TextBlock], titleSuffix: String? = nil
+    ) {
+        self.major = major
+        self.minor = minor
+        self.labels = labels
+        self.titleSuffix = titleSuffix
+    }
+}
+
+/// Computes major/minor ticks and formats tick labels per part-3 M1 and UI §9.
+public enum AxisTicks {
+    private static let minus = "\u{2212}"
+    private static let months = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ]
+    private static let weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+    public static func resolve(
+        axis: Axis, min: Double, max: Double,
+        fontSize: Double, fontFamily: String, data: DataProvider? = nil
+    ) -> ResolvedAxisTicks {
+        guard max > min else {
+            return ResolvedAxisTicks(major: [], minor: [], labels: [])
+        }
+
+        if case .date(let customPattern) = axis.labelFormat, axis.scale == .linear {
+            let dt = DateTicks.generate(min: min, max: max)
+            let pat = customPattern.isEmpty ? dt.pattern : customPattern
+            let labels = dt.major.map {
+                LabelMarkup.parse(
+                    DateTicks.format($0, pattern: pat),
+                    fontSize: fontSize, fontFamily: fontFamily, color: axis.color)
+            }
+            return ResolvedAxisTicks(major: dt.major, minor: [], labels: labels)
+        }
+
+        let major: [Double]
+        let minor: [Double]
+        let step: Double
+
+        switch axis.scale {
+        case .log10:
+            let set = Ticks.log10(min: min, max: max)
+            major = set.major
+            minor = set.minor
+            step = set.step
+        case .linear:
+            if let explicit = axis.majorStep, explicit > 0 {
+                step = explicit
+                major = steppedTicks(min: min, max: max, step: explicit)
+            } else {
+                let set = Ticks.linear(min: min, max: max, target: 5)
+                major = set.major
+                step = set.step
+            }
+            let minorCount = axis.minorCount ?? automaticMinorCount(for: step)
+            minor = linearMinorTicks(min: min, max: max, major: major, step: step, count: minorCount)
+        }
+
+        let (labels, suffix) = formatLabels(
+            major: major, step: step, axis: axis,
+            fontSize: fontSize, fontFamily: fontFamily, data: data)
+        return ResolvedAxisTicks(major: major, minor: minor, labels: labels, titleSuffix: suffix)
+    }
+
+    /// Automatic minor count: 4 when the step mantissa is 1 or 5, 1 when it is 2 (M1 spec).
+    public static func automaticMinorCount(for step: Double) -> Int {
+        guard step > 0, step.isFinite else { return 0 }
+        let exp = floor(log10(step) + 1e-9)
+        let mantissa = step / pow(10.0, exp)
+        if abs(mantissa - 2.0) < 0.3 { return 1 }
+        return 4
+    }
+
+    private static func steppedTicks(min: Double, max: Double, step: Double) -> [Double] {
+        let first = Int(ceil(min / step - 1e-9))
+        let last = Int(floor(max / step + 1e-9))
+        guard first <= last, last - first < 500 else { return [] }
+        return (first...last).map { Double($0) * step }
+    }
+
+    private static func linearMinorTicks(
+        min: Double, max: Double, major: [Double], step: Double, count: Int
+    ) -> [Double] {
+        guard count > 0, step > 0, !major.isEmpty else { return [] }
+        let sub = step / Double(count + 1)
+        let firstMajor = major.first ?? min
+        let start = firstMajor - step
+        let end = (major.last ?? max) + step
+        var result: [Double] = []
+        var base = start
+        while base <= end + 1e-12 {
+            for k in 1...count {
+                let v = base + Double(k) * sub
+                if v > min + 1e-12 && v < max - 1e-12 {
+                    result.append(v)
+                }
+            }
+            base += step
+        }
+        return result
+    }
+
+    private static func formatLabels(
+        major: [Double], step: Double, axis: Axis,
+        fontSize: Double, fontFamily: String, data: DataProvider?
+    ) -> ([TextBlock], String?) {
+        func block(_ markup: String) -> TextBlock {
+            LabelMarkup.parse(markup, fontSize: fontSize, fontFamily: fontFamily, color: axis.color)
+        }
+
+        switch axis.labelFormat {
+        case .automatic:
+            if axis.scale == .log10 {
+                let labels = major.map { v -> TextBlock in
+                    let exp = Int(round(log10(v)))
+                    return block("10^{\(signedInt(exp))}")
+                }
+                return (labels, nil)
+            }
+            let largest = major.map { abs($0) }.max() ?? 0
+            if largest > 0 && (largest >= 1e6 || largest < 1e-3) {
+                let exp = Int(floor(log10(largest) + 1e-12))
+                let scale = pow(10.0, Double(exp))
+                let scaledStep = step / scale
+                let dec = decimals(for: scaledStep)
+                let labels = major.map { v in
+                    block(formatShortest(v / scale, maxDecimals: dec))
+                }
+                return (labels, "(×10^{\(signedInt(exp))})")
+            }
+            let dec = decimals(for: step)
+            let labels = major.map { v in block(formatShortest(v, maxDecimals: dec)) }
+            return (labels, nil)
+
+        case .decimal(let n):
+            let places = max(0, n)
+            let labels = major.map { v in block(formatFixed(v, decimals: places)) }
+            return (labels, nil)
+
+        case .scientific(let n):
+            let places = max(0, n)
+            let labels = major.map { v in block(formatScientific(v, decimals: places)) }
+            return (labels, nil)
+
+        case .date(let pattern):
+            let pat = pattern.isEmpty ? "yyyy-MM-dd" : pattern
+            return (major.map { block(DateTicks.format($0, pattern: pat)) }, nil)
+
+        case .month:
+            let labels = major.map { v -> TextBlock in
+                let idx = (Int(round(v)) - 1) % 12
+                let wrapped = idx < 0 ? idx + 12 : idx
+                return block(months[wrapped])
+            }
+            return (labels, nil)
+
+        case .weekday:
+            let labels = major.map { v -> TextBlock in
+                let idx = (Int(round(v)) - 1) % 7
+                let wrapped = idx < 0 ? idx + 7 : idx
+                return block(weekdays[wrapped])
+            }
+            return (labels, nil)
+
+        case .text(let tableID, let columnID):
+            let col = data?.table(tableID)?.columns.first(where: { $0.id == columnID })
+            let labels = major.map { v -> TextBlock in
+                let row = Int(round(v))
+                guard let col, row >= 0 else { return block("") }
+                switch col.values {
+                case .text(let arr) where row < arr.count:
+                    return block(arr[row])
+                case .number(let arr) where row < arr.count && !arr[row].isNaN:
+                    return block(formatShortest(arr[row], maxDecimals: 6))
+                default:
+                    return block("")
+                }
+            }
+            return (labels, nil)
+        }
+    }
+
+    private static func decimals(for step: Double) -> Int {
+        guard step > 0, step.isFinite else { return 0 }
+        return max(0, -Int(floor(log10(step) + 1e-9)))
+    }
+
+    private static func formatFixed(_ value: Double, decimals: Int) -> String {
+        let clean = abs(value) < 1e-12 ? 0.0 : value
+        let neg = clean < 0
+        let formatted = String(format: "%.\(decimals)f", abs(clean))
+        return neg ? "\(minus)\(formatted)" : formatted
+    }
+
+    private static func formatShortest(_ value: Double, maxDecimals: Int) -> String {
+        let clean = abs(value) < 1e-12 ? 0.0 : value
+        let neg = clean < 0
+        var text = String(format: "%.\(max(0, maxDecimals))f", abs(clean))
+        if text.contains(".") {
+            while text.last == "0" { text.removeLast() }
+            if text.last == "." { text.removeLast() }
+        }
+        if text == "0" { return "0" }
+        return neg ? "\(minus)\(text)" : text
+    }
+
+    private static func formatScientific(_ value: Double, decimals: Int) -> String {
+        if abs(value) < 1e-15 { return "0" }
+        let neg = value < 0
+        let a = abs(value)
+        let exp = Int(floor(log10(a)))
+        let mantissa = a / pow(10.0, Double(exp))
+        let mText = String(format: "%.\(decimals)f", mantissa)
+        let sign = neg ? minus : ""
+        return "\(sign)\(mText) × 10^{\(signedInt(exp))}"
+    }
+
+    private static func signedInt(_ n: Int) -> String {
+        n < 0 ? "\(minus)\(-n)" : "\(n)"
+    }
+}

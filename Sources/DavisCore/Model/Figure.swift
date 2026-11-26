@@ -298,6 +298,8 @@ public struct Axis: Codable, Equatable {
     public var lineWidth = 0.75
     public var majorGrid: LineStyle?
     public var minorGrid: LineStyle?
+
+    public init() {}
 }
 
 public struct Layer: Codable, Equatable {

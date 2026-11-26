@@ -1,0 +1,151 @@
+import CoreGraphics
+import DavisCore
+import DavisPlot
+import Foundation
+import ImageIO
+import Testing
+
+@Suite("PlotFoundationsTests")
+struct PlotFoundationsTests {
+    @Test func labelMarkupParsesAllSyntax() {
+        let sup = LabelMarkup.parse("x^{2}", fontSize: 10)
+        #expect(sup.runs.count == 2)
+        #expect(sup.runs[0].text == "x")
+        #expect(sup.runs[1].text == "2")
+        #expect(abs(sup.runs[1].fontSize - 7.0) < 1e-9)
+        #expect(abs(sup.runs[1].baselineShift - 3.5) < 1e-9)
+
+        let sub = LabelMarkup.parse("H_{2}O", fontSize: 10)
+        #expect(sub.runs.count == 3)
+        #expect(sub.runs[0].text == "H")
+        #expect(sub.runs[1].text == "2")
+        #expect(abs(sub.runs[1].fontSize - 7.0) < 1e-9)
+        #expect(abs(sub.runs[1].baselineShift - (-1.5)) < 1e-9)
+        #expect(sub.runs[2].text == "O")
+
+        let greek = LabelMarkup.parse(#"\alpha\beta\pm\times\cdot\degree\infty"#, fontSize: 10)
+        #expect(greek.plainText == "αβ±×·°∞")
+
+        let styled = LabelMarkup.parse("**a** *b*", fontSize: 10)
+        #expect(styled.runs.first(where: { $0.text == "a" })?.bold == true)
+        #expect(styled.runs.first(where: { $0.text == "b" })?.italic == true)
+
+        let escaped = LabelMarkup.parse(#"\*literal\*"#, fontSize: 10)
+        #expect(escaped.plainText == "*literal*")
+        #expect(escaped.runs.allSatisfy { !$0.italic })
+
+        let unknown = LabelMarkup.parse(#"\foo"#, fontSize: 10)
+        #expect(unknown.plainText == #"\foo"#)
+    }
+
+    @Test func scaleMapsLinearLogAndInverted() throws {
+        let lin = ScaleMap(scale: .linear, domainMin: 0, domainMax: 10, rangeMin: 50, rangeMax: 250)
+        #expect(try #require(lin.toPlot(0)) == 50)
+        #expect(try #require(lin.toPlot(5)) == 150)
+        #expect(try #require(lin.toPlot(10)) == 250)
+        #expect(abs(lin.toData(150) - 5) < 1e-9)
+
+        let inv = ScaleMap(
+            scale: .linear, domainMin: 0, domainMax: 10, rangeMin: 50, rangeMax: 250, inverted: true)
+        #expect(try #require(inv.toPlot(0)) == 250)
+        #expect(try #require(inv.toPlot(10)) == 50)
+        #expect(abs(inv.toData(250) - 0) < 1e-9)
+
+        let log = ScaleMap(scale: .log10, domainMin: 1, domainMax: 1000, rangeMin: 0, rangeMax: 300)
+        #expect(log.toPlot(0) == nil)
+        #expect(log.toPlot(-5) == nil)
+        #expect(abs(try #require(log.toPlot(10)) - 100) < 1e-9)
+        #expect(abs(try #require(log.toPlot(100)) - 200) < 1e-9)
+        #expect(abs(log.toData(200) - 100) < 1e-9)
+    }
+
+    @Test func tickLabelsMatchReferenceSets() {
+        var axis = Axis()
+        let t1 = AxisTicks.resolve(axis: axis, min: 0, max: 1, fontSize: 10, fontFamily: "Helvetica Neue")
+        #expect(t1.labels.map(\.plainText) == ["0", "0.2", "0.4", "0.6", "0.8", "1"])
+        #expect(t1.titleSuffix == nil)
+
+        let t2 = AxisTicks.resolve(axis: axis, min: -4, max: 6, fontSize: 10, fontFamily: "Helvetica Neue")
+        #expect(t2.labels.map(\.plainText) == ["\u{2212}4", "\u{2212}2", "0", "2", "4", "6"])
+
+        let t3 = AxisTicks.resolve(
+            axis: axis, min: 1e-5, max: 3e-5, fontSize: 10, fontFamily: "Helvetica Neue")
+        #expect(t3.labels.map(\.plainText) == ["1", "1.5", "2", "2.5", "3"])
+        #expect(t3.titleSuffix == "(×10^{\u{2212}5})")
+
+        axis.scale = .log10
+        let t4 = AxisTicks.resolve(
+            axis: axis, min: 0.5, max: 2000, fontSize: 10, fontFamily: "Helvetica Neue")
+        #expect(t4.labels.map(\.plainText) == ["100", "101", "102", "103"])
+        #expect(t4.labels.allSatisfy { $0.runs.count == 2 && $0.runs[1].baselineShift > 0 })
+    }
+
+    @Test func dateTicksOneYearAndThreeHours() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        let yStart = cal.date(from: DateComponents(year: 2025, month: 1, day: 1))!.timeIntervalSince1970
+        let yEnd = cal.date(from: DateComponents(year: 2026, month: 1, day: 1))!.timeIntervalSince1970
+        let yearRes = DateTicks.generate(min: yStart, max: yEnd)
+        #expect(yearRes.major.count <= 7)
+        #expect(yearRes.major.count >= 4)
+        #expect(yearRes.pattern.contains("MMM"))
+
+        let hStart = yStart
+        let hEnd = yStart + 3 * 3600
+        let hourRes = DateTicks.generate(min: hStart, max: hEnd)
+        #expect(hourRes.major.count == 7) // 00:00, 00:30, ..., 03:00
+        #expect(hourRes.pattern == "HH:mm")
+    }
+
+    @Test func layoutAndTickLabelGeometryForEmptyDefaultFigure() throws {
+        let state = ProjectState()
+        let fig = Figure(id: UUID(), name: "Figure1")
+        let scene = SceneBuilder.build(fig, data: state)
+        let layerGeo = try #require(scene.layers.first)
+        let plot = layerGeo.plotRect
+
+        #expect(plot.minX >= 8)
+        #expect(plot.minY >= 8)
+        #expect(fig.width - plot.maxX >= 8)
+        #expect(fig.height - plot.maxY >= 8)
+
+        let xMinPlot = try #require(layerGeo.bottom.toPlot(layerGeo.bottom.domainMin))
+        #expect(abs(xMinPlot - plot.minX) < 1e-6)
+
+        let leftTickItems = scene.items.filter {
+            if case .tickLabels(_, .left) = $0.element { return true }
+            return false
+        }
+        #expect(!leftTickItems.isEmpty)
+        let leftTickTip = plot.minX - CGFloat(FigureTheme.plain.majorTickLength)
+        for item in leftTickItems {
+            if case .text(_, let anchor, let align, _) = item.shape {
+                #expect(align.horizontal == .trailing)
+                #expect(abs(anchor.x - (leftTickTip - 4)) < 1e-6)
+            }
+        }
+    }
+
+    @Test func exportsPdfPngAndValidSvg() throws {
+        let state = ProjectState()
+        let fig = Figure(id: UUID(), name: "Figure1")
+        let scene = SceneBuilder.build(fig, data: state)
+
+        let pdf = FigureExport.pdf(scene)
+        #expect(pdf.prefix(4) == Data("%PDF".utf8))
+
+        let dpi = 144.0
+        let png = FigureExport.png(scene, dpi: dpi, transparent: false)
+        let source = try #require(CGImageSourceCreateWithData(png as CFData, nil))
+        let cgImage = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        #expect(cgImage.width == Int((fig.width * dpi / 72.0).rounded()))
+        #expect(cgImage.height == Int((fig.height * dpi / 72.0).rounded()))
+
+        let svg = FigureExport.svg(scene)
+        let parser = XMLParser(data: Data(svg.utf8))
+        #expect(parser.parse())
+        #expect(svg.contains("<text "))
+        #expect(svg.contains("0.2"))
+        #expect(svg.contains("0.8"))
+    }
+}

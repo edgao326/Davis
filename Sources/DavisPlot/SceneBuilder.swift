@@ -1,0 +1,48 @@
+import CoreGraphics
+import DavisCore
+import Foundation
+
+/// Builds a flat `Scene` display list from a `Figure` and `DataProvider` (architecture §11).
+public enum SceneBuilder {
+    public static func build(
+        _ figure: Figure, data: DataProvider, theme: FigureTheme = .plain
+    ) -> Scene {
+        let size = CGSize(width: figure.width, height: figure.height)
+        var items: [SceneItem] = []
+
+        // Page background.
+        items.append(
+            SceneItem(
+                element: .figure,
+                shape: .path(.rect(CGRect(origin: .zero, size: size))),
+                fill: figure.background))
+
+        let layouts = FigureLayout.compute(figure, data: data, theme: theme)
+        var geometries: [LayerGeometry] = []
+
+        for (layer, layout) in zip(figure.layers, layouts) {
+            if let fill = layer.plotFill {
+                items.append(
+                    SceneItem(
+                        element: .layer(layer.id),
+                        shape: .path(.rect(layout.plotRect)),
+                        fill: fill))
+            }
+
+            appendAxesAndGrids(
+                layer: layer, layout: layout, figure: figure, theme: theme, into: &items)
+
+            geometries.append(
+                LayerGeometry(
+                    layerID: layer.id,
+                    frameRect: layout.frameRect,
+                    plotRect: layout.plotRect,
+                    bottom: layout.bottomMap,
+                    left: layout.leftMap,
+                    top: layout.topMap,
+                    right: layout.rightMap))
+        }
+
+        return Scene(size: size, items: items, layers: geometries)
+    }
+}

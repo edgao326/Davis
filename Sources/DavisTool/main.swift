@@ -1,6 +1,7 @@
 import DavisCore
 import DavisIO
 import DavisNumerics
+import DavisPlot
 import Foundation
 
 func fail(_ message: String) -> Never {
@@ -190,12 +191,71 @@ func bench() {
     }
 }
 
+func renderCommand(_ args: [String]) {
+    guard args.count >= 3,
+        let outIndex = args.firstIndex(of: "--out"), outIndex + 1 < args.count
+    else {
+        fail("usage: DavisTool render <project.davis> --figure <name> --out <file.pdf|png|svg> [--dpi 300]")
+    }
+    let projectPath = args[2]
+    let figureName: String? = args.firstIndex(of: "--figure").flatMap {
+        $0 + 1 < args.count ? args[$0 + 1] : nil
+    }
+    let dpi: Double = args.firstIndex(of: "--dpi").flatMap {
+        $0 + 1 < args.count ? Double(args[$0 + 1]) : nil
+    } ?? 300
+    let outURL = URL(fileURLWithPath: args[outIndex + 1])
+
+    let state: ProjectState
+    let figure: Figure
+    if projectPath == "--empty" {
+        var s = ProjectState()
+        let fid = (try? s.addFigure(name: figureName ?? "Figure1")) ?? UUID()
+        state = s
+        figure = s.figures[fid] ?? Figure(id: fid, name: "Figure1")
+    } else {
+        guard let loaded = try? ProjectCodec.read(from: URL(fileURLWithPath: projectPath)) else {
+            fail("cannot read project")
+        }
+        state = loaded.state
+        if let name = figureName {
+            guard let found = state.figures.values.first(where: { $0.name == name }) else {
+                fail("figure not found: \(name)")
+            }
+            figure = found
+        } else if let first = state.figures.values.sorted(by: { $0.name < $1.name }).first {
+            figure = first
+        } else {
+            fail("project has no figures")
+        }
+    }
+
+    let scene = SceneBuilder.build(figure, data: state)
+    let ext = outURL.pathExtension.lowercased()
+    do {
+        switch ext {
+        case "pdf":
+            try FigureExport.pdf(scene).write(to: outURL)
+        case "png":
+            try FigureExport.png(scene, dpi: dpi, transparent: false).write(to: outURL)
+        case "svg":
+            try Data(FigureExport.svg(scene).utf8).write(to: outURL)
+        default:
+            fail("unsupported format: \(ext) (use .pdf, .png, or .svg)")
+        }
+    } catch {
+        fail("cannot write output: \(error)")
+    }
+    print("Rendered \(figure.name) -> \(outURL.path)")
+}
+
 let args = CommandLine.arguments
-if args.count < 2 { fail("usage: DavisTool <demo|import|info|bench>") }
+if args.count < 2 { fail("usage: DavisTool <demo|import|info|bench|render>") }
 switch args[1] {
 case "demo": demo()
 case "bench": bench()
 case "import": importCommand(args)
 case "info": info(args)
+case "render": renderCommand(args)
 default: fail("unknown subcommand")
 }

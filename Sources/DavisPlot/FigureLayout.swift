@@ -312,7 +312,10 @@ public enum FigureLayout {
                     includeValue(m.yFrom, scale: axis.scale, lo: &lo, hi: &hi)
                     includeValue(m.yTo, scale: axis.scale, lo: &lo, hi: &hi)
                 }
-            case .function: break
+            case .function(let fn):
+                for pt in FunctionSampler.sample(fn) {
+                    includeValue(pt.y, scale: axis.scale, lo: &lo, hi: &hi)
+                }
             }
         }
         return finalizeRange(lo: lo, hi: hi, axis: axis)

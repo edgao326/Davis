@@ -8,7 +8,7 @@ let package = Package(
         .target(name: "DavisFormula", dependencies: ["DavisNumerics"]),
         .target(name: "DavisCore", dependencies: ["DavisFormula", "DavisNumerics"]),
         .target(name: "DavisIO", dependencies: ["DavisCore"]),
-        .target(name: "DavisPlot", dependencies: ["DavisCore", "DavisNumerics"]),
+        .target(name: "DavisPlot", dependencies: ["DavisCore", "DavisFormula", "DavisNumerics"]),
         .target(name: "DavisUI",
                 dependencies: ["DavisCore", "DavisIO", "DavisPlot", "DavisFormula", "DavisNumerics"],
                 resources: [.copy("Resources")]),

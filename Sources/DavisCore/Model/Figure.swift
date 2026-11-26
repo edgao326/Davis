@@ -128,6 +128,8 @@ public struct ErrorBarStyle: Codable, Equatable {
     public var cap = 3.0
     public var plus = true
     public var minus = true
+
+    public init() {}
 }
 
 public struct BarStyle: Codable, Equatable {

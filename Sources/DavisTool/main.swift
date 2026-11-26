@@ -191,6 +191,58 @@ func bench() {
     }
 }
 
+func buildS03Figure() -> (state: ProjectState, figure: Figure) {
+    let s = ReferenceData.S03()
+    var state = ProjectState()
+    let tid = (try? state.addTable(name: "S03", rows: s.x.count, columns: 4)) ?? UUID()
+    state.tables[tid]?.columns[0].name = "x"
+    state.tables[tid]?.columns[0].role = .x
+    state.tables[tid]?.columns[0].values = .number(s.x)
+    state.tables[tid]?.columns[1].name = "y"
+    state.tables[tid]?.columns[1].role = .y
+    state.tables[tid]?.columns[1].values = .number(s.y)
+    state.tables[tid]?.columns[2].name = "dx"
+    state.tables[tid]?.columns[2].role = .xError
+    state.tables[tid]?.columns[2].values = .number(s.xError ?? [])
+    state.tables[tid]?.columns[3].name = "dy"
+    state.tables[tid]?.columns[3].role = .yError
+    state.tables[tid]?.columns[3].values = .number(s.yError ?? [])
+
+    let table = state.tables[tid]
+    let xID = table?.columns[0].id
+    let yID = table?.columns[1].id ?? UUID()
+    let dxID = table?.columns[2].id
+    let dyID = table?.columns[3].id
+
+    let fit = Fitting.polynomial(x: s.x, y: s.y, sigma: nil, order: 2, errorScaling: .scaled)
+    let expr = "\(fit.parameters[0]) + (\(fit.parameters[1]))*x + (\(fit.parameters[2]))*x^2"
+
+    let theme = FigureTheme.plain
+    var fig = Figure(id: UUID(), name: "S03")
+    fig.layers[0].bottom.title = "x (mm)"
+    fig.layers[0].left.title = "Signal (a.u.)"
+
+    var scatter = Series(
+        id: UUID(), label: "y", kind: .scatter,
+        source: .columns(table: tid, x: xID, y: yID, xError: dxID, yError: dyID, extra: []))
+    scatter.style.symbol.visible = true
+    scatter.style.symbol.shape = .circle
+    scatter.style.symbol.size = theme.symbolSize
+    scatter.style.symbol.fill = theme.seriesColors[0]
+    scatter.style.errorBars.color = theme.seriesColors[0]
+    scatter.style.errorBars.width = theme.errorBarWidth
+    scatter.style.errorBars.cap = theme.errorBarCap
+
+    var curve = Series(
+        id: UUID(), label: "Quadratic fit", kind: .line,
+        source: .function(.cartesian(expression: expr, from: s.x.min() ?? 1, to: s.x.max() ?? 11, points: 200)))
+    curve.style.line.color = theme.ink
+    curve.style.line.width = theme.lineWidth
+
+    fig.layers[0].series = [scatter, curve]
+    return (state, fig)
+}
+
 func renderCommand(_ args: [String]) {
     guard args.count >= 3,
         let outIndex = args.firstIndex(of: "--out"), outIndex + 1 < args.count
@@ -213,6 +265,10 @@ func renderCommand(_ args: [String]) {
         let fid = (try? s.addFigure(name: figureName ?? "Figure1")) ?? UUID()
         state = s
         figure = s.figures[fid] ?? Figure(id: fid, name: "Figure1")
+    } else if projectPath == "--s03" {
+        let built = buildS03Figure()
+        state = built.state
+        figure = built.figure
     } else {
         guard let loaded = try? ProjectCodec.read(from: URL(fileURLWithPath: projectPath)) else {
             fail("cannot read project")

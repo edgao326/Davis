@@ -31,6 +31,10 @@ public enum SceneBuilder {
 
             appendAxesAndGrids(
                 layer: layer, layout: layout, figure: figure, theme: theme, into: &items)
+            appendSeries(
+                layer: layer, layout: layout, data: data, theme: theme, into: &items)
+            appendLegend(
+                layer: layer, layout: layout, figure: figure, theme: theme, into: &items)
 
             geometries.append(
                 LayerGeometry(

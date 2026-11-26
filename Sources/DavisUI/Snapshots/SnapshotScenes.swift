@@ -12,6 +12,9 @@ public enum SnapshotScenes {
         "import-sheet", "import-sheet-european",
         "matrix", "note", "results-panel", "settings-tables",
         "figure-s03",
+        "figure-inspector-figure", "figure-inspector-axes",
+        "figure-inspector-series", "figure-inspector-text",
+        "plot-gallery", "figure-two-axes", "figure-panels",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
@@ -80,6 +83,20 @@ public enum SnapshotScenes {
             )
         case "figure-s03":
             return (AnyView(ProjectWindow(document: figureS03Document())), defaultSize)
+        case "figure-inspector-figure":
+            return (AnyView(figureInspectorSnapshotView(scope: .figure)), CGSize(width: 1080, height: 720))
+        case "figure-inspector-axes":
+            return (AnyView(figureInspectorSnapshotView(scope: .axes)), CGSize(width: 1080, height: 720))
+        case "figure-inspector-series":
+            return (AnyView(figureInspectorSnapshotView(scope: .series)), CGSize(width: 1080, height: 720))
+        case "figure-inspector-text":
+            return (AnyView(figureInspectorSnapshotView(scope: .text)), CGSize(width: 1080, height: 720))
+        case "plot-gallery":
+            return (AnyView(plotGallerySnapshotView()), CGSize(width: 320, height: 520))
+        case "figure-two-axes":
+            return (AnyView(ProjectWindow(document: figureTwoAxesDocument())), defaultSize)
+        case "figure-panels":
+            return (AnyView(ProjectWindow(document: figurePanelsDocument())), defaultSize)
         default:
             return nil
         }

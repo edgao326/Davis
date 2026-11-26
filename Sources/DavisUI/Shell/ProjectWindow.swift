@@ -153,11 +153,24 @@ public struct ProjectWindow: View {
             }
             .help(String(localized: "Import Data…"))
             Button {
-                run("plot.gallery")
+                workspace.plotGalleryPresented.toggle()
             } label: {
                 Label(String(localized: "Plot"), systemImage: "chart.xyaxis.line")
             }
             .help(String(localized: "Plot…"))
+            .popover(
+                isPresented: Binding(
+                    get: { workspace.plotGalleryPresented },
+                    set: { workspace.plotGalleryPresented = $0 })
+            ) {
+                PlotGalleryView(
+                    table: activeTableForPlot,
+                    selectedColumns: workspace.tableSelection?.selectedColumnIndices ?? []
+                ) { kind in
+                    workspace.plotGalleryPresented = false
+                    CommandDefinitions.createPlotFromActiveTable(kind: kind, context: context)
+                }
+            }
             Button {
                 workspace.inspectorVisible = true
                 workspace.inspectorTab = "Analysis"
@@ -222,6 +235,13 @@ public struct ProjectWindow: View {
         }
         .disabled(!availability.isEnabled)
         .help(disabledReason(availability) ?? "")
+    }
+
+    private var activeTableForPlot: DavisCore.Table? {
+        if case .table(let tid) = workspace.activeItem {
+            return project.state.tables[tid]
+        }
+        return project.state.tables.values.first
     }
 
     private func disabledReason(_ availability: CommandAvailability) -> String? {

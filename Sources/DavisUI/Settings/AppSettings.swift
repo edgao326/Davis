@@ -49,6 +49,15 @@ public final class AppSettings {
     public var missingValueWords: String = "NA, N/A, nan, null, --, -" {
         didSet { save() }
     }
+    public var defaultFigureTheme: String = "Plain" {
+        didSet { save() }
+    }
+    public var defaultFigureSizePreset: String = "defaultSize" {
+        didSet { save() }
+    }
+    public var defaultExportDPI: Int = 300 {
+        didSet { save() }
+    }
 
     public init(defaults: UserDefaults = .standard, syncCore: Bool = true) {
         self.defaults = defaults

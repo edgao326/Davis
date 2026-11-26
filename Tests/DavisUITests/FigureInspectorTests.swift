@@ -1,0 +1,83 @@
+import DavisCore
+import DavisNumerics
+import DavisPlot
+import DavisUI
+import Foundation
+import Testing
+
+@Suite("FigureInspectorTests")
+struct FigureInspectorTests {
+    @Test func inspectorEditsUndoCleanly() throws {
+        let model = ProjectModel()
+        var fid = UUID()
+        var lid = UUID()
+        let sid = UUID()
+        _ = model.perform("Setup") { state in
+            let tid = try state.addTable(name: "T", rows: 3, columns: 2)
+            state.tables[tid]?.columns[0].values = .number([1, 2, 3])
+            state.tables[tid]?.columns[1].values = .number([4, 5, 6])
+            fid = try state.addFigure(name: "Fig")
+            lid = state.figures[fid]!.layers[0].id
+            let s = Series(
+                id: sid, label: "y", kind: .line,
+                source: .columns(
+                    table: tid, x: state.tables[tid]!.columns[0].id,
+                    y: state.tables[tid]!.columns[1].id, xError: nil, yError: nil, extra: []))
+            try state.addSeries(figure: fid, layer: lid, series: s)
+        }
+
+        // Update series and axis via edits, then undo both.
+        _ = model.perform("Change Line Width") { state in
+            try state.updateSeries(figure: fid, series: sid) {
+                $0.style.line.width = 3.5
+            }
+        }
+        #expect(model.state.figures[fid]?.layers[0].series[0].style.line.width == 3.5)
+
+        _ = model.perform("Edit Axis Title") { state in
+            try state.updateAxis(figure: fid, layer: lid, position: HorizontalAxis.bottom) {
+                $0.title = "Time (s)"
+            }
+        }
+        #expect(model.state.figures[fid]?.layers[0].bottom.title == "Time (s)")
+
+        model.session.undo()
+        #expect(model.state.figures[fid]?.layers[0].bottom.title == "")
+        model.session.undo()
+        #expect(model.state.figures[fid]?.layers[0].series[0].style.line.width != 3.5)
+    }
+
+    @Test func galleryMappingSentenceMatchesPart1RoleCases() throws {
+        var state = ProjectState()
+        let tid = try state.addTable(name: "S03", rows: 3, columns: 4)
+        try state.setColumnName(table: tid, column: 0, name: "x")
+        try state.setColumnRole(table: tid, column: 0, role: .x)
+        try state.setColumnName(table: tid, column: 1, name: "y")
+        try state.setColumnRole(table: tid, column: 1, role: .y)
+        try state.setColumnName(table: tid, column: 2, name: "dx")
+        try state.setColumnRole(table: tid, column: 2, role: .xError)
+        try state.setColumnName(table: tid, column: 3, name: "dy")
+        try state.setColumnRole(table: tid, column: 3, role: .yError)
+
+        let table = try #require(state.tables[tid])
+        let view = PlotGalleryView(table: table, selectedColumns: [1], onPick: { _ in })
+        #expect(view.mappingSentence.contains("x"))
+        #expect(view.mappingSentence.contains("y"))
+    }
+
+    @Test func arrangeFourLayersTwoByTwoGivesFourEqualFramesWithGap() throws {
+        var fig = Figure(id: UUID(), name: "Panels")
+        LayerArrange.apply(.grid2x2, to: &fig, gap: 0.04)
+        #expect(fig.layers.count == 4)
+
+        let w = (1.0 - 0.04) / 2.0
+        let h = (1.0 - 0.04) / 2.0
+        for layer in fig.layers {
+            #expect(abs(layer.frame.width - w) < 1e-9)
+            #expect(abs(layer.frame.height - h) < 1e-9)
+        }
+        // Horizontal and vertical gaps between adjacent panels equal 0.04.
+        #expect(abs((fig.layers[1].frame.x - (fig.layers[0].frame.x + w)) - 0.04) < 1e-9)
+        #expect(abs((fig.layers[0].frame.y - (fig.layers[2].frame.y + h)) - 0.04) < 1e-9)
+    }
+}

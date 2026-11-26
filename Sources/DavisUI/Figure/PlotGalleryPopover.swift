@@ -1,0 +1,94 @@
+import DavisCore
+import SwiftUI
+
+/// Plot gallery popover: grouped vector glyphs + live PlotFactory mapping sentence (UI §8.5, part-3 M6).
+public struct PlotGalleryView: View {
+    public let table: DavisCore.Table?
+    public let selectedColumns: [Int]
+    public let onPick: (SeriesKind) -> Void
+
+    public init(
+        table: DavisCore.Table?, selectedColumns: [Int], onPick: @escaping (SeriesKind) -> Void
+    ) {
+        self.table = table
+        self.selectedColumns = selectedColumns
+        self.onPick = onPick
+    }
+
+    private static let sections: [(String, [(SeriesKind, String)])] = [
+        ("XY", [
+            (.line, "Line"), (.scatter, "Scatter"), (.lineSymbol, "Line + Symbol"),
+            (.spline, "Spline"), (.stepsVertical, "Steps"), (.dropLines, "Drop Lines"),
+        ]),
+        ("Bars & Area", [
+            (.columns, "Columns"), (.bars, "Bars"), (.area, "Area"),
+        ]),
+        ("Statistical & Specialized", [
+            (.histogram, "Histogram"), (.box, "Box"), (.pie, "Pie"), (.vectorsXYXY, "Vectors"),
+        ]),
+        ("Matrix", [
+            (.heatmap, "Heatmap"), (.contour, "Contour"), (.contourFilled, "Filled Contour"),
+        ]),
+    ]
+
+    public var mappingSentence: String {
+        guard let table else {
+            return String(localized: "Select a table or columns to plot.")
+        }
+        let colIDs: [UUID]
+        if selectedColumns.isEmpty {
+            colIDs = table.columns.filter { $0.role == .y }.map(\.id)
+        } else {
+            colIDs = selectedColumns.compactMap { idx in
+                table.columns.indices.contains(idx) ? table.columns[idx].id : nil
+            }
+        }
+        return PlotFactory.mappingDescription(table: table, columns: colIDs)
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.m) {
+            ForEach(Self.sections, id: \.0) { sectionTitle, items in
+                VStack(alignment: .leading, spacing: DS.Space.xs) {
+                    Text(sectionTitle)
+                        .font(DS.Fonts.section)
+                        .foregroundStyle(DS.secondaryLabel)
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.fixed(84), spacing: DS.Space.s), count: 3),
+                        spacing: DS.Space.s
+                    ) {
+                        ForEach(items, id: \.0) { kind, name in
+                            Button {
+                                onPick(kind)
+                            } label: {
+                                VStack(spacing: DS.Space.xs) {
+                                    PlotTypeGlyph(kind: kind)
+                                    Text(name)
+                                        .font(DS.Fonts.status)
+                                        .lineLimit(1)
+                                }
+                                .frame(width: 80, height: 56)
+                                .background(DS.controlBackground)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .stroke(DS.separator, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+
+            Divider()
+
+            Text(mappingSentence)
+                .font(DS.Fonts.status)
+                .foregroundStyle(DS.secondaryLabel)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(DS.Space.l)
+        .frame(width: 300)
+        .background(DS.windowBackground)
+    }
+}

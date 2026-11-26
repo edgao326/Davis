@@ -59,6 +59,8 @@ public final class WorkspaceModel {
     public var figureActions: FigureActions?
     /// Cursor coordinates in data units when hovering a figure plot area.
     public var cursorCoords = ""
+    /// Whether the Plot Gallery popover is open.
+    public var plotGalleryPresented = false
 
     public init(state: WorkspaceState = WorkspaceState()) {
         panes = state.panes

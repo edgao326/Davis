@@ -1,0 +1,139 @@
+import DavisCore
+import SwiftUI
+
+extension GridSelection {
+    var selectedColumnIndices: [Int] {
+        switch self {
+        case .columns(let set, _): return set.sorted()
+        case .cells(let anchor, let active):
+            let lo = min(anchor.column, active.column)
+            let hi = max(anchor.column, active.column)
+            return Array(lo...hi)
+        case .rows, .all: return []
+        }
+    }
+}
+
+extension CommandDefinitions {
+    static func plotAndFigureCommands(into registry: CommandRegistry) {
+        let plotKinds: [(String, String, SeriesKind)] = [
+            ("plot.line", "Line", .line),
+            ("plot.scatter", "Scatter", .scatter),
+            ("plot.lineSymbol", "Line + Symbol", .lineSymbol),
+            ("plot.spline", "Spline", .spline),
+            ("plot.columns", "Columns", .columns),
+            ("plot.bars", "Bars", .bars),
+            ("plot.area", "Area", .area),
+            ("plot.histogram", "Histogram", .histogram),
+            ("plot.box", "Box", .box),
+            ("plot.pie", "Pie", .pie),
+        ]
+
+        for (id, title, kind) in plotKinds {
+            registry.register(
+                AppCommand(
+                    id: id, title: title, menuPath: ["Plot"],
+                    isEnabled: { ctx in
+                        guard let node = ctx.workspace.activeItem, case .table = node else {
+                            return needsTable
+                        }
+                        return .enabled
+                    },
+                    run: { ctx in
+                        createPlotFromActiveTable(kind: kind, context: ctx)
+                    }))
+        }
+
+        registry.register(
+            AppCommand(
+                id: "plot.gallery", title: "Plot Gallery…", menuPath: ["Plot"],
+                isEnabled: { ctx in
+                    guard let node = ctx.workspace.activeItem, case .table = node else {
+                        return needsTable
+                    }
+                    return .enabled
+                },
+                run: { ctx in
+                    ctx.workspace.plotGalleryPresented.toggle()
+                }))
+
+        registry.register(
+            AppCommand(
+                id: "figure.rescale", title: "Rescale to Show All",
+                menuPath: ["Figure"],
+                shortcut: KeyboardShortcut("r", modifiers: [.command, .shift]),
+                shortcutText: "⇧⌘R",
+                isEnabled: { ctx in
+                    guard let node = ctx.workspace.activeItem, case .figure = node else {
+                        return needsFigure
+                    }
+                    return .enabled
+                },
+                run: { ctx in
+                    ctx.workspace.figureActions?.rescaleAll()
+                }))
+
+        registry.register(
+            AppCommand(
+                id: "figure.addLayer", title: "Add Layer", menuPath: ["Figure"],
+                isEnabled: { ctx in
+                    guard let node = ctx.workspace.activeItem, case .figure = node else {
+                        return needsFigure
+                    }
+                    return .enabled
+                },
+                run: { ctx in
+                    guard case .figure(let fid) = ctx.workspace.activeItem else { return }
+                    _ = ctx.project.perform(String(localized: "Add Layer")) { state in
+                        guard var f = state.figures[fid] else { return }
+                        f.layers.append(Layer(id: UUID()))
+                        f.revision &+= 1
+                        state.figures[fid] = f
+                    }
+                }))
+
+        registry.register(
+            AppCommand(
+                id: "figure.arrange2x2", title: "Arrange Layers 2 × 2", menuPath: ["Figure"],
+                isEnabled: { ctx in
+                    guard let node = ctx.workspace.activeItem, case .figure = node else {
+                        return needsFigure
+                    }
+                    return .enabled
+                },
+                run: { ctx in
+                    guard case .figure(let fid) = ctx.workspace.activeItem else { return }
+                    _ = ctx.project.perform(String(localized: "Arrange Layers")) { state in
+                        guard var f = state.figures[fid] else { return }
+                        LayerArrange.apply(.grid2x2, to: &f)
+                        state.figures[fid] = f
+                    }
+                }))
+    }
+
+    public static func createPlotFromActiveTable(kind: SeriesKind, context: CommandContext) {
+        guard case .table(let tid) = context.workspace.activeItem,
+            let table = context.project.state.tables[tid]
+        else { return }
+        let indices = context.workspace.tableSelection?.selectedColumnIndices ?? []
+        let colIDs: [UUID] =
+            indices.isEmpty
+            ? table.columns.filter { $0.role == .y }.map(\.id)
+            : indices.compactMap { table.columns.indices.contains($0) ? table.columns[$0].id : nil }
+        guard !colIDs.isEmpty else { return }
+        var createdFigureID: UUID?
+        _ = context.project.perform(String(localized: "New Plot")) { state in
+            let fig = PlotFactory.figure(kind: kind, table: table, columns: colIDs)
+            let fid = try state.addFigure(name: "\(table.name) \(kind.rawValue)")
+            if var created = state.figures[fid] {
+                created.layers = fig.layers
+                created.revision &+= 1
+                state.figures[fid] = created
+            }
+            createdFigureID = fid
+        }
+        if let fid = createdFigureID {
+            context.workspace.openInSplit(.figure(fid), state: context.project.state)
+        }
+    }
+}

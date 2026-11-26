@@ -7,6 +7,7 @@ import SwiftUI
 public enum SettingsPane: String, Hashable {
     case general
     case tables
+    case figures
 }
 
 /// Standard macOS Settings window content (UI §17, part-2 M7).
@@ -32,6 +33,12 @@ public struct SettingsView: View {
                     Label(String(localized: "Tables"), systemImage: "tablecells")
                 }
                 .tag(SettingsPane.tables)
+
+            FiguresSettingsPane(settings: settings)
+                .tabItem {
+                    Label(String(localized: "Figures"), systemImage: "chart.xyaxis.line")
+                }
+                .tag(SettingsPane.figures)
         }
         .frame(width: DS.Size.settingsWidth, height: DS.Size.settingsHeight)
     }
@@ -169,6 +176,53 @@ private struct TablesSettingsPane: View {
                         .font(DS.Fonts.dataMeta)
                         .foregroundStyle(DS.secondaryLabel)
                 }
+            }
+
+            Spacer()
+        }
+        .padding(DS.Space.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+}
+
+private struct FiguresSettingsPane: View {
+    @Bindable var settings: AppSettings
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.l) {
+            settingsRow(String(localized: "Default theme")) {
+                Picker("", selection: $settings.defaultFigureTheme) {
+                    ForEach(FigureTheme.builtins, id: \.name) { theme in
+                        Text(theme.name).tag(theme.name)
+                    }
+                }
+                .labelsHidden()
+                .controlSize(.small)
+                .frame(width: 160)
+            }
+
+            settingsRow(String(localized: "Default size")) {
+                Picker("", selection: $settings.defaultFigureSizePreset) {
+                    Text(String(localized: "Default (432 × 324 pt)")).tag("defaultSize")
+                    Text(String(localized: "Single column")).tag("singleColumn")
+                    Text(String(localized: "Double column")).tag("doubleColumn")
+                    Text(String(localized: "Presentation")).tag("presentation")
+                    Text(String(localized: "Square")).tag("square")
+                }
+                .labelsHidden()
+                .controlSize(.small)
+                .frame(width: 180)
+            }
+
+            settingsRow(String(localized: "PNG export DPI")) {
+                Picker("", selection: $settings.defaultExportDPI) {
+                    Text("150 dpi").tag(150)
+                    Text("300 dpi").tag(300)
+                    Text("600 dpi").tag(600)
+                }
+                .labelsHidden()
+                .controlSize(.small)
+                .frame(width: 120)
             }
 
             Spacer()

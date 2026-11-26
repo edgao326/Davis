@@ -48,12 +48,21 @@ public enum StandInEditors {
         EditorRegistry.register(
             "figure",
             EditorRegistration(
-                inspectorTabs: ["Format", "Data", "Analysis"],
+                inspectorTabs: ["Format", "Data"],
                 make: { node, project, workspace in
                     AnyView(
                         FigureEditorView(
                             figureID: node.id, workspace: workspace, project: project))
                 },
-                inspector: { _, _, _, _ in AnyView(EmptyView()) }))
+                inspector: { tab, node, project, workspace in
+                    if tab == "Data" {
+                        return AnyView(
+                            FigureDataTab(
+                                figureID: node.id, workspace: workspace, project: project))
+                    }
+                    return AnyView(
+                        FigureInspector(
+                            figureID: node.id, workspace: workspace, project: project))
+                }))
     }
 }

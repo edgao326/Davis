@@ -2,6 +2,7 @@ import DavisCore
 import DavisNumerics
 import DavisPlot
 import Foundation
+import SwiftUI
 
 extension SnapshotScenes {
     /// `figure-s03`: S03 table + scatter with error bars + quadratic fit figure,
@@ -75,6 +76,135 @@ extension SnapshotScenes {
         let doc = DavisDocument(state: state, workspace: workspace)
         doc.workspace.selection = .figure(fid)
         doc.workspace.figureSelection = .series(layer: lid, id: scatterID)
+        return doc
+    }
+
+    public static func figureInspectorDocument(scope: FigureInspectorScope) -> DavisDocument {
+        let doc = figureS03Document()
+        doc.workspace.splitVisible = false
+        doc.workspace.panes = [doc.workspace.panes[1]]
+        doc.workspace.focusedPane = 0
+        doc.workspace.inspectorVisible = true
+        doc.workspace.inspectorTab = "Format"
+        if case .figure(let fid) = doc.workspace.panes[0].activeTab,
+            let fig = doc.project.state.figures[fid],
+            let layer = fig.layers.first
+        {
+            switch scope {
+            case .figure: doc.workspace.figureSelection = .figure
+            case .axes: doc.workspace.figureSelection = .axis(layer: layer.id, position: .bottom)
+            case .series:
+                if let sid = layer.series.first?.id {
+                    doc.workspace.figureSelection = .series(layer: layer.id, id: sid)
+                }
+            case .text: doc.workspace.figureSelection = .axisTitle(layer: layer.id, position: .bottom)
+            }
+        }
+        return doc
+    }
+
+    public static func figureInspectorSnapshotView(scope: FigureInspectorScope) -> some View {
+        let doc = figureInspectorDocument(scope: scope)
+        let fid: UUID = {
+            if case .figure(let id) = doc.workspace.panes[0].activeTab { return id }
+            return UUID()
+        }()
+        return HStack(spacing: 0) {
+            FigureEditorView(figureID: fid, workspace: doc.workspace, project: doc.project)
+            Divider()
+            InspectorHost(workspace: doc.workspace, project: doc.project)
+                .frame(width: 270)
+                .background(DS.windowBackground)
+        }
+        .frame(width: 1080, height: 720)
+    }
+
+    public static func plotGallerySnapshotView() -> PlotGalleryView {
+        var state = ProjectState()
+        let tid = (try? state.addTable(name: "Table1", rows: 5, columns: 4)) ?? UUID()
+        _ = try? state.setColumnName(table: tid, column: 0, name: "x")
+        _ = try? state.setColumnRole(table: tid, column: 0, role: .x)
+        _ = try? state.setColumnName(table: tid, column: 1, name: "y")
+        _ = try? state.setColumnRole(table: tid, column: 1, role: .y)
+        _ = try? state.setColumnName(table: tid, column: 2, name: "dx")
+        _ = try? state.setColumnRole(table: tid, column: 2, role: .xError)
+        _ = try? state.setColumnName(table: tid, column: 3, name: "dy")
+        _ = try? state.setColumnRole(table: tid, column: 3, role: .yError)
+        return PlotGalleryView(table: state.tables[tid], selectedColumns: [1], onPick: { _ in })
+    }
+
+    /// `figure-two-axes`: sample 2 style figure with four axes (left + right Y scales).
+    public static func figureTwoAxesDocument() -> DavisDocument {
+        var state = ProjectState()
+        let xs = (0..<25).map { Double($0) * 0.5 }
+        let y1 = xs.map { sin($0) * 10 + 15 }
+        let y2 = xs.map { cos($0 * 0.5) * 100 + 200 }
+        let tid = (try? state.addTable(name: "DualAxis", rows: xs.count, columns: 3)) ?? UUID()
+        _ = try? state.setColumnName(table: tid, column: 0, name: "Time")
+        _ = try? state.setColumnRole(table: tid, column: 0, role: .x)
+        _ = try? state.setValues(table: tid, column: 0, values: xs)
+        _ = try? state.setColumnName(table: tid, column: 1, name: "Temp (C)")
+        _ = try? state.setColumnRole(table: tid, column: 1, role: .y)
+        _ = try? state.setValues(table: tid, column: 1, values: y1)
+        _ = try? state.setColumnName(table: tid, column: 2, name: "Pressure (kPa)")
+        _ = try? state.setColumnRole(table: tid, column: 2, role: .y)
+        _ = try? state.setValues(table: tid, column: 2, values: y2)
+
+        let fid = (try? state.addFigure(name: "TwoAxes")) ?? UUID()
+        let theme = FigureTheme.plain
+        if let t = state.tables[tid], var fig = state.figures[fid] {
+            var s1 = Series(
+                id: UUID(), label: "Temp", kind: .line,
+                source: .columns(table: tid, x: t.columns[0].id, y: t.columns[1].id, xError: nil, yError: nil, extra: []))
+            s1.style.line.color = theme.seriesColors[0]
+            var s2 = Series(
+                id: UUID(), label: "Pressure", kind: .line,
+                source: .columns(table: tid, x: t.columns[0].id, y: t.columns[2].id, xError: nil, yError: nil, extra: []))
+            s2.yAxis = .right
+            s2.style.line.color = theme.seriesColors[1]
+            fig.layers[0].bottom.title = "Time (s)"
+            fig.layers[0].left.title = "Temperature (C)"
+            fig.layers[0].right.visible = true
+            fig.layers[0].right.title = "Pressure (kPa)"
+            fig.layers[0].top.visible = true
+            fig.layers[0].series = [s1, s2]
+            fig.revision &+= 1
+            state.figures[fid] = fig
+        }
+        var workspace = WorkspaceState()
+        workspace.panes = [WorkspaceState.Pane(tabs: [.figure(fid)], activeTab: .figure(fid))]
+        workspace.inspectorVisible = false
+        let doc = DavisDocument(state: state, workspace: workspace)
+        doc.workspace.selection = .figure(fid)
+        return doc
+    }
+
+    /// `figure-panels`: 2 × 2 multi-layer figure.
+    public static func figurePanelsDocument() -> DavisDocument {
+        var state = ProjectState()
+        let fid = (try? state.addFigure(name: "Panels")) ?? UUID()
+        let theme = FigureTheme.plain
+        let exprs = ["sin(x)", "cos(x)", "sin(2*x)*exp(-x/6)", "0.1*x^2"]
+        let titles = ["(a) sin(x)", "(b) cos(x)", "(c) Damped", "(d) Quadratic"]
+        if var fig = state.figures[fid] {
+            LayerArrange.apply(.grid2x2, to: &fig, gap: 0.05)
+            for i in 0..<4 {
+                var s = Series(
+                    id: UUID(), label: titles[i], kind: .line,
+                    source: .function(.cartesian(expression: exprs[i], from: 0, to: 10, points: 100)))
+                s.style.line.color = theme.seriesColors[i]
+                fig.layers[i].title = titles[i]
+                fig.layers[i].legend.visible = false
+                fig.layers[i].series = [s]
+            }
+            fig.revision &+= 1
+            state.figures[fid] = fig
+        }
+        var workspace = WorkspaceState()
+        workspace.panes = [WorkspaceState.Pane(tabs: [.figure(fid)], activeTab: .figure(fid))]
+        workspace.inspectorVisible = false
+        let doc = DavisDocument(state: state, workspace: workspace)
+        doc.workspace.selection = .figure(fid)
         return doc
     }
 }

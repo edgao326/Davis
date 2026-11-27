@@ -296,6 +296,7 @@ public struct ProjectWindow: View {
         } label: {
             Label(String(localized: "Export"), systemImage: "square.and.arrow.up")
         }
+        .menuIndicator(.hidden)
         .help(String(localized: "Export…"))
     }
 

@@ -40,23 +40,23 @@ public final class TableGridAdapter: GridAdapter {
     }
 
     private func metaLine(of column: Column) -> String {
+        let role: String
         switch column.role {
-        case .x: return "X · \(typeName(column))"
-        case .y: return "Y · \(typeName(column))"
-        case .z: return "Z · \(typeName(column))"
-        case .xError: return "xErr"
-        case .yError: return "yErr"
-        case .label: return "Lbl · Text"
-        case .none: return typeName(column)
+        case .x: role = "X"
+        case .y: role = "Y"
+        case .z: role = "Z"
+        case .xError: role = "xErr"
+        case .yError: role = "yErr"
+        case .label: role = "Lbl"
+        case .none: role = ""
         }
-    }
-
-    private func typeName(_ column: Column) -> String {
+        let type: String
         switch column.values {
-        case .number: return "Numeric"
-        case .date: return "Date"
-        case .text: return "Text"
+        case .number: type = ""
+        case .date: type = String(localized: "Date")
+        case .text: type = String(localized: "Text")
         }
+        return [role, type].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func roleKind(of role: ColumnRole) -> ColumnRoleKind {

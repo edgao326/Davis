@@ -31,6 +31,18 @@ import Testing
         return (model, table)
     }
 
+    @Test func onlyNonNumericTypesAppearInTableHeaders() throws {
+        let (model, table) = modelWithTable()
+        let adapter = makeAdapter(model, table)
+        #expect(adapter.header(0).meta == "X")
+        try model.perform("Change types") { state in
+            try state.setColumnType(table: table, column: 0, type: "date")
+            try state.setColumnType(table: table, column: 1, type: "text")
+        }.get()
+        #expect(adapter.header(0).meta == "X · Date")
+        #expect(adapter.header(1).meta == "Y · Text")
+    }
+
     @Test func cellEditCommitsAndUndoRestores() {
         let (model, table) = modelWithTable()
         let adapter = makeAdapter(model, table)

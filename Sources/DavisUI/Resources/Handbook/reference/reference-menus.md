@@ -35,6 +35,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | Move To… | File | — |
 | Last Saved | File ▸ Revert To | — |
 | Import Data… | File | ⇧⌘I |
+| Import SciDAVis Project… | File | — |
 | Import Image as Matrix… | File | — |
 | Table as CSV… | File ▸ Export | — |
 | Table as LaTeX… | File ▸ Export | — |
@@ -193,6 +194,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | Command | Path | Shortcut |
 |---|---|---|
 | Davis Handbook | Help | ⌘? |
+| Operation Manual | Help | — |
 | Function Reference | Help | — |
 | Coming from SciDAVis | Help | — |
 | Keyboard Shortcuts | Help | — |

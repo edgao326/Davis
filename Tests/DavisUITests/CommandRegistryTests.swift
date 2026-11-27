@@ -87,6 +87,7 @@ private let registry = CommandRegistry.standard
         ("window.zoom", "Zoom", nil),
         ("window.welcome", "Welcome to Davis", "⇧⌘1"),
         ("help.shortcuts", "Keyboard Shortcuts", nil),
+        ("help.manual", "Operation Manual", nil),
     ]
     for (id, title, shortcut) in expected {
         guard let command = registry.command(id) else {

@@ -11,4 +11,16 @@ public enum Resources {
         }
         return Bundle.module
     }
+
+    /// The bundled operation manual (PDF rendered from docs/manual by Scripts/manual.sh).
+    public static var operationManualURL: URL? {
+        for sub in ["Manual", "Resources/Manual"] {
+            if let url = bundle.url(
+                forResource: "Davis-Operation-Manual", withExtension: "pdf", subdirectory: sub)
+            {
+                return url
+            }
+        }
+        return nil
+    }
 }

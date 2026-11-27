@@ -22,6 +22,7 @@ Read `docs/plan/README.md` first; it says which document to read for which job.
 | Build the app bundle | `Scripts/bundle.sh` (→ `build/Davis.app`) |
 | UI snapshots (PNG, light + dark) | `Scripts/snap.sh` (→ `build/snapshots/`) |
 | Command-line tool | `swift run DavisTool --help` |
+| Operation manual PDF (after editing `docs/manual/`) | `Scripts/manual.sh` |
 
 ## Rules
 

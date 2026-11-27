@@ -123,6 +123,13 @@ struct HandbookTests {
         #expect(csvHits.contains { $0.page.id == "tables-importing" })
     }
 
+    @Test func operationManualIsBundledAsPDF() throws {
+        let url = try #require(Resources.operationManualURL)
+        let data = try Data(contentsOf: url)
+        #expect(data.starts(with: Data("%PDF".utf8)))
+        #expect(data.count > 100_000)
+    }
+
     @Test func generatedReferencePagesMatchLiveCode() {
         let index = HandbookIndex()
         for generated in HandbookGenerator.generatedPages() {

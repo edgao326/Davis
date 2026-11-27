@@ -194,6 +194,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | Command | Path | Shortcut |
 |---|---|---|
 | Davis Handbook | Help | ⌘? |
+| Operation Manual | Help | — |
 | Function Reference | Help | — |
 | Coming from SciDAVis | Help | — |
 | Keyboard Shortcuts | Help | — |

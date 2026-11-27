@@ -38,6 +38,18 @@ extension CommandDefinitions {
                 run: { _ in LaunchCoordinator.shared.openHandbook(topic: nil) }))
         r.register(
             AppCommand(
+                id: "help.manual", title: String(localized: "Operation Manual"),
+                menuPath: ["Help"],
+                section: 0, needsContext: false,
+                isEnabled: { _ in
+                    Resources.operationManualURL != nil
+                        ? .enabled : .disabled(String(localized: "The manual is missing from this copy of Davis."))
+                },
+                run: { _ in
+                    if let url = Resources.operationManualURL { NSWorkspace.shared.open(url) }
+                }))
+        r.register(
+            AppCommand(
                 id: "help.functionReference", title: String(localized: "Function Reference"),
                 menuPath: ["Help"],
                 section: 0, needsContext: false,

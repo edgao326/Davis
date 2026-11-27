@@ -2,6 +2,12 @@ import DavisNumerics
 import Foundation
 
 extension ProjectState {
+    public mutating func setTableShowsComments(table id: UUID, show: Bool) throws {
+        var table = try tableOrThrow(id)
+        table.showComments = show
+        tables[id] = table
+    }
+
     public mutating func editColumn<T>(
         table id: UUID, column: Int,
         keyPath: WritableKeyPath<Column, T>, value: T

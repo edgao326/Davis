@@ -60,6 +60,20 @@ extension TableGridAdapter {
             submenu(
                 String(localized: "Type"),
                 ["table.type.numeric", "table.type.text", "table.type.date"]))
+        let showComments = showsComments
+        let commentRow = NSMenuItem(
+            title: String(localized: "Show comment row"),
+            action: #selector(CommentRowMenuAction.run(_:)), keyEquivalent: "")
+        let toggle = CommentRowMenuAction { [weak self] in
+            guard let self else { return }
+            _ = self.project.perform(String(localized: "Show comment row")) { state in
+                try state.setTableShowsComments(table: self.tableID, show: !showComments)
+            }
+        }
+        commentRow.state = showComments ? .on : .off
+        commentRow.representedObject = toggle
+        commentRow.target = toggle
+        menu.addItem(commentRow)
         menu.addItem(.separator())
         menu.addItem(item("table.insertColumnLeft"))
         menu.addItem(item("table.insertColumnRight"))
@@ -117,4 +131,12 @@ final class MenuAction: NSObject {
     @objc func run(_ sender: NSMenuItem) {
         _ = CommandRunner.run(id)
     }
+}
+
+private final class CommentRowMenuAction: NSObject {
+    let toggle: () -> Void
+
+    init(_ toggle: @escaping () -> Void) { self.toggle = toggle }
+
+    @objc func run(_ sender: NSMenuItem) { toggle() }
 }

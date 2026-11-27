@@ -30,7 +30,9 @@ public enum DS {
         public static let guideBar: CGFloat = 44
         public static let gridRow: CGFloat = 22
         public static let gridHeader: CGFloat = 40
-        public static let gridHeaderWithComment: CGFloat = 54
+        public static let gridHeaderWithComment: CGFloat = 82
+        public static let gridHeaderNameLine: CGFloat = 16
+        public static let gridHeaderMetaLine: CGFloat = 14
         public static let gridHeaderCompact: CGFloat = 22
         public static let gridRowHeader: CGFloat = 44
         public static let gridColumn: CGFloat = 96

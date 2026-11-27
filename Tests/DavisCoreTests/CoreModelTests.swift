@@ -292,6 +292,18 @@ import Testing
     #expect(figure.layers.first?.series.first?.label == "B")
 }
 
+@Test func plotAxesUseColumnMetadata() throws {
+    var project = ProjectState()
+    let id = try project.addTable(name: "Decay", rows: 2, columns: 2)
+    var table = try #require(project.tables[id])
+    table.columns[0].longName = "Time"
+    table.columns[0].unit = "s"
+    table.columns[1].unit = "V"
+    let figure = PlotFactory.figure(kind: .scatter, table: table, columns: [table.columns[1].id])
+    #expect(figure.layers.first?.bottom.title == "Time (s)")
+    #expect(figure.layers.first?.left.title == "B (V)")
+}
+
 /// The role rules on a table `x, y, dx(xErr), dy(yErr), x2(X), y2`.
 private func roleTable(_ p: inout ProjectState) throws -> (UUID, [UUID]) {
     let t = try p.addTable(name: "Roles", rows: 3, columns: 6)

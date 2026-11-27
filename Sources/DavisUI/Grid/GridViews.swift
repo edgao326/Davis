@@ -97,10 +97,9 @@ final class GridHeaderView: NSView {
             drawCompactHeader(header, in: rect)
             return
         }
-        // Name (12 medium) + ƒ mark; meta (10 secondary); optional comment.
         var nameRect = rect.insetBy(dx: DS.Size.gridCellPadding, dy: 0)
         nameRect.origin.y = DS.Space.xs
-        nameRect.size.height = 16
+        nameRect.size.height = DS.Size.gridHeaderNameLine
         var name = header.name
         if header.isDerived { name += "  ƒ" }
         name.draw(
@@ -111,25 +110,36 @@ final class GridHeaderView: NSView {
             ])
         var metaRect = nameRect
         metaRect.origin.y = nameRect.maxY
-        metaRect.size.height = 14
-        let meta =
-            source.showsComments && !header.comment.isEmpty
-            ? header.comment
-            : header.meta
-        meta.draw(
+        metaRect.size.height = DS.Size.gridHeaderMetaLine
+        header.meta.draw(
             in: metaRect,
             withAttributes: [
                 .font: DS.NSFonts.dataMeta,
                 .foregroundColor: DS.NSColors.secondaryLabel,
             ])
         if source.showsComments {
-            var third = metaRect
-            third.origin.y = metaRect.maxY
-            header.meta.draw(
-                in: third,
+            drawSupplement(header, after: metaRect)
+        }
+    }
+
+    private func drawSupplement(_ header: GridColumnHeader, after meta: CGRect) {
+        var line = meta
+        let fields = [
+            (String(localized: "Unit"), header.unit),
+            (String(localized: "Long Name"), header.longName),
+            (String(localized: "Comment"), header.comment),
+        ]
+        let style = NSMutableParagraphStyle()
+        style.lineBreakMode = .byTruncatingTail
+        for (label, value) in fields {
+            line.origin.y = line.maxY
+            guard !value.isEmpty else { continue }
+            "\(label): \(value)".draw(
+                in: line,
                 withAttributes: [
                     .font: DS.NSFonts.dataMeta,
-                    .foregroundColor: DS.NSColors.tertiaryLabel,
+                    .foregroundColor: DS.NSColors.secondaryLabel,
+                    .paragraphStyle: style,
                 ])
         }
     }

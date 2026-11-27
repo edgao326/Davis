@@ -11,6 +11,20 @@ public enum PlotFactory {
         var figure = Figure(id: UUID(), name: table.name)
         figure.layers[0].title = table.label
         figure.layers[0].series = series(kind: kind, table: table, columns: columns, theme: theme)
+        if case .columns(_, let x, let y, _, _, _) = figure.layers[0].series.first?.source {
+            let yTitle = table.columns.first { $0.id == y }?.axisTitle ?? ""
+            let xTitle = table.columns.first { $0.id == x }?.axisTitle ?? "Row number"
+            switch kind {
+            case .histogram: figure.layers[0].bottom.title = yTitle
+            case .bars:
+                figure.layers[0].bottom.title = yTitle
+                figure.layers[0].left.title = xTitle
+            case .pie, .box: break
+            default:
+                figure.layers[0].bottom.title = xTitle
+                figure.layers[0].left.title = yTitle
+            }
+        }
         return figure
     }
 

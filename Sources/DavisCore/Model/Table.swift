@@ -25,6 +25,8 @@ public struct Column: Equatable {
     public var id: UUID
     public var name: String
     public var comment = ""
+    public var unit = ""
+    public var longName = ""
     public var role: ColumnRole
     public var errorTarget: UUID?
     public var values: ColumnValues
@@ -33,6 +35,11 @@ public struct Column: Equatable {
     public var masked = RowSet()
     public var source: ColumnSource = .user
     public var revision: UInt64 = 0
+
+    public var axisTitle: String {
+        let title = longName.isEmpty ? name : longName
+        return unit.isEmpty ? title : "\(title) (\(unit))"
+    }
 
     public init(
         id: UUID, name: String, role: ColumnRole = .y, values: ColumnValues,
@@ -96,7 +103,7 @@ public enum ColumnKind: String, Codable, Equatable {
 
 extension Column: Codable {
     private enum CodingKeys: String, CodingKey {
-        case id, name, comment, role, errorTarget, values, format, width, masked, source, revision
+        case id, name, comment, unit, longName, role, errorTarget, values, format, width, masked, source, revision
     }
 
     /// A `{"kind","file","count"}` data-file reference for the `values` field.
@@ -111,6 +118,8 @@ extension Column: Codable {
         try c.encode(id, forKey: .id)
         try c.encode(name, forKey: .name)
         try c.encode(comment, forKey: .comment)
+        if !unit.isEmpty { try c.encode(unit, forKey: .unit) }
+        if !longName.isEmpty { try c.encode(longName, forKey: .longName) }
         try c.encode(role, forKey: .role)
         try c.encodeIfPresent(errorTarget, forKey: .errorTarget)
         if let key = DavisCodecContext.filesKey,
@@ -149,6 +158,8 @@ extension Column: Codable {
         id = try c.decode(UUID.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
         comment = try c.decodeIfPresent(String.self, forKey: .comment) ?? ""
+        unit = try c.decodeIfPresent(String.self, forKey: .unit) ?? ""
+        longName = try c.decodeIfPresent(String.self, forKey: .longName) ?? ""
         role = try c.decodeIfPresent(ColumnRole.self, forKey: .role) ?? .y
         errorTarget = try c.decodeIfPresent(UUID.self, forKey: .errorTarget)
         format =

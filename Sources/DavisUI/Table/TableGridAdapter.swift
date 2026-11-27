@@ -32,6 +32,8 @@ public final class TableGridAdapter: GridAdapter {
             name: c.name,
             meta: metaLine(of: c),
             comment: c.comment,
+            unit: c.unit,
+            longName: c.longName,
             role: roleKind(of: c.role),
             isDerived: c.source != .user,
             width: width(of: column))

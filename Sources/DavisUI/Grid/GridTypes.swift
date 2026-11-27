@@ -7,18 +7,22 @@ public struct GridColumnHeader: Equatable {
     public var name: String
     public var meta: String
     public var comment: String = ""
+    public var unit: String
+    public var longName: String
     public var role: ColumnRoleKind
     public var isDerived = false
     public var width: CGFloat
 
     public init(
-        name: String, meta: String, comment: String = "",
+        name: String, meta: String, comment: String = "", unit: String = "", longName: String = "",
         role: ColumnRoleKind = .none, isDerived: Bool = false,
         width: CGFloat = 96
     ) {
         self.name = name
         self.meta = meta
         self.comment = comment
+        self.unit = unit
+        self.longName = longName
         self.role = role
         self.isDerived = isDerived
         self.width = width
@@ -68,7 +72,7 @@ public protocol GridDataSource: AnyObject {
     var columnCount: Int { get }
     /// Header info for `column` (`columnCount` itself is the `＋` cell).
     func header(_ column: Int) -> GridColumnHeader
-    /// Whether the column shows a third header line (its comment).
+    /// Whether supplementary column information is visible.
     var showsComments: Bool { get }
     /// Whether the grid uses a one-line compact header without role bars (matrices).
     var isCompactHeader: Bool { get }

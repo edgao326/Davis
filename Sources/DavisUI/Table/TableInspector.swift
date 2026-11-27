@@ -142,14 +142,21 @@ struct ColumnSection: View {
                 range: numberStyle.range)
                 .disabled(!allNumeric || !commonDigitUnit)
         }
-        InspectorRow(label: String(localized: "Comment")) {
-            TextField(
-                String(localized: "Comment"),
-                text: Binding(
-                    get: { mixed(\.comment) ?? "" },
-                    set: { setComment($0) })
-            )
-            .textFieldStyle(.roundedBorder)
+        metadataField(String(localized: "Unit"), keyPath: \.unit)
+        metadataField(String(localized: "Long Name"), keyPath: \.longName)
+        metadataField(String(localized: "Comment"), keyPath: \.comment)
+    }
+
+    private func metadataField(_ title: String, keyPath: WritableKeyPath<Column, String>) -> some View {
+        InspectorRow(label: title) {
+            TextField(title, text: Binding(
+                get: { mixed(keyPath) ?? "" },
+                set: { value in
+                    each(String(localized: "Edit Column Metadata")) {
+                        try $0.editColumn(table: tableID, column: $1, keyPath: keyPath, value: value)
+                    }
+                }))
+                .textFieldStyle(.roundedBorder)
         }
     }
 
@@ -255,11 +262,6 @@ struct ColumnSection: View {
         }
     }
 
-    private func setComment(_ text: String) {
-        each(String(localized: "Set Comment")) { state, index in
-            try state.setColumnComment(table: tableID, column: index, comment: text)
-        }
-    }
 }
 
 /// Table properties (UI §7).
@@ -349,9 +351,7 @@ struct TableSection: View {
 
     private func setComments(_ show: Bool) {
         _ = project.perform(String(localized: "Show comment row")) { state in
-            var t = try state.tableOrThrow(table.id)
-            t.showComments = show
-            state.tables[table.id] = t
+            try state.setTableShowsComments(table: table.id, show: show)
         }
     }
 }

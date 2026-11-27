@@ -7,7 +7,7 @@ import SwiftUI
 public enum SnapshotScenes {
     public static let names = [
         "shell-empty", "shell-two-panes", "shell-min-size", "palette",
-        "grid-basic", "table-s03", "table-formula", "table-formula-error",
+        "grid-basic", "table-s03", "table-metadata", "table-formula", "table-formula-error",
         "import-sheet", "import-sheet-european",
         "matrix", "note", "results-panel", "settings-general", "settings-tables",
         "settings-figures", "settings-fitting",
@@ -53,6 +53,8 @@ public enum SnapshotScenes {
             return (AnyView(ProjectWindow(document: gridDocument())), defaultSize)
         case "table-s03":
             return (AnyView(ProjectWindow(document: s03Document())), defaultSize)
+        case "table-metadata":
+            return (AnyView(ProjectWindow(document: s03Document(showMetadata: true))), defaultSize)
         case "table-formula":
             return (
                 AnyView(ProjectWindow(document: formulaDocument(error: false))),
@@ -189,7 +191,7 @@ public enum SnapshotScenes {
 
     /// `table-s03`: the S03 data — x, y, dx, dy with roles X, Y, xErr, yErr,
     /// 3 decimals, column `y` selected, inspector on Format (M4 accept).
-    public static func s03Document() -> DavisDocument {
+    public static func s03Document(showMetadata: Bool = false) -> DavisDocument {
         var state = ProjectState()
         let table = (try? state.addTable(name: "Table1", rows: 9, columns: 4)) ?? UUID()
         let data = ReferenceData.S03()
@@ -208,6 +210,7 @@ public enum SnapshotScenes {
                 _ = try? state.setValues(table: table, column: index, values: values)
             }
         }
+        if showMetadata { addTableSnapshotMetadata(to: &state, table: table) }
         var workspace = WorkspaceState()
         workspace.panes = [
             WorkspaceState.Pane(tabs: [.table(table)], activeTab: .table(table))
@@ -217,7 +220,8 @@ public enum SnapshotScenes {
         workspace.panelVisible = false
         let document = DavisDocument(state: state, workspace: workspace)
         document.workspace.selection = .table(table)
-        document.workspace.tableSelection = .columns([1], active: 1)
+        let selected = showMetadata ? 2 : 1
+        document.workspace.tableSelection = .columns([selected], active: selected)
         return document
     }
 

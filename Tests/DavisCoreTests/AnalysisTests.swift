@@ -53,7 +53,7 @@ private func column(_ p: ProjectState, _ d: Derivation, _ index: Int) -> [Double
         Issue.record()
         return
     }
-    #expect(n == ["2"])
+    #expect(n == ["B"])
     Goldens.expectClose(column(p, d, 1)[0], Goldens.value("statistics.n"), abs: 1e-12)
     Goldens.expectClose(column(p, d, 2)[0], Goldens.value("statistics.mean"), abs: 1e-10)
     Goldens.expectClose(column(p, d, 3)[0], Goldens.value("statistics.sd_sample"), abs: 1e-10)

@@ -154,7 +154,7 @@ struct MatrixAndResultsTests {
             spec: .statistics(StatisticsSpec(table: tableID, columns: [colID], kind: .columns)))
         DerivationEngine.update(&state)
         #expect(state.results.count == 1)
-        #expect(state.results[0].title == "Column statistics of T.1")
+        #expect(state.results[0].title == "Column statistics of T.A")
         #expect(state.results[0].result.parameters.first?.name == "mean")
         #expect(abs((state.results[0].result.parameters.first?.value ?? 0) - 5) < 1e-12)
     }

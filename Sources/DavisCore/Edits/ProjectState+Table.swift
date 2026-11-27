@@ -104,11 +104,14 @@ extension ProjectState {
         }
         let neededColumns = origin.column + (rows.map { $0.count }.max() ?? 0)
         let neededRows = origin.row + rows.count
+        var names = Set(table.columns.map(\.name))
         while table.columns.count < neededColumns {
+            let name = Naming.availableColumnName(startingAt: table.columns.count, existing: names)
+            names.insert(name)
             table.columns.append(
                 Column(
                     id: UUID(),
-                    name: uniqueColumnName(in: table, base: "\(table.columns.count + 1)"),
+                    name: name,
                     values: .number([Double](repeating: .nan, count: table.rowCount))))
         }
         if neededRows > table.rowCount { grow(&table, to: neededRows) }
@@ -225,7 +228,7 @@ extension ProjectState {
         var table = try tableOrThrow(id)
         let column = Column(
             id: UUID(),
-            name: uniqueColumnName(in: table, base: name ?? "\(table.columns.count + 1)"),
+            name: newColumnName(in: table, requested: name),
             values: .number([Double](repeating: .nan, count: table.rowCount)))
         table.columns.append(column)
         tables[id] = table
@@ -240,11 +243,17 @@ extension ProjectState {
         }
         let column = Column(
             id: UUID(),
-            name: uniqueColumnName(in: table, base: name ?? "\(table.columns.count + 1)"),
+            name: newColumnName(in: table, requested: name),
             values: .number([Double](repeating: .nan, count: table.rowCount)))
         table.columns.insert(column, at: index)
         tables[id] = table
         return column.id
+    }
+
+    private func newColumnName(in table: Table, requested: String?) -> String {
+        let existing = Set(table.columns.map(\.name))
+        if let requested { return Naming.unique(requested, existing: existing) }
+        return Naming.availableColumnName(startingAt: table.columns.count, existing: existing)
     }
 
     public mutating func removeColumns(table id: UUID, columns indexes: [Int]) throws {

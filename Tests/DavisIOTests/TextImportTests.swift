@@ -32,7 +32,7 @@ private func numbers(_ table: ImportedTable, _ column: Int) -> [Double] {
     #expect(options.separator == .tab)
     #expect(options.firstRowIsHeader == false)
     let table = try TextImporter.read(data, options: options)
-    #expect(table.columns.map { $0.column.name } == ["1", "2"])
+    #expect(table.columns.map { $0.column.name } == ["A", "B"])
     #expect(numbers(table, 0) == [1, 3])
     #expect(numbers(table, 1) == [2, 4])
 }
@@ -67,7 +67,7 @@ private func numbers(_ table: ImportedTable, _ column: Int) -> [Double] {
     #expect(options.separator == .comma)
     #expect(options.firstRowIsHeader == false)
     let table = try TextImporter.read(data, options: options)
-    #expect(table.columns.map { $0.column.name } == ["1", "2"])
+    #expect(table.columns.map { $0.column.name } == ["A", "B"])
     #expect(table.rowCount == 3)
     guard case .text(let names) = table.columns[0].column.values,
         case .text(let notes) = table.columns[1].column.values
@@ -160,7 +160,7 @@ private func numbers(_ table: ImportedTable, _ column: Int) -> [Double] {
     let out = LatexTable.export(try #require(p.tables[t]))
     let expected = """
         \\begin{tabular}{lll}
-        a\\_b & 50\\% & 3 \\\\
+        a\\_b & 50\\% & C \\\\
         \\hline
         1 & 2 &  \\\\
          &  &  \\\\

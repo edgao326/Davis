@@ -139,6 +139,7 @@ public final class ImportPreviewModel: Identifiable {
         let options = effectiveOptions(for: file.data)
         do {
             let fullRaw = try TextImporter.readRaw(file.data, options: options)
+            let names = fullRaw.columnNames
             let previewRows = Array(fullRaw.rows.prefix(Self.maxPreviewRows))
             var columns: [ImportPreviewColumn] = []
             var totalUnreadable = 0
@@ -146,7 +147,7 @@ public final class ImportPreviewModel: Identifiable {
                 let allFields = fullRaw.rows.map { c < $0.count ? $0[c] : "" }
                 let fullParsed = TextImporter.parseColumn(
                     index: c, fields: allFields,
-                    name: c < fullRaw.headers.count ? fullRaw.headers[c] : "",
+                    name: names[c],
                     options: options, columnCount: fullRaw.columnCount,
                     typeOverride: typeOverrides[c],
                     roleOverride: roleOverrides[c])
@@ -208,12 +209,13 @@ public final class ImportPreviewModel: Identifiable {
     {
         let options = effectiveOptions(for: file.data)
         let raw = try TextImporter.readRaw(file.data, options: options)
+        let names = raw.columnNames
         var imported: [ImportedColumn] = []
         for c in 0..<raw.columnCount {
             let fields = raw.rows.map { c < $0.count ? $0[c] : "" }
             let parsed = TextImporter.parseColumn(
                 index: c, fields: fields,
-                name: c < raw.headers.count ? raw.headers[c] : "",
+                name: names[c],
                 options: options, columnCount: raw.columnCount,
                 typeOverride: applyOverrides ? typeOverrides[c] : nil,
                 roleOverride: applyOverrides ? roleOverrides[c] : nil)
@@ -253,7 +255,9 @@ public final class ImportPreviewModel: Identifiable {
                     table.rowCount = newRows
                 }
                 for col in cols {
-                    table.columns.append(padColumn(col, to: newRows))
+                    var column = padColumn(col, to: newRows)
+                    column.name = state.uniqueColumnName(in: table, base: col.name)
+                    table.columns.append(column)
                 }
                 state.tables[id] = table
                 if !affected.contains(id) { affected.append(id) }
@@ -263,7 +267,8 @@ public final class ImportPreviewModel: Identifiable {
                 let newRows = oldRows + imported.rowCount
                 while table.columns.count < cols.count {
                     let next = cols[table.columns.count]
-                    let blank = blankColumn(matching: next, rows: oldRows)
+                    var blank = blankColumn(matching: next, rows: oldRows)
+                    blank.name = state.uniqueColumnName(in: table, base: next.name)
                     table.columns.append(blank)
                 }
                 for c in table.columns.indices {

@@ -28,7 +28,7 @@ struct ImportPreviewModelTests {
 
         model.firstRowIsHeader = false
         #expect(model.preview?.totalRowCount == 3)
-        #expect(model.preview?.columns.map { $0.column.name } == ["1", "2"])
+        #expect(model.preview?.columns.map { $0.column.name } == ["A", "B"])
 
         model.separatorChoice = .comma
         #expect(model.preview?.columns.count == 1)
@@ -78,6 +78,8 @@ struct ImportPreviewModelTests {
         // 1. New table
         var state = ProjectState()
         let baseID = try state.addTable(name: "Base", rows: 2, columns: 2)
+        try state.setColumnName(table: baseID, column: 0, name: "a")
+        try state.setColumnName(table: baseID, column: 1, name: "b")
         try state.setValues(table: baseID, column: 0, values: [1, 2])
         try state.setValues(table: baseID, column: 1, values: [3, 4])
 
@@ -94,6 +96,7 @@ struct ImportPreviewModelTests {
         m2.mode = .newColumns
         _ = try m2.apply(to: &state, targetTable: baseID)
         #expect(state.tables[baseID]?.columns.count == 4)
+        #expect(state.tables[baseID]?.columns.map(\.name) == ["a", "b", "a 2", "b 2"])
         #expect(numbers(state.tables[baseID]!.columns[2]) == [10, 30])
 
         // 3. New rows

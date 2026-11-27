@@ -12,6 +12,9 @@ private func numericSession(_ rows: [[Double]]) -> (ProjectSession, UUID, [UUID]
             name: "Data", rows: rows.count,
             columns: rows[0].count)
     else { fatalError() }
+    for c in rows[0].indices {
+        try? p.setColumnName(table: t, column: c, name: "\(c + 1)")
+    }
     for r in rows.indices {
         for c in rows[0].indices {
             try? p.setCell(table: t, column: c, row: r, text: String(rows[r][c]))

@@ -37,6 +37,24 @@ public struct RawImportedTable: Equatable {
     public var totalRowCount: Int
     public var columnCount: Int
     public var hasHeader: Bool
+
+    public var columnNames: [String] {
+        var named = Set<String>()
+        let reserved = Set(headers.map(Naming.cleaned).filter { !$0.isEmpty })
+        return (0..<columnCount).map { index in
+            let header = index < headers.count ? Naming.cleaned(headers[index]) : ""
+            let name: String
+            if header.isEmpty {
+                name = Naming.availableColumnName(startingAt: index, existing: reserved.union(named))
+            } else if named.contains(header) {
+                name = Naming.unique(header, existing: reserved.union(named))
+            } else {
+                name = header
+            }
+            named.insert(name)
+            return name
+        }
+    }
 }
 
 public struct ParsedImportedColumn {
@@ -195,7 +213,8 @@ extension TextImporter {
                 kind = .text
             }
         }
-        let columnName = Naming.cleaned(name).isEmpty ? "\(index + 1)" : Naming.cleaned(name)
+        let cleanName = Naming.cleaned(name)
+        let columnName = cleanName.isEmpty ? Naming.columnName(at: index) : cleanName
         let role: ColumnRole = roleOverride ?? (columnCount > 1 && index == 0 ? .x : .y)
         var unreadableRows: Set<Int> = []
         switch kind {
@@ -252,12 +271,13 @@ extension TextImporter {
         maxRows: Int? = nil
     ) throws -> ImportedTable {
         let raw = try readRaw(data, options: options, maxRows: maxRows)
+        let names = raw.columnNames
         var imported: [ImportedColumn] = []
         for c in 0..<raw.columnCount {
             let fields = raw.rows.map { c < $0.count ? $0[c] : "" }
             let parsed = parseColumn(
                 index: c, fields: fields,
-                name: c < raw.headers.count ? raw.headers[c] : "",
+                name: names[c],
                 options: options, columnCount: raw.columnCount)
             imported.append(
                 ImportedColumn(column: parsed.column, unreadable: parsed.unreadableRows.count))

@@ -147,6 +147,22 @@ import Testing
     #expect(p.tables[t] == nil)
 }
 
+@Test func newColumnsUseUniqueSpreadsheetNames() throws {
+    var project = ProjectState()
+    let id = try project.addTable(name: "Data", rows: 1, columns: 27)
+    #expect(project.tables[id]?.columns.prefix(3).map(\.name) == ["A", "B", "C"])
+    #expect(project.tables[id]?.columns.suffix(3).map(\.name) == ["Y", "Z", "AA"])
+    try project.setColumnName(table: id, column: 0, name: "AB")
+    #expect(throws: EditError.self) {
+        try project.setColumnName(table: id, column: 1, name: " AB ")
+    }
+    #expect(project.tables[id]?.columns[1].name == "B")
+    try project.addColumn(table: id)
+    try project.insertColumn(table: id, at: 0)
+    #expect(project.tables[id]?.columns.last?.name == "AC")
+    #expect(project.tables[id]?.columns.first?.name == "AD")
+}
+
 @Test func tableCellRowsAndColumnsEdits() throws {
     var p = ProjectState()
     let t = try p.addTable(name: "T", rows: 3, columns: 2)
@@ -322,5 +338,5 @@ private func roleTable(_ p: inout ProjectState) throws -> (UUID, [UUID]) {
     }
     #expect(
         PlotFactory.mappingDescription(table: nox, columns: [nox.columns[0].id])
-            == "Y: 1 · X: row number")
+            == "Y: A · X: row number")
 }

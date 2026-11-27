@@ -18,7 +18,12 @@ extension ProjectState {
         let others = Set(
             table.columns.enumerated()
                 .filter { $0.offset != column }.map { $0.element.name })
-        table.columns[column].name = Naming.unique(name, existing: others)
+        let cleaned = Naming.cleaned(name)
+        let candidate = cleaned.isEmpty ? "Untitled" : cleaned
+        guard !others.contains(candidate) else {
+            throw EditError("A column named ‘\(candidate)’ already exists in this table.")
+        }
+        table.columns[column].name = candidate
         tables[id] = table
     }
 

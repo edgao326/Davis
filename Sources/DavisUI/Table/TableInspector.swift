@@ -73,20 +73,17 @@ struct ColumnSection: View {
 
     var body: some View {
         InspectorRow(label: String(localized: "Name")) {
-            let value = mixed(\.name)
-            TextField(
-                String(localized: "Column name"),
-                text: Binding(
-                    get: { value ?? "" },
-                    set: { rename($0) })
-            )
-            .textFieldStyle(.roundedBorder)
-            .overlay(alignment: .leading) {
-                if value == nil {
-                    Text("—").font(DS.Fonts.control)
-                        .foregroundStyle(DS.tertiaryLabel)
-                        .padding(.leading, DS.Space.s)
+            if columns.count == 1, let index = columns.first, let first {
+                ColumnNameField(name: first.name) { name in
+                    project.perform(String(localized: "Rename Column")) { state in
+                        try state.setColumnName(table: tableID, column: index, name: name)
+                    }
                 }
+                .id(first.id)
+            } else {
+                TextField(String(localized: "Column name"), text: .constant("—"))
+                    .textFieldStyle(.roundedBorder)
+                    .disabled(true)
             }
         }
         InspectorRow(label: String(localized: "Role")) {
@@ -192,13 +189,6 @@ struct ColumnSection: View {
     private func each(_ action: String, _ edit: @escaping (inout ProjectState, Int) throws -> Void) {
         _ = project.perform(action) { state in
             for index in columns { try edit(&state, index) }
-        }
-    }
-
-    private func rename(_ name: String) {
-        guard columns.count == 1, let index = columns.first else { return }
-        _ = project.perform(String(localized: "Rename Column")) { state in
-            try state.setColumnName(table: tableID, column: index, name: name)
         }
     }
 

@@ -73,7 +73,7 @@ extension ProjectState {
         for index in 0..<columnCount {
             columns.append(
                 Column(
-                    id: UUID(), name: "\(index + 1)",
+                    id: UUID(), name: Naming.columnName(at: index),
                     role: index == 0 ? .x : .y,
                     values: .number([Double](repeating: .nan, count: rows)),
                     format: format))

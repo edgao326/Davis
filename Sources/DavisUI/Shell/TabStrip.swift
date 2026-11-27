@@ -52,17 +52,11 @@ public struct TabStrip: View {
                     .accessibilityLabel(String(localized: "Unsaved Changes"))
             }
             if hovered == tab || isActive {
-                Button {
+                TabCloseButton {
                     onClose(tab, pane)
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(DS.secondaryLabel)
                 }
-                .buttonStyle(.plain)
-                .help(String(localized: "Close Tab"))
             } else {
-                Spacer().frame(width: 12)
+                Color.clear.frame(width: DS.Space.xl, height: DS.Space.xl)
             }
         }
         .padding(.horizontal, DS.Space.m)
@@ -98,5 +92,25 @@ public struct TabStrip: View {
             workspace.moveTab(source, pane: pane, to: target)
             return true
         }
+    }
+}
+
+private struct TabCloseButton: View {
+    let action: () -> Void
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(DS.Fonts.tabClose)
+                .foregroundStyle(hovered ? DS.label : DS.secondaryLabel)
+                .frame(width: DS.Space.xl, height: DS.Space.xl)
+                .background(hovered ? DS.separator : Color.clear, in: .rect(cornerRadius: DS.Radius.control))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .accessibilityLabel(String(localized: "Close Tab"))
+        .help(String(localized: "Close Tab"))
     }
 }

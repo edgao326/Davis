@@ -93,6 +93,7 @@ public enum DS {
         public static let status = Font.system(size: 11).monospacedDigit()
         public static let icon: CGFloat = 13
         public static let toolbarIcon: CGFloat = 15
+        public static let tabClose = Font.system(size: 9, weight: .medium)
     }
 
     // MARK: - Semantic chrome colours

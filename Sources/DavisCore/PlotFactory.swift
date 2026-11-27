@@ -109,12 +109,22 @@ public enum PlotFactory {
         return (x, y)
     }
 
+    static func roleColors(
+        theme: FigureTheme, role: ColumnRole, hasErrorBars: Bool
+    ) -> (series: RGBA, errorBars: RGBA?)? {
+        guard theme == .plain || theme == .modern else { return nil }
+        return (
+            ColumnRolePalette.plotColor(for: role),
+            hasErrorBars ? ColumnRolePalette.plotColor(for: .yError) : nil
+        )
+    }
+
     private static func applyStyle(
         kind: SeriesKind, to series: inout Series, index: Int,
         theme: FigureTheme, role: ColumnRole, hasErrorBars: Bool
     ) {
-        let usesRoleColors = theme == .plain || theme == .modern
-        let color = usesRoleColors ? ColumnRolePalette.plotColor(for: role) : theme.color(at: index)
+        let roleColors = Self.roleColors(theme: theme, role: role, hasErrorBars: hasErrorBars)
+        let color = roleColors?.series ?? theme.color(at: index)
         series.style.line = LineStyle(visible: true, color: color, width: theme.lineWidth)
         series.style.symbol.visible = true
         series.style.symbol.shape = theme.symbol(at: index)
@@ -124,9 +134,7 @@ public enum PlotFactory {
         series.style.fill = FillStyle(visible: false, color: color, opacity: theme.areaOpacity)
         series.style.errorBars.width = theme.errorBarWidth
         series.style.errorBars.cap = theme.errorBarCap
-        if hasErrorBars && usesRoleColors {
-            series.style.errorBars.color = ColumnRolePalette.plotColor(for: .yError)
-        }
+        series.style.errorBars.color = roleColors?.errorBars
         series.style.bars.gapPercent = theme.barGapPercent
         series.style.colorMap.name = theme.colorMap
 

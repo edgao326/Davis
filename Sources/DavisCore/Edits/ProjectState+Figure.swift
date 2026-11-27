@@ -153,7 +153,7 @@ extension ProjectState {
     }
 
     /// Applies a theme to the whole figure: fonts, frame, axes, grid and every
-    /// series' colours and symbols (cycling the palette per series).
+    /// series' colours and symbols.
     public mutating func applyTheme(figure id: UUID, theme: FigureTheme) throws {
         var f = try figureOrThrow(id)
         f.themeName = theme.name
@@ -177,7 +177,16 @@ extension ProjectState {
     }
 
     private func applyThemeSeries(_ theme: FigureTheme, to series: inout Series, index: Int) {
-        let color = theme.color(at: index)
+        let roleColors: (series: RGBA, errorBars: RGBA?)?
+        if theme == .modern,
+            case .columns(let tableID, _, let y, let xError, let yError, _) = series.source,
+            let role = tables[tableID]?.columns.first(where: { $0.id == y })?.role
+        {
+            roleColors = PlotFactory.roleColors(theme: theme, role: role, hasErrorBars: xError != nil || yError != nil)
+        } else {
+            roleColors = nil
+        }
+        let color = roleColors?.series ?? theme.color(at: index)
         series.style.line.color = color
         series.style.line.width = series.kind == .lineSymbol ? theme.lineSymbolLineWidth : theme.lineWidth
         series.style.symbol.shape = theme.symbol(at: index)
@@ -187,7 +196,7 @@ extension ProjectState {
             series.style.symbol.edge = theme.page
             series.style.symbol.edgeWidth = theme.axisLineWidth
         } else {
-            series.style.symbol.edge = color
+            series.style.symbol.edge = roleColors == nil ? color : SymbolStyle().edge
             series.style.symbol.edgeWidth = 0
         }
         series.style.fill.color = color
@@ -197,6 +206,7 @@ extension ProjectState {
         }
         series.style.errorBars.width = theme.errorBarWidth
         series.style.errorBars.cap = theme.errorBarCap
+        if let roleColors { series.style.errorBars.color = roleColors.errorBars }
         series.style.bars.gapPercent = theme.barGapPercent
         series.style.colorMap.name = theme.colorMap
     }

@@ -489,12 +489,14 @@ and the rows used. **Show in Table** selects those columns in the table.
 
 Each figure has a physical size, so type and line weights come out right in print.
 
-- **Size presets**: Default (432 × 324 pt), Single column, Double column, Slide, and custom
-  width × height.
-- **Themes**: Plain, Boxed, Grid and Presentation.
+- **Size presets**: Default (432 × 324 pt), Single column, 1.5 column, Double column, Square,
+  Slide 16:9, and custom width × height.
+- **Themes**: Modern (the default), Plain, Boxed, Grid and Presentation.
 
-New figures use clean defaults: a white page, open axes, outward ticks and colour-blind-safe
-colours. The page stays white in Dark Mode, because that is what you will print and export.
+New figures use **Modern**: Avenir Next type, slate axes with an open frame, short minor ticks,
+soft gridlines along the value axis, and a muted colour-blind-safe palette. **Plain** is a
+classic publication preset. Choose a theme in the **Figure** scope of the inspector; the page
+stays white in Dark Mode, because that is what you will print and export.
 Default size and theme are set in **Settings ▸ Figures**.
 
 ### 8.8 Exporting, copying and printing

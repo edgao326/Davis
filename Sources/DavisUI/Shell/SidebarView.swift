@@ -79,17 +79,18 @@ public struct SidebarView: View {
     @Bindable var workspace: WorkspaceModel
     let project: ProjectModel
     let onNew: () -> Void
+    @State private var collapsedGroups: Set<SidebarGroup> = []
 
     public var body: some View {
         VStack(spacing: 0) {
             filterField
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    let rows = SidebarTree.rows(
+                    let groups = SidebarTree.groupedRows(
                         state: project.state,
                         expanded: workspace.expandedNodes,
                         filter: workspace.filter)
-                    if rows.isEmpty {
+                    if groups.allSatisfy({ $0.rows.isEmpty }) {
                         Text(String(localized: "No items"))
                             .font(DS.Fonts.body)
                             .foregroundStyle(DS.secondaryLabel)
@@ -97,8 +98,17 @@ public struct SidebarView: View {
                             .padding(.horizontal, DS.Space.m)
                             .padding(.top, DS.Space.m)
                     }
-                    ForEach(rows, id: \.node) { row in
-                        SidebarRow(row: row, workspace: workspace, project: project)
+                    ForEach(groups, id: \.group) { section in
+                        DisclosureGroup(isExpanded: expansion(for: section.group)) {
+                            ForEach(section.rows, id: \.node) { row in
+                                SidebarRow(row: row, workspace: workspace, project: project)
+                            }
+                        } label: {
+                            Label(section.group.title, systemImage: section.group.symbol)
+                                .font(DS.Fonts.section)
+                        }
+                        .padding(.horizontal, DS.Space.m)
+                        .padding(.vertical, DS.Space.xxs)
                     }
                 }
             }
@@ -106,9 +116,20 @@ public struct SidebarView: View {
             footer
         }
         .background(DS.controlBackground)
+        .onChange(of: workspace.filter) { _, filter in
+            if !filter.isEmpty { collapsedGroups.removeAll() }
+        }
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
             CommandHelpers.handleDroppedFiles(providers, workspace: workspace)
         }
+    }
+
+    private func expansion(for group: SidebarGroup) -> Binding<Bool> {
+        Binding(
+            get: { !collapsedGroups.contains(group) },
+            set: { expanded in
+                if expanded { collapsedGroups.remove(group) } else { collapsedGroups.insert(group) }
+            })
     }
 
     private var filterField: some View {

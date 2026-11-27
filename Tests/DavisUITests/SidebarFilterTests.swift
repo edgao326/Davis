@@ -63,3 +63,20 @@ private func projectWithTree() throws -> (ProjectState, UUID, UUID, UUID, UUID) 
     let state = ProjectState()
     #expect(SidebarTree.rows(state: state, expanded: [], filter: "").isEmpty)
 }
+
+@Test func projectSidebarGroupsFitOutputsApartFromInputTables() throws {
+    var (state, data, plots, table, _) = try projectWithTree()
+    let note = try state.addNote(name: "Run notes")
+    let y = try #require(state.tables[table]?.columns.last?.id)
+    let fit = try state.addDerivation(name: "Linear fit", spec: .fit(
+        FitSpec(input: DataRange(table: table, x: nil, y: y), model: .linear)))
+    let output = try #require(state.derivations[fit]?.output.table)
+    let groups = SidebarTree.groupedRows(state: state, expanded: [data, plots], filter: "")
+    #expect(groups.map(\.group) == [.tables, .plots, .fits, .notes])
+    #expect(groups[0].rows.contains { $0.node == .table(table) })
+    #expect(!groups[0].rows.contains { $0.node == .table(output) })
+    #expect(groups[1].rows.contains { if case .figure = $0.node { return true }; return false })
+    #expect(groups[2].rows.map(\.node).contains(.table(output)))
+    #expect(groups[3].rows.map(\.node) == [.note(note)])
+    #expect(SidebarTree.groupedRows(state: state, expanded: [], filter: "cal").map(\.group) == [.tables])
+}

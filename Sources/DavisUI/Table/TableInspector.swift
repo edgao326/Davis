@@ -96,6 +96,23 @@ struct ColumnSection: View {
                     [ColumnRole.x, .y, .z, .xError, .yError, .label, .none]
                     .map { (Optional($0), roleTitle($0)) })
         }
+        if columns.count == 1, let index = columns.first, let first,
+            let targetRole = first.role.errorTargetRole, let table
+        {
+            InspectorRow(label: String(localized: "Linked column")) {
+                InspectorPicker(
+                    title: String(localized: "Linked column"),
+                    selection: Binding(
+                        get: { first.errorTarget },
+                        set: { target in
+                            _ = project.perform(String(localized: "Link Error Column")) { state in
+                                try state.setColumnErrorTarget(table: tableID, column: index, target: target)
+                            }
+                        }),
+                    options: [(nil, String(localized: "Automatic"))] +
+                        table.columns.filter { $0.role == targetRole }.map { (Optional($0.id), $0.name) })
+            }
+        }
         InspectorRow(label: String(localized: "Type")) {
             InspectorPicker(
                 title: String(localized: "Type"),

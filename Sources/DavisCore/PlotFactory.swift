@@ -67,16 +67,26 @@ public enum PlotFactory {
         return table.columns.first { $0.role == .x }
     }
 
-    /// Error columns attach to the nearest Y column to their left: scan right
-    /// from `yIndex` until another X, Y or Z column bounds the range.
+    /// Explicit axis links take precedence over unlinked, adjacent error columns.
     public static func errorColumns(for yIndex: Int, in table: Table) -> (x: Column?, y: Column?) {
-        var x: Column?
-        var y: Column?
+        guard table.columns.indices.contains(yIndex) else { return (nil, nil) }
+        func matches(_ column: Column, _ role: ColumnRole) -> Bool {
+            if case .number = column.values { return column.role == role }
+            return false
+        }
+        let xID = xColumn(for: yIndex, in: table)?.id
+        let yID = table.columns[yIndex].id
+        var x = xID.flatMap { id in
+            table.columns.first { $0.errorTarget == id && matches($0, .xError) }
+        }
+        var y = table.columns.first { $0.errorTarget == yID && matches($0, .yError) }
         for i in (yIndex + 1)..<table.columns.count {
             let role = table.columns[i].role
             if role == .x || role == .y || role == .z { break }
-            if role == .xError && x == nil { x = table.columns[i] }
-            if role == .yError && y == nil { y = table.columns[i] }
+            let candidate = table.columns[i]
+            guard candidate.errorTarget == nil else { continue }
+            if x == nil && matches(candidate, .xError) { x = candidate }
+            if y == nil && matches(candidate, .yError) { y = candidate }
             if x != nil && y != nil { break }
         }
         return (x, y)

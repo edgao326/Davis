@@ -172,6 +172,7 @@ public enum SampleBuilder {
             t.columns = t.columns.map { col in
                 var c = col
                 c.id = remap(c.id)
+                c.errorTarget = remapOpt(c.errorTarget)
                 if case .derived(let did) = c.source {
                     c.source = .derived(remap(did))
                 }

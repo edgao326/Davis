@@ -159,8 +159,9 @@ extension CommandDefinitions {
                 .first(where: { $0.role == .y })
                 ?? table.columns.first(where: { $0.role == .y })
             guard let y = yCol else { return nil }
-            let xCol = table.columns.first(where: { $0.role == .x })
-            let yErr = table.columns.first(where: { $0.role == .yError })
+            guard let index = table.columns.firstIndex(where: { $0.id == y.id }) else { return nil }
+            let xCol = PlotFactory.xColumn(for: index, in: table)
+            let yErr = PlotFactory.errorColumns(for: index, in: table).y
             return DataRange(table: tid, x: xCol?.id, y: y.id, yError: yErr?.id)
         default:
             return nil
@@ -175,6 +176,7 @@ extension CommandDefinitions {
         }()
         var fit = FitSpec(input: range, model: model)
         fit.curve = .uniform(points: 100)
+        if range.yError != nil { fit.weighting = .yError }
         let draft = AnalysisDraft(name: model.displayName, spec: .fit(fit), targetFigureID: figID)
         draft.commit(into: context.project, workspace: context.workspace)
         context.workspace.analysisDraft = draft
@@ -186,6 +188,7 @@ extension CommandDefinitions {
         guard let range = resolveDataRange(context) else { return }
         var fit = FitSpec(input: range, model: model)
         fit.curve = .uniform(points: 100)
+        if range.yError != nil { fit.weighting = .yError }
         openDraft(name: model.displayName, spec: .fit(fit), context: context)
     }
 

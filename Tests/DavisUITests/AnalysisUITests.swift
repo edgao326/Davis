@@ -83,6 +83,47 @@ struct AnalysisUITests {
         #expect(params == ["y0", "A", "t"])
     }
 
+    @Test func linkedErrorsReachPlotAndWeightedFit() throws {
+        let project = ProjectModel()
+        let workspace = WorkspaceModel()
+        var tableID = UUID()
+        let setup = project.perform("Set up linked errors") { state in
+            tableID = try state.addTable(name: "Weights", rows: 4, columns: 5)
+            for (index, role) in [ColumnRole.yError, .x, .y, .y, .xError].enumerated() {
+                try state.setColumnRole(table: tableID, column: index, role: role)
+            }
+            let table = state.tables[tableID]!
+            try state.setColumnErrorTarget(table: tableID, column: 0, target: table.columns[2].id)
+            try state.setColumnErrorTarget(table: tableID, column: 4, target: table.columns[1].id)
+            try state.setValues(table: tableID, column: 0, values: [1, 1, 1, 1_000])
+            try state.setValues(table: tableID, column: 1, values: [0, 1, 2, 3])
+            try state.setValues(table: tableID, column: 2, values: [1, 3, 5, 100])
+            try state.setValues(table: tableID, column: 4, values: [0.1, 0.1, 0.1, 0.1])
+        }
+        try setup.get()
+        let table = try #require(project.state.tables[tableID])
+        let ids = table.columns.map(\.id)
+        let plots = PlotFactory.series(kind: .scatter, table: table, columns: [ids[2], ids[3]])
+        #expect(plots.map(\.source) == [
+            .columns(table: tableID, x: ids[1], y: ids[2], xError: ids[4], yError: ids[0], extra: []),
+            .columns(table: tableID, x: ids[1], y: ids[3], xError: ids[4], yError: nil, extra: []),
+        ])
+        workspace.panes = [.init(tabs: [.table(tableID)], activeTab: .table(tableID))]
+        let context = CommandContext(project: project, workspace: workspace, window: nil)
+        CommandDefinitions.runQuickFit(model: .linear, context: context)
+        let draft = try #require(workspace.analysisDraft)
+        guard case .fit(let fit) = draft.spec else {
+            Issue.record("Expected a fit")
+            return
+        }
+        #expect(fit.input.yError == ids[0])
+        #expect(fit.weighting == .yError)
+        let result = try #require(draft.lastResult)
+        #expect(result.parameters.count == 2)
+        #expect(abs(result.parameters[0].value - 2) < 0.01)
+        #expect(abs(result.parameters[1].value - 1) < 0.01)
+    }
+
     @Test func quickGaussianFitOnDGaussProducesReferenceParameters() throws {
         let (project, workspace, _, _, fid) = try makeGaussModel()
         let ctx = CommandContext(project: project, workspace: workspace, window: nil)

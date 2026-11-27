@@ -67,6 +67,7 @@ legacy rendering styles, exact rotation, and custom palettes are not reproduced.
 
 - Inspector sections 0–1: pop-up menus fill the table-inspector control column; automatic new-column formatting uses decimal places. The project codec still reads legacy automatic significant-digit settings unchanged; the inspector shows those as Significant digits. Scientific precision retains the stored mantissa-place count and displays it as significant digits (one greater).
 - The table's Display Label is the title of newly created plots. It is distinct from a column's long name (axis metadata).
+- New plain plots and grid headers share the column-role palette. Explicitly linked axis errors take precedence over the legacy adjacent-column convention. X errors draw horizontal bars; the existing least-squares fit weights use Y uncertainty.
 
 The architecture says “47 legacy” formula functions, but `reference/legacy/formula-functions.md` and the architecture list itself contain 46 names. All 46 are implemented.
 

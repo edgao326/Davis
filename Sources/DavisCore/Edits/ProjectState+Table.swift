@@ -259,7 +259,13 @@ extension ProjectState {
     public mutating func removeColumns(table id: UUID, columns indexes: [Int]) throws {
         var table = try tableOrThrow(id)
         for index in indexes { try checkColumn(table, index) }
+        let removed = Set(indexes.map { table.columns[$0].id })
         for index in indexes.sorted(by: >) { table.columns.remove(at: index) }
+        for index in table.columns.indices {
+            if let target = table.columns[index].errorTarget, removed.contains(target) {
+                table.columns[index].errorTarget = nil
+            }
+        }
         tables[id] = table
     }
 

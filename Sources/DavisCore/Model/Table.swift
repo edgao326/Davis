@@ -26,6 +26,7 @@ public struct Column: Equatable {
     public var name: String
     public var comment = ""
     public var role: ColumnRole
+    public var errorTarget: UUID?
     public var values: ColumnValues
     public var format: ColumnFormat
     public var width: Double = 96
@@ -47,6 +48,14 @@ public struct Column: Equatable {
 
 public enum ColumnRole: String, Codable, Equatable {
     case x, y, z, xError, yError, label, none
+
+    public var errorTargetRole: ColumnRole? {
+        switch self {
+        case .xError: return .x
+        case .yError: return .y
+        default: return nil
+        }
+    }
 }
 
 public enum ColumnValues: Equatable {
@@ -87,7 +96,7 @@ public enum ColumnKind: String, Codable, Equatable {
 
 extension Column: Codable {
     private enum CodingKeys: String, CodingKey {
-        case id, name, comment, role, values, format, width, masked, source, revision
+        case id, name, comment, role, errorTarget, values, format, width, masked, source, revision
     }
 
     /// A `{"kind","file","count"}` data-file reference for the `values` field.
@@ -103,6 +112,7 @@ extension Column: Codable {
         try c.encode(name, forKey: .name)
         try c.encode(comment, forKey: .comment)
         try c.encode(role, forKey: .role)
+        try c.encodeIfPresent(errorTarget, forKey: .errorTarget)
         if let key = DavisCodecContext.filesKey,
             let box = encoder.userInfo[key] as? CodecDataFiles
         {
@@ -140,6 +150,7 @@ extension Column: Codable {
         name = try c.decode(String.self, forKey: .name)
         comment = try c.decodeIfPresent(String.self, forKey: .comment) ?? ""
         role = try c.decodeIfPresent(ColumnRole.self, forKey: .role) ?? .y
+        errorTarget = try c.decodeIfPresent(UUID.self, forKey: .errorTarget)
         format =
             try c.decodeIfPresent(ColumnFormat.self, forKey: .format)
             ?? .automatic(significant: 6)

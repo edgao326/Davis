@@ -32,7 +32,31 @@ extension ProjectState {
     }
 
     public mutating func setColumnRole(table id: UUID, column: Int, role: ColumnRole) throws {
-        try editColumn(table: id, column: column, keyPath: \.role, value: role)
+        var table = try tableOrThrow(id)
+        try checkColumn(table, column)
+        let affectedID = table.columns[column].id
+        if table.columns[column].role != role {
+            table.columns[column].role = role
+            table.columns[column].errorTarget = nil
+            for index in table.columns.indices where table.columns[index].errorTarget == affectedID {
+                if table.columns[index].role.errorTargetRole != role {
+                    table.columns[index].errorTarget = nil
+                }
+            }
+        }
+        tables[id] = table
+    }
+
+    public mutating func setColumnErrorTarget(table id: UUID, column: Int, target: UUID?) throws {
+        var table = try tableOrThrow(id)
+        try checkColumn(table, column)
+        if let target {
+            guard let role = table.columns[column].role.errorTargetRole,
+                table.columns.contains(where: { $0.id == target && $0.role == role })
+            else { throw EditError("Link the error column to a column with the matching axis role.") }
+        }
+        table.columns[column].errorTarget = target
+        tables[id] = table
     }
 
     public mutating func setColumnFormat(table id: UUID, column: Int, format: ColumnFormat) throws {

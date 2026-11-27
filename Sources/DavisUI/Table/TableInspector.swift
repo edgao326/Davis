@@ -72,6 +72,7 @@ struct ColumnSection: View {
     }
 
     var body: some View {
+        let _ = project.revision
         InspectorRow(label: String(localized: "Name")) {
             if columns.count == 1, let index = columns.first, let first {
                 ColumnNameField(name: first.name) { name in

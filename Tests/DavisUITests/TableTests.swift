@@ -1,6 +1,7 @@
 import DavisCore
 import DavisNumerics
 import Foundation
+import Observation
 import Testing
 
 @testable import DavisUI
@@ -81,6 +82,41 @@ import Testing
         #expect(pasted.columns[1].values == .number([2, 4]))
         model.session.undo()
         #expect(model.state.tables[table] == state.tables[table])
+    }
+
+    @MainActor
+    @Test func formulaChipsObserveColumnChangesWithoutChangingSelection() async throws {
+        var state = ProjectState()
+        let table = try state.addTable(name: "Table1", rows: 1, columns: 2)
+        let model = ProjectModel(state: state)
+        let workspace = WorkspaceModel()
+        let editor = FormulaEditor(tableID: table, column: 0, workspace: workspace, project: model)
+        let adapter = TableGridAdapter(tableID: table, project: model, workspace: workspace)
+
+        #expect(editor.chipColumns.map(\.name) == ["A", "B"])
+        try await confirmation("Adding C invalidates the formula editor") { changed in
+            withObservationTracking { _ = editor.body } onChange: { changed() }
+            try model.perform("Add Column") { state in
+                _ = try state.addColumn(table: table)
+            }.get()
+        }
+        #expect(editor.chipColumns.map(\.name) == ["A", "B", "C"])
+
+        await confirmation("Pasting new headers invalidates the formula editor") { changed in
+            withObservationTracking { _ = editor.body } onChange: { changed() }
+            adapter.grid(
+                GridContainerView(frame: .zero), paste: "Time\tSignal\tSigma\tExtra\n1\t2\t3\t4",
+                at: GridPoint(row: 0, column: 0), transposed: false)
+        }
+        #expect(editor.chipColumns.map(\.name) == ["Time", "Signal", "Sigma", "Extra"])
+
+        try await confirmation("Renaming Signal invalidates the formula editor") { changed in
+            withObservationTracking { _ = editor.body } onChange: { changed() }
+            try model.perform("Rename Column") { state in
+                try state.setColumnName(table: table, column: 1, name: "Response")
+            }.get()
+        }
+        #expect(editor.chipColumns.map(\.name) == ["Time", "Response", "Sigma", "Extra"])
     }
 
     @Test func deleteCellsPerformsClearCells() {

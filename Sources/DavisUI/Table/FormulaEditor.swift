@@ -49,6 +49,11 @@ struct FormulaEditor: View {
     private var table: DavisCore.Table? { project.state.tables[tableID] }
     private var columnID: UUID? { table?.columns[safe: column]?.id }
 
+    var chipColumns: [Column] {
+        _ = project.revision
+        return table?.columns ?? []
+    }
+
     /// The column's `columnFormula` derivation, if it has one.
     private var derivation: Derivation? {
         project.state.derivations.values.first {
@@ -74,6 +79,7 @@ struct FormulaEditor: View {
     }
 
     var body: some View {
+        let columns = chipColumns
         VStack(alignment: .leading, spacing: DS.Space.xs) {
             InspectorRow(label: String(localized: "Expression"), alignment: .top) {
                 VStack(alignment: .leading, spacing: DS.Space.xs) {
@@ -105,7 +111,7 @@ struct FormulaEditor: View {
                 }
             }
             InspectorRow(label: String(localized: "Columns")) {
-                chips
+                chips(columns)
             }
             InspectorRow(label: String(localized: "Functions")) {
                 Menu(String(localized: "Insert Function")) {
@@ -143,10 +149,10 @@ struct FormulaEditor: View {
         return CGFloat(min(8, max(3, lines))) * DS.Size.formulaLine + DS.Space.s
     }
 
-    private var chips: some View {
+    private func chips(_ columns: [Column]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DS.Space.xs) {
-                ForEach(table?.columns ?? [], id: \.id) { column in
+                ForEach(columns, id: \.id) { column in
                     Button {
                         let name = column.name.replacingOccurrences(of: "\"", with: "\"\"")
                         editor.insert("col(\"\(name)\")")

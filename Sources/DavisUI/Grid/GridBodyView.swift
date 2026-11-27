@@ -119,6 +119,11 @@ final class GridBodyView: NSView {
         for r in rows {
             for c in columns {
                 let rect = metrics.rect(row: r, column: c)
+                if grid?.editingCell == GridPoint(row: r, column: c) {
+                    DS.NSColors.textBackground.setFill()
+                    rect.fill()
+                    continue
+                }
                 let style = source.cellStyle(row: r, column: c)
                 let text = source.text(row: r, column: c)
                 if !text.isEmpty {
@@ -153,13 +158,14 @@ final class GridBodyView: NSView {
     }
 
     private func drawActiveCell(source: GridDataSource, metrics: GridMetrics) {
-        guard let active = grid?.selection.activeCell,
+        guard let grid, let active = grid.selection.activeCell,
             active.row < source.rowCount, active.column < source.columnCount
         else { return }
         let rect = metrics.rect(row: active.row, column: active.column)
         DS.NSColors.accent.setStroke()
-        let outline = NSBezierPath(rect: rect.insetBy(dx: 1, dy: 1))
-        outline.lineWidth = 2
+        let width = grid.editingCell == active ? DS.Size.gridEditingBorder : DS.Size.gridSelectionBorder
+        let outline = NSBezierPath(rect: rect.insetBy(dx: width / 2, dy: width / 2))
+        outline.lineWidth = width
         outline.stroke()
     }
 }

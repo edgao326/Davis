@@ -59,7 +59,8 @@ final class GridHeaderView: NSView {
             let rect = metrics.rect(forColumn: c)
             guard rect.maxX >= offsetX else { continue }
             if rect.minX > offsetX + bounds.width { break }
-            drawColumn(c, in: rect.offsetBy(dx: -offsetX, dy: 0))
+            drawColumn(c, in: CGRect(
+                x: rect.minX - offsetX, y: bounds.minY, width: rect.width, height: bounds.height))
         }
         if source.allowsAddColumn {
             drawAddColumn(in: addColumnRect)
@@ -76,8 +77,8 @@ final class GridHeaderView: NSView {
     private func drawColumn(_ column: Int, in rect: CGRect) {
         guard let grid, let source = grid.dataSource else { return }
         let header = source.header(column)
-        if grid.selection.contains(column: column) {
-            DS.NSColors.gridSelectionFill.setFill()
+        if grid.selection.highlights(column: column) {
+            DS.NSColors.gridHeaderSelectionFill.setFill()
             rect.fill()
         }
         if !source.isCompactHeader {
@@ -285,8 +286,9 @@ final class GridGutterView: NSView {
             let rect = metrics.rect(forRow: r)
                 .offsetBy(dx: 0, dy: -offsetY)
                 .intersection(bounds)
-            if grid.selection.contains(row: r) {
-                DS.NSColors.gridSelectionFill.setFill()
+            let highlighted = grid.selection.highlights(row: r)
+            if highlighted {
+                DS.NSColors.gridHeaderSelectionFill.setFill()
                 rect.fill()
             }
             var textRect = rect.insetBy(dx: DS.Size.gridCellPadding, dy: 0)
@@ -295,7 +297,7 @@ final class GridGutterView: NSView {
                 in: textRect,
                 withAttributes: [
                     .font: DS.NSFonts.dataMeta,
-                    .foregroundColor: DS.NSColors.secondaryLabel,
+                    .foregroundColor: highlighted ? DS.NSColors.label : DS.NSColors.secondaryLabel,
                     .paragraphStyle: rightAligned,
                 ])
             DS.NSColors.gridLine.setStroke()

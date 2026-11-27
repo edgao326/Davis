@@ -93,6 +93,19 @@ import Testing
     }
 }
 
+@Test func cellSelectionHighlightsBothHeadersWithoutSelectingTheEntireRowOrColumn() {
+    let selection = GridSelection.cells(
+        anchor: GridPoint(row: 1, column: 2), active: GridPoint(row: 3, column: 4))
+    #expect(selection.highlights(row: 1))
+    #expect(selection.highlights(column: 4))
+    #expect(!selection.highlights(row: 0))
+    #expect(!selection.highlights(column: 5))
+    #expect(!selection.contains(column: 4))
+    #expect(selection.rowSet(limit: 0).isEmpty)
+    #expect(selection.columnSet(limit: 2).isEmpty)
+    #expect(selection.bounds(rows: 0, columns: 2).rows.isEmpty)
+}
+
 @Suite struct CellFormatterTests {
     @Test func tableNumberFormatsUseTheirShownDigitUnits() {
         #expect(CellFormatter.display(123.456, format: TableNumberStyle.automatic.format(digits: 2)) == "123.46")

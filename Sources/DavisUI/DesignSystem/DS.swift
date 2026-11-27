@@ -39,6 +39,8 @@ public enum DS {
         public static let gridColumnMin: CGFloat = 48
         public static let gridAddColumn: CGFloat = 32
         public static let gridCellPadding: CGFloat = 6
+        public static let gridSelectionBorder: CGFloat = 2
+        public static let gridEditingBorder: CGFloat = 3
         public static let inspectorLabel: CGFloat = 88
         public static let inspectorInteger: CGFloat = 68
         public static let formulaLine: CGFloat = 17
@@ -140,6 +142,9 @@ public enum DS {
         public static var gridReadOnlyFill: NSColor { nsPair(0xFAFAFA, 0x232325) }
         public static var gridSelectionFill: NSColor {
             .controlAccentColor.withAlphaComponent(0.14)
+        }
+        public static var gridHeaderSelectionFill: NSColor {
+            .controlAccentColor.withAlphaComponent(0.24)
         }
 
         public static func roleColor(_ role: ColumnRoleKind) -> NSColor {

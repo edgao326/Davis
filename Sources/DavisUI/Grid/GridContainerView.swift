@@ -218,6 +218,7 @@ public final class GridContainerView: NSView {
 
     func dismissEditor() {
         editingCell = nil
+        body.needsDisplay = true
         editField.isHidden = true
         editField.removeFromSuperview()
         window?.makeFirstResponder(body)

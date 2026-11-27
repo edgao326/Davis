@@ -28,9 +28,7 @@ public enum GridSelection: Equatable {
     public func columnSet(limit: Int) -> IndexSet {
         switch self {
         case .cells(let anchor, let active):
-            let lo = min(anchor.column, active.column)
-            let hi = max(anchor.column, active.column)
-            return IndexSet(max(0, lo)...min(hi, limit - 1))
+            return IndexSet(Self.clippedRange(anchor.column, active.column, limit: limit))
         case .columns(let set, _):
             return IndexSet(set.filter { $0 >= 0 && $0 < limit })
         case .rows, .all:
@@ -42,9 +40,7 @@ public enum GridSelection: Equatable {
     public func rowSet(limit: Int) -> IndexSet {
         switch self {
         case .cells(let anchor, let active):
-            let lo = min(anchor.row, active.row)
-            let hi = max(anchor.row, active.row)
-            return IndexSet(max(0, lo)...min(hi, limit - 1))
+            return IndexSet(Self.clippedRange(anchor.row, active.row, limit: limit))
         case .columns, .all:
             return IndexSet(0..<limit)
         case .rows(let set, _):
@@ -56,11 +52,8 @@ public enum GridSelection: Equatable {
     public func bounds(rows: Int, columns: Int) -> (rows: Range<Int>, columns: Range<Int>) {
         switch self {
         case .cells(let anchor, let active):
-            let r0 = max(0, min(anchor.row, active.row))
-            let r1 = min(rows, max(anchor.row, active.row) + 1)
-            let c0 = max(0, min(anchor.column, active.column))
-            let c1 = min(columns, max(anchor.column, active.column) + 1)
-            return (r0..<r1, c0..<c1)
+            return (Self.clippedRange(anchor.row, active.row, limit: rows),
+                Self.clippedRange(anchor.column, active.column, limit: columns))
         case .columns(let set, _):
             let valid = set.filter { $0 >= 0 && $0 < columns }
             guard let lo = valid.min(), let hi = valid.max() else { return (0..<0, 0..<0) }
@@ -72,6 +65,27 @@ public enum GridSelection: Equatable {
         case .all:
             return (0..<rows, 0..<columns)
         }
+    }
+
+    private static func clippedRange(_ a: Int, _ b: Int, limit: Int) -> Range<Int> {
+        let lower = max(0, min(a, b))
+        let upper = min(limit - 1, max(a, b))
+        guard lower <= upper else { return 0..<0 }
+        return lower..<(upper + 1)
+    }
+
+    func highlights(column: Int) -> Bool {
+        if case .cells(let anchor, let active) = self {
+            return (min(anchor.column, active.column)...max(anchor.column, active.column)).contains(column)
+        }
+        return contains(column: column)
+    }
+
+    func highlights(row: Int) -> Bool {
+        if case .cells(let anchor, let active) = self {
+            return (min(anchor.row, active.row)...max(anchor.row, active.row)).contains(row)
+        }
+        return contains(row: row)
     }
 
     /// Whether `column` is fully selected (header highlighting).

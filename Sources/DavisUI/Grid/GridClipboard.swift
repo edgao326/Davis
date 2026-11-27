@@ -14,7 +14,7 @@ public enum GridClipboard {
 
     /// Reads one TSV field at `start`; returns the unquoted text and the index
     /// just past the field.
-    public static func field(_ text: [Character], from start: Int) -> (String, Int) {
+    public static func field(_ text: [Character], from start: Int, separator: Character = "\t") -> (String, Int) {
         var i = start
         guard i < text.count else { return ("", i) }
         if text[i] == "\"" {
@@ -36,7 +36,7 @@ public enum GridClipboard {
             return (value, i)
         }
         var value = ""
-        while i < text.count, text[i] != "\t", text[i] != "\n", text[i] != "\r" {
+        while i < text.count, text[i] != separator, !text[i].isNewline {
             value += String(text[i])
             i += 1
         }
@@ -44,27 +44,21 @@ public enum GridClipboard {
     }
 
     /// Parses TSV text (LF/CRLF/CR) into rows of fields.
-    public static func parse(_ text: String) -> [[String]] {
+    public static func parse(_ text: String, separator: Character = "\t") -> [[String]] {
         var rows: [[String]] = []
         var row: [String] = []
         let chars = Array(text)
         var i = 0
         while i < chars.count {
-            let (value, next) = field(chars, from: i)
+            let (value, next) = field(chars, from: i, separator: separator)
             row.append(value)
             i = next
-            if i < chars.count, chars[i] == "\t" {
+            if i < chars.count, chars[i] == separator {
                 i += 1
+                if i == chars.count { row.append("") }
                 continue
             }
-            if i < chars.count, chars[i] == "\r" {
-                i += 1
-                if i < chars.count, chars[i] == "\n" { i += 1 }
-                rows.append(row)
-                row = []
-                continue
-            }
-            if i < chars.count, chars[i] == "\n" {
+            if i < chars.count, chars[i].isNewline {
                 i += 1
                 rows.append(row)
                 row = []
@@ -74,6 +68,18 @@ public enum GridClipboard {
         }
         if !row.isEmpty { rows.append(row) }
         return rows
+    }
+
+    static func tableRows(_ text: String) -> [[String]] {
+        let tabs = parse(text)
+        if tabs.contains(where: { $0.count > 1 }) { return tabs }
+        let commas = parse(text, separator: ",")
+        return commas.contains(where: { $0.count > 1 }) ? commas : tabs
+    }
+
+    static func transpose(_ rows: [[String]]) -> [[String]] {
+        let columns = rows.map { $0.count }.max() ?? 0
+        return (0..<columns).map { c in rows.map { $0[safe: c] ?? "" } }
     }
 
     /// Serializes rows of cell text to TSV.

@@ -71,6 +71,11 @@ import Testing
 }
 
 @Suite struct GridClipboardTests {
+    @Test func csvAndTSVPreserveQuotesAndEmptyFields() {
+        #expect(GridClipboard.tableRows("Name,Value,\r\n\"a,b\",2,") == [["Name", "Value", ""], ["a,b", "2", ""]])
+        #expect(GridClipboard.tableRows("Name\tValue\r\na,b\t2") == [["Name", "Value"], ["a,b", "2"]])
+    }
+
     @Test func quotedCellContainingTabRoundTrips() {
         let rows = [["plain", "a\tb"], ["with \"quote\"", "line\nbreak"]]
         let text = GridClipboard.write(rows)

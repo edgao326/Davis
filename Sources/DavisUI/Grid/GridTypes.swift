@@ -95,6 +95,7 @@ public protocol GridDelegate: AnyObject {
     /// Commits the edited text; false rejects it (editor stays open).
     func grid(_ g: GridContainerView, commit text: String, row: Int, column: Int) -> Bool
     func grid(_ g: GridContainerView, paste rows: [[String]], at origin: GridPoint)
+    func grid(_ g: GridContainerView, paste text: String, at origin: GridPoint, transposed: Bool)
     func gridDeleteSelection(_ g: GridContainerView)
     func gridSelectionChanged(_ g: GridContainerView)
     func grid(_ g: GridContainerView, menuFor target: GridMenuTarget) -> NSMenu?
@@ -105,6 +106,11 @@ public protocol GridDelegate: AnyObject {
 }
 
 extension GridDelegate {
+    public func grid(_ g: GridContainerView, paste text: String, at origin: GridPoint, transposed: Bool) {
+        let rows = GridClipboard.parse(text)
+        grid(g, paste: transposed ? GridClipboard.transpose(rows) : rows, at: origin)
+    }
+
     public func grid(_ g: GridContainerView, isEditable column: Int) -> Bool { true }
     public func grid(_ g: GridContainerView, menuFor target: GridMenuTarget) -> NSMenu? { nil }
 }

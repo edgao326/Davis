@@ -140,6 +140,16 @@ public final class TableGridAdapter: GridAdapter {
         }
     }
 
+    public func grid(_ g: GridContainerView, paste text: String, at origin: GridPoint, transposed: Bool) {
+        let parsed = GridClipboard.tableRows(text)
+        guard !parsed.isEmpty else { return }
+        let rows = transposed ? GridClipboard.transpose(parsed) : parsed
+        let result = project.perform(String(localized: "Paste")) { state in
+            try TableClipboard.paste(rows, into: &state, table: tableID, at: origin, detectHeader: !transposed)
+        }
+        if case .failure(let error) = result { workspace?.hint = error.message }
+    }
+
     public func gridDeleteSelection(_ g: GridContainerView) {
         guard let table else { return }
         let selection = workspace?.tableSelection ?? g.selection

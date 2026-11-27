@@ -179,18 +179,7 @@ public struct TableEditorView: View {
             if cut { adapter.gridDeleteSelection(grid) }
         }
         actions.paste = { transposed in
-            guard let grid = adapter.grid,
-                let text = NSPasteboard.general.string(forType: .string),
-                let cell = grid.selection.activeCell
-            else { return }
-            var rows = GridClipboard.parse(text)
-            if transposed {
-                let columns = rows.map { $0.count }.max() ?? 0
-                rows = (0..<columns).map { c in
-                    rows.map { $0[safe: c] ?? "" }
-                }
-            }
-            adapter.grid(grid, paste: rows, at: cell)
+            adapter.grid?.pasteClipboard(transposed: transposed)
         }
         actions.selectAll = { adapter.grid?.selectAll() }
         actions.goToCell = { workspace.sheetRequest = .goToCell }

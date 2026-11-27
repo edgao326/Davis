@@ -66,6 +66,23 @@ import Testing
         #expect(Self.number(model.state.tables[table]!, 1, 4) == 12)
     }
 
+    @Test func csvPasteDetectsHeadersAndExpandsRowsAndColumns() throws {
+        var state = ProjectState()
+        let table = try state.addTable(name: "Table1", rows: 1, columns: 1)
+        let model = ProjectModel(state: state)
+        let adapter = makeAdapter(model, table)
+        adapter.grid(GridContainerView(frame: .zero),
+            paste: "Label,Value,Value\r\n\"a,b\",2,3\r\nc,4,5",
+            at: GridPoint(row: 0, column: 0), transposed: false)
+        let pasted = try #require(model.state.tables[table])
+        #expect(pasted.rowCount == 2)
+        #expect(pasted.columns.map(\.name) == ["Label", "Value", "Value 2"])
+        #expect(pasted.columns[0].values == .text(["a,b", "c"]))
+        #expect(pasted.columns[1].values == .number([2, 4]))
+        model.session.undo()
+        #expect(model.state.tables[table] == state.tables[table])
+    }
+
     @Test func deleteCellsPerformsClearCells() {
         let (model, table) = modelWithTable()
         let adapter = makeAdapter(model, table)

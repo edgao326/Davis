@@ -91,9 +91,9 @@ extension GridBodyView {
             copySelection(grid)
             grid.delegate?.gridDeleteSelection(grid)
         case 9 where command && mods.contains(.option):  // ⌥⌘V
-            pasteAtActiveCell(grid, transposed: true)
+            grid.pasteClipboard(transposed: true)
         case 9 where command:  // ⌘V
-            pasteAtActiveCell(grid, transposed: false)
+            grid.pasteClipboard(transposed: false)
         default:
             // Typing replaces the cell content (UI §7).
             if let characters = event.characters,
@@ -140,17 +140,13 @@ extension GridBodyView {
         NSPasteboard.general.setString(text, forType: .string)
     }
 
-    private func pasteAtActiveCell(_ grid: GridContainerView, transposed: Bool) {
-        guard let text = NSPasteboard.general.string(forType: .string),
-            let cell = grid.selection.activeCell
-        else { return }
-        var rows = GridClipboard.parse(text)
-        if transposed { rows = transpose(rows) }
-        grid.delegate?.grid(grid, paste: rows, at: cell)
-    }
+}
 
-    private func transpose(_ rows: [[String]]) -> [[String]] {
-        let columns = rows.map { $0.count }.max() ?? 0
-        return (0..<columns).map { c in rows.map { $0[safe: c] ?? "" } }
+extension GridContainerView {
+    func pasteClipboard(transposed: Bool) {
+        guard let text = NSPasteboard.general.string(forType: .string),
+            let cell = selection.activeCell
+        else { return }
+        delegate?.grid(self, paste: text, at: cell, transposed: transposed)
     }
 }

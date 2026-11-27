@@ -104,7 +104,7 @@ extension ProjectState {
         let parentID = parent ?? rootFolder
         _ = try checkedFolder(parentID)
         let id = UUID()
-        figures[id] = Figure(id: id, name: uniqueName(name))
+        figures[id] = Figure(id: id, name: uniqueName(name), theme: .modern)
         try append(.figure(id), to: parentID)
         return id
     }

@@ -23,7 +23,7 @@ public struct LayerLayout {
 public enum FigureLayout {
     public static let tickToLabelGap: CGFloat = 4
     public static let labelToTitleGap: CGFloat = 6
-    public static let pagePadding: CGFloat = 8
+    public static let pagePadding: CGFloat = 12
 
     private struct Margins {
         var left: CGFloat
@@ -32,8 +32,12 @@ public enum FigureLayout {
         var top: CGFloat
     }
 
+    public static func compute(_ figure: Figure, data: DataProvider) -> [LayerLayout] {
+        compute(figure, data: data, theme: FigureTheme.named(figure.themeName))
+    }
+
     public static func compute(
-        _ figure: Figure, data: DataProvider, theme: FigureTheme = .plain
+        _ figure: Figure, data: DataProvider, theme: FigureTheme
     ) -> [LayerLayout] {
         let pageSize = CGSize(width: figure.width, height: figure.height)
         let tickFontSize = figure.baseFontSize
@@ -157,6 +161,14 @@ public enum FigureLayout {
             return CGFloat(TextMeasurer.measure(block).height)
         }
 
+        let layerTitleHeight = titleHeight(
+            layer.title, suffix: nil, font: layer.titleFont, size: layerTitleFontSize, bold: true)
+        let layerTitleMargin = layerTitleHeight > 0 ? labelToTitleGap + layerTitleHeight : 0
+        if isPieOnly(layer) {
+            return Margins(
+                left: pagePadding, right: pagePadding, bottom: pagePadding, top: pagePadding + layerTitleMargin)
+        }
+
         // Bottom margin
         var bottom = pagePadding
         if layer.bottom.visible {
@@ -205,10 +217,7 @@ public enum FigureLayout {
         } else if layer.left.visible, layer.left.labelsVisible, let last = lTicks.labels.last {
             top = max(top, CGFloat(TextMeasurer.measure(last).height) / 2 + pagePadding)
         }
-        if !layer.title.isEmpty {
-            let lh = titleHeight(layer.title, suffix: nil, font: layer.titleFont, size: layerTitleFontSize, bold: true)
-            top += labelToTitleGap + lh
-        }
+        top += layerTitleMargin
 
         let hasColorBar = layer.series.contains {
             $0.visible && ($0.kind == .heatmap || $0.kind == .grayscale || $0.kind == .contourFilled)
@@ -217,6 +226,11 @@ public enum FigureLayout {
             right = max(right, 52)
         }
         return Margins(left: left, right: right, bottom: bottom, top: top)
+    }
+
+    static func isPieOnly(_ layer: Layer) -> Bool {
+        let visible = layer.series.filter(\.visible)
+        return !visible.isEmpty && visible.allSatisfy { $0.kind == .pie }
     }
 
     private static func alignMargins(_ margins: inout [Margins], frames: [CGRect]) {

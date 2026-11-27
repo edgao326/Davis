@@ -39,7 +39,8 @@ extension SceneBuilder {
                     series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap, plot: plot, into: &items)
             case .histogram:
                 appendHistogramSeries(
-                    series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap, plot: plot, into: &items)
+                    series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap,
+                    plot: plot, background: layer.plotFill ?? figure.background, theme: theme, into: &items)
             case .box:
                 appendBoxSeries(
                     series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap,
@@ -54,7 +55,8 @@ extension SceneBuilder {
                     xMap: xMap, yMap: yMap, plot: plot, into: &items)
             case .pie:
                 appendPieSeries(
-                    series, layerID: layer.id, data: data, plot: plot, theme: theme, into: &items)
+                    series, layerID: layer.id, data: data,
+                    plot: plot, background: layer.plotFill ?? figure.background, theme: theme, into: &items)
             case .heatmap, .grayscale, .contour, .contourFilled:
                 appendMatrixSeries(
                     series, layerID: layer.id, figure: figure, data: data,

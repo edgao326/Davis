@@ -94,7 +94,7 @@ func galleryCommand(_ args: [String]) {
     let vang = state.tables[tVec]?.columns[4].id ?? UUID()
     let vmag = state.tables[tVec]?.columns[5].id ?? UUID()
 
-    let theme = FigureTheme.plain
+    let theme = FigureTheme.modern
     let entries: [(String, [Series])] = [
         ("Line", [makeSeries("y", .line, .columns(table: tS03, x: s03X, y: s03Y, xError: nil, yError: nil, extra: []), theme, 0)]),
         ("Scatter", [makeSeries("y", .scatter, .columns(table: tS03, x: s03X, y: s03Y, xError: s03DX, yError: s03DY, extra: []), theme, 0)]),
@@ -122,7 +122,7 @@ func galleryCommand(_ args: [String]) {
 
     let cols = 4
     let rows = 4
-    var fig = Figure(id: UUID(), name: "Gallery")
+    var fig = Figure(id: UUID(), name: "Gallery", theme: theme)
     fig.width = 960
     fig.height = 760
     fig.baseFontSize = 8
@@ -135,9 +135,16 @@ func galleryCommand(_ args: [String]) {
     for (idx, entry) in entries.enumerated() {
         let r = idx / cols
         let c = idx % cols
-        var layer = Layer(id: UUID())
+        var layer = Layer(id: UUID(), theme: theme)
         layer.title = entry.0
         layer.legend.visible = entry.0 == "Pie" || entry.1.count > 1
+        if entry.1.first?.kind == .bars {
+            layer.bottom.majorGrid = layer.left.majorGrid
+            layer.left.majorGrid = nil
+            layer.legend.position = .bottomRight
+        } else if entry.1.first?.kind == .columns {
+            layer.legend.position = .topLeft
+        }
         let x = pad + Double(c) * (cellW + pad)
         let y = 1.0 - pad - Double(r + 1) * cellH - Double(r) * pad
         layer.frame = UnitRect(x: x, y: y, width: cellW, height: cellH)
@@ -167,15 +174,19 @@ private func makeSeries(
 ) -> Series {
     let color = theme.seriesColors[colorIdx % theme.seriesColors.count]
     var s = Series(id: UUID(), label: label, kind: kind, source: source)
+    s.style.line.visible = kind != .histogram
     s.style.line.color = color
-    s.style.line.width = theme.lineWidth
+    s.style.line.width = kind == .lineSymbol ? theme.lineSymbolLineWidth : theme.lineWidth
     s.style.symbol.visible = (kind == .scatter || kind == .lineSymbol)
     s.style.symbol.shape = .circle
-    s.style.symbol.size = 4
+    s.style.symbol.size = kind == .lineSymbol ? theme.lineSymbolSize : theme.symbolSize
     s.style.symbol.fill = color
+    s.style.symbol.edge = theme.page
+    s.style.symbol.edgeWidth = kind == .lineSymbol ? theme.axisLineWidth : 0
     s.style.fill.visible = true
     s.style.fill.color = color
-    s.style.fill.opacity = (kind == .area) ? 0.25 : 0.85
+    s.style.fill.opacity = (kind == .area || kind == .box) ? theme.areaOpacity : 1
     s.style.errorBars.color = color
+    s.style.bars.gapPercent = theme.barGapPercent
     return s
 }

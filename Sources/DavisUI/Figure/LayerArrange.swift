@@ -70,7 +70,7 @@ public enum LayerArrange {
 
     private static func ensureLayerCount(_ count: Int, in figure: inout Figure) {
         while figure.layers.count < count {
-            figure.layers.append(Layer(id: UUID()))
+            figure.layers.append(Layer(id: UUID(), theme: figure.themeName.map { FigureTheme.named($0) }))
         }
     }
 }

@@ -16,7 +16,7 @@ extension ProjectState {
     @discardableResult
     public mutating func addLayer(figure id: UUID) throws -> UUID {
         var f = try figureOrThrow(id)
-        let layer = Layer(id: UUID())
+        let layer = Layer(id: UUID(), theme: f.themeName.map { FigureTheme.named($0) })
         f.layers.append(layer)
         f.revision += 1
         figures[id] = f
@@ -156,6 +156,7 @@ extension ProjectState {
     /// series' colours and symbols (cycling the palette per series).
     public mutating func applyTheme(figure id: UUID, theme: FigureTheme) throws {
         var f = try figureOrThrow(id)
+        f.themeName = theme.name
         f.fontFamily = theme.fontFamily
         f.baseFontSize = theme.baseFontSize
         f.background = theme.page
@@ -164,8 +165,7 @@ extension ProjectState {
             f.layers[li].legend.font = nil
             f.layers[li].legend.textColor = nil
             f.layers[li].legend.background = nil
-            f.layers[li].frameStyle = theme.frameStyle
-            applyThemeAxes(theme, to: &f.layers[li])
+            f.layers[li].applyAppearance(theme)
             for si in f.layers[li].series.indices {
                 var series = f.layers[li].series[si]
                 applyThemeSeries(theme, to: &series, index: si)
@@ -176,45 +176,25 @@ extension ProjectState {
         figures[id] = f
     }
 
-    private func applyThemeAxes(_ theme: FigureTheme, to layer: inout Layer) {
-        var axes = [layer.bottom, layer.left, layer.top, layer.right]
-        for i in axes.indices {
-            axes[i].titleFont = nil
-            axes[i].tickFont = nil
-            axes[i].color = theme.ink
-            axes[i].lineWidth = theme.axisLineWidth
-            axes[i].tickDirection = theme.tickDirection
-            axes[i].majorGrid = theme.majorGrid
-            axes[i].minorGrid = nil
-        }
-        switch theme.frameStyle {
-        case .open:
-            axes[0].visible = true
-            axes[1].visible = true
-            axes[2].visible = false
-            axes[3].visible = false
-        case .boxed:
-            for i in axes.indices { axes[i].visible = true }
-            // Top and right mirror the ticks without labels.
-            axes[2].labelsVisible = false
-            axes[3].labelsVisible = false
-        }
-        layer.bottom = axes[0]
-        layer.left = axes[1]
-        layer.top = axes[2]
-        layer.right = axes[3]
-    }
-
     private func applyThemeSeries(_ theme: FigureTheme, to series: inout Series, index: Int) {
         let color = theme.color(at: index)
         series.style.line.color = color
-        series.style.line.width = theme.lineWidth
+        series.style.line.width = series.kind == .lineSymbol ? theme.lineSymbolLineWidth : theme.lineWidth
         series.style.symbol.shape = theme.symbol(at: index)
-        series.style.symbol.size = theme.symbolSize
+        series.style.symbol.size = series.kind == .lineSymbol ? theme.lineSymbolSize : theme.symbolSize
         series.style.symbol.fill = color
-        series.style.symbol.edge = color
+        if series.kind == .lineSymbol, theme == .modern {
+            series.style.symbol.edge = theme.page
+            series.style.symbol.edgeWidth = theme.axisLineWidth
+        } else {
+            series.style.symbol.edge = color
+            series.style.symbol.edgeWidth = 0
+        }
         series.style.fill.color = color
-        series.style.fill.opacity = theme.areaOpacity
+        switch series.kind {
+        case .columns, .bars, .histogram: series.style.fill.opacity = 1
+        default: series.style.fill.opacity = theme.areaOpacity
+        }
         series.style.errorBars.width = theme.errorBarWidth
         series.style.errorBars.cap = theme.errorBarCap
         series.style.bars.gapPercent = theme.barGapPercent

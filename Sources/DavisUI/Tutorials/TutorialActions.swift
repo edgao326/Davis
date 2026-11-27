@@ -118,7 +118,7 @@ public enum TutorialActions {
         case "createSincFunction":
             var fid = UUID()
             _ = project.perform(stepTitle) { state in
-                var fig = Figure(id: UUID(), name: "sin(x)/x")
+                var fig = Figure(id: UUID(), name: "sin(x)/x", theme: .modern)
                 fig.layers[0].title = "sin(x)/x"
                 fig.layers[0].series.append(
                     Series(
@@ -270,7 +270,7 @@ public enum TutorialActions {
         }
         var fid = UUID()
         _ = project.perform(stepTitle) { state in
-            var fig = PlotFactory.figure(kind: kind, table: tbl, columns: cols)
+            var fig = PlotFactory.figure(kind: kind, table: tbl, columns: cols, theme: .modern)
             fig.name = "Graph1"
             fid = fig.id
             state.figures[fid] = fig

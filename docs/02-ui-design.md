@@ -319,7 +319,13 @@ or the row number if there is none. The footer of the popover states the mapping
 
 ## 9. Default figure style
 
-Figures are paper. The default theme, **Plain**:
+Figures are paper: the page stays white in both app appearances. New figures start with
+**Modern**: Avenir Next, slate axes, an open frame, short minor ticks, and one set of soft major
+gridlines along the value axis. Lines and symbols are slightly bolder, bar groups have more
+space between them, and area fills are lighter. Pie slices use a muted categorical palette
+with page-coloured dividers. Table plots retain the colour cues for data and error column roles.
+
+**Plain** remains available as a publication preset:
 
 | Element | Value |
 |---|---|

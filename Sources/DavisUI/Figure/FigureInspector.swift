@@ -147,15 +147,15 @@ public struct FigureInspector: View {
                 Picker(
                     "",
                     selection: Binding(
-                        get: { FigureTheme.builtins.first?.name ?? "Plain" },
+                        get: { FigureTheme.named(figure.themeName).name },
                         set: { name in
-                            guard let theme = FigureTheme.builtins.first(where: { $0.name == name }) else { return }
+                            let theme = FigureTheme.named(name)
                             _ = project.perform(String(localized: "Apply Theme")) { state in
                                 try state.applyTheme(figure: figureID, theme: theme)
                             }
                         })
                 ) {
-                    ForEach(FigureTheme.builtins, id: \.name) { theme in
+                    ForEach(FigureTheme.selectable, id: \.name) { theme in
                         Text(theme.name).tag(theme.name)
                     }
                 }

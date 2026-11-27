@@ -89,7 +89,7 @@ extension SceneBuilder {
         let colIDs = [yid] + extra
         let range = series.rows ?? (0..<table.rowCount)
         let fillColor = (series.style.fill.visible ? series.style.fill.color : series.style.line.color)
-            .withAlpha(0.25)
+            .withAlpha(series.style.fill.opacity)
         let strokeColor = series.style.line.color
         let stroke = StrokeStyle(color: strokeColor, width: series.style.line.width)
 
@@ -125,10 +125,8 @@ extension SceneBuilder {
                     shape: .path(.rect(boxRect)),
                     stroke: stroke, fill: fillColor, clip: plot))
 
-            // Median line + whiskers + caps
+            // Whiskers and caps
             var lines = ScenePath()
-            lines.move(to: CGPoint(x: cx - halfW, y: py50))
-            lines.line(to: CGPoint(x: cx + halfW, y: py50))
             lines.move(to: CGPoint(x: cx, y: py5))
             lines.line(to: CGPoint(x: cx, y: py25))
             lines.move(to: CGPoint(x: cx - capW, y: py5))
@@ -141,6 +139,14 @@ extension SceneBuilder {
                 SceneItem(
                     element: .series(layer: layerID, id: series.id),
                     shape: .path(lines),
+                    stroke: StrokeStyle(color: strokeColor, width: min(series.style.line.width, theme.errorBarWidth)),
+                    clip: plot))
+
+            let median = ScenePath.line(from: CGPoint(x: cx - halfW, y: py50), to: CGPoint(x: cx + halfW, y: py50))
+            items.append(
+                SceneItem(
+                    element: .series(layer: layerID, id: series.id),
+                    shape: .path(median),
                     stroke: stroke, clip: plot))
 
             // Mean as a small square
@@ -237,7 +243,7 @@ extension SceneBuilder {
 
     static func appendPieSeries(
         _ series: Series, layerID: UUID, data: DataProvider,
-        plot: CGRect, theme: FigureTheme, into items: inout [SceneItem]
+        plot: CGRect, background: RGBA, theme: FigureTheme, into items: inout [SceneItem]
     ) {
         let slices = PieGeometry.slices(for: series, data: data)
         guard !slices.isEmpty else { return }
@@ -245,7 +251,7 @@ extension SceneBuilder {
         let radius = min(plot.width, plot.height) * 0.42
 
         for (idx, slice) in slices.enumerated() {
-            let color = theme.seriesColors[idx % theme.seriesColors.count]
+            let color = theme.color(at: idx)
             var path = ScenePath()
             path.move(to: center)
             let steps = max(8, Int(ceil(abs(slice.sweepAngle) / 0.08)))
@@ -260,7 +266,7 @@ extension SceneBuilder {
                 SceneItem(
                     element: .point(layer: layerID, series: series.id, row: slice.row),
                     shape: .path(path),
-                    stroke: StrokeStyle(color: theme.page, width: 0.75),
+                    stroke: StrokeStyle(color: background, width: theme.lineWidth, lineJoin: .miter),
                     fill: color,
                     clip: plot))
         }

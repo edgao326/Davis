@@ -8,9 +8,12 @@ public enum PlotFactory {
         kind: SeriesKind, table: Table, columns: [UUID],
         theme: FigureTheme = .plain
     ) -> Figure {
-        var figure = Figure(id: UUID(), name: table.name)
+        var figure = theme == .plain
+            ? Figure(id: UUID(), name: table.name)
+            : Figure(id: UUID(), name: table.name, theme: theme)
         figure.layers[0].title = table.label
         figure.layers[0].series = series(kind: kind, table: table, columns: columns, theme: theme)
+        if theme == .modern, kind == .bars { figure.layers[0].applyAppearance(theme) }
         if case .columns(_, let x, let y, _, _, _) = figure.layers[0].series.first?.source {
             let yTitle = table.columns.first { $0.id == y }?.axisTitle ?? ""
             let xTitle = table.columns.first { $0.id == x }?.axisTitle ?? "Row number"
@@ -110,7 +113,8 @@ public enum PlotFactory {
         kind: SeriesKind, to series: inout Series, index: Int,
         theme: FigureTheme, role: ColumnRole, hasErrorBars: Bool
     ) {
-        let color = theme == .plain ? ColumnRolePalette.plotColor(for: role) : theme.color(at: index)
+        let usesRoleColors = theme == .plain || theme == .modern
+        let color = usesRoleColors ? ColumnRolePalette.plotColor(for: role) : theme.color(at: index)
         series.style.line = LineStyle(visible: true, color: color, width: theme.lineWidth)
         series.style.symbol.visible = true
         series.style.symbol.shape = theme.symbol(at: index)
@@ -120,7 +124,7 @@ public enum PlotFactory {
         series.style.fill = FillStyle(visible: false, color: color, opacity: theme.areaOpacity)
         series.style.errorBars.width = theme.errorBarWidth
         series.style.errorBars.cap = theme.errorBarCap
-        if hasErrorBars && theme == .plain {
+        if hasErrorBars && usesRoleColors {
             series.style.errorBars.color = ColumnRolePalette.plotColor(for: .yError)
         }
         series.style.bars.gapPercent = theme.barGapPercent
@@ -134,6 +138,10 @@ public enum PlotFactory {
         case .lineSymbol:
             series.style.line.width = theme.lineSymbolLineWidth
             series.style.symbol.size = theme.lineSymbolSize
+            if theme == .modern {
+                series.style.symbol.edge = theme.page
+                series.style.symbol.edgeWidth = theme.axisLineWidth
+            }
         case .area:
             series.style.symbol.visible = false
             series.style.fill.visible = true

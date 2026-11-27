@@ -11,7 +11,6 @@ extension SceneBuilder {
         let majorLen = CGFloat(theme.majorTickLength)
         let minorLen = CGFloat(theme.minorTickLength)
         let titleFontSize = figure.baseFontSize + 1
-        let layerTitleFontSize = figure.baseFontSize + 2
 
         // 1. Grids (drawn behind axes and data, clipped to plotRect).
         appendGrid(
@@ -73,22 +72,6 @@ extension SceneBuilder {
                 majorLen: majorLen, minorLen: minorLen,
                 titleFontSize: titleFontSize, figure: figure, layerID: layer.id,
                 drawLabels: false, into: &items)
-        }
-
-        // 6. Layer title.
-        if !layer.title.isEmpty {
-            let block = LabelMarkup.parse(
-                layer.title, font: layer.titleFont, fontSize: layerTitleFontSize, fontFamily: figure.fontFamily,
-                color: theme.ink, bold: true)
-            let y = layout.frameRect.maxY - FigureLayout.pagePadding
-            items.append(
-                SceneItem(
-                    element: .layerTitle(layer.id),
-                    shape: .text(
-                        block,
-                        anchor: CGPoint(x: plot.midX, y: y),
-                        alignment: TextAlignment(horizontal: .center, vertical: .top),
-                        angle: 0)))
         }
     }
 

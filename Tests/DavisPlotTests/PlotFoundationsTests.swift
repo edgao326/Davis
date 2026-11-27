@@ -126,6 +126,31 @@ struct PlotFoundationsTests {
         }
     }
 
+    @Test func newFiguresDrawOnlyValueGridAndPlainRemovesIt() throws {
+        var state = ProjectState()
+        let id = try state.addFigure(name: "Figure")
+
+        func gridPositions(_ figure: Figure) -> [AxisPosition] {
+            SceneBuilder.build(figure, data: state).items.compactMap {
+                if case .grid(_, let position) = $0.element { return position }
+                return nil
+            }
+        }
+
+        let modern = try #require(state.figures[id])
+        #expect(gridPositions(modern) == [.left])
+        try state.applyTheme(figure: id, theme: .plain)
+        let plain = try #require(state.figures[id])
+        let restored = try JSONDecoder().decode(Figure.self, from: JSONEncoder().encode(plain))
+        #expect(restored.themeName == FigureTheme.plain.name)
+        #expect(gridPositions(restored).isEmpty)
+
+        let tid = try state.addTable(name: "Data", rows: 2, columns: 2)
+        let table = try #require(state.tables[tid])
+        let bars = PlotFactory.figure(kind: .bars, table: table, columns: [table.columns[1].id], theme: .modern)
+        #expect(gridPositions(bars) == [.bottom])
+    }
+
     @Test func exportsPdfPngAndValidSvg() throws {
         let state = ProjectState()
         let fig = Figure(id: UUID(), name: "Figure1")

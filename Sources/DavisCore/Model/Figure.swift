@@ -351,6 +351,11 @@ public struct Layer: Codable, Equatable {
         top.visible = false
         right.visible = false
     }
+
+    public init(id: UUID, theme: FigureTheme?) {
+        self.init(id: id)
+        if let theme { applyAppearance(theme) }
+    }
 }
 
 public struct Figure: Codable, Equatable {
@@ -361,6 +366,7 @@ public struct Figure: Codable, Equatable {
     public var height = 324.0
     public var baseFontSize = 10.0
     public var fontFamily = "Helvetica Neue"
+    public var themeName: String?
     public var background = RGBA.white
     public var layers: [Layer]
     public var alignPlotAreas = true
@@ -371,5 +377,14 @@ public struct Figure: Codable, Equatable {
         self.id = id
         self.name = name
         layers = [Layer(id: UUID())]
+    }
+
+    public init(id: UUID, name: String, theme: FigureTheme) {
+        self.init(id: id, name: name)
+        themeName = theme.name
+        fontFamily = theme.fontFamily
+        baseFontSize = theme.baseFontSize
+        background = theme.page
+        layers[0].applyAppearance(theme)
     }
 }

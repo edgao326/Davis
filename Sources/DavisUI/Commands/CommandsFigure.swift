@@ -87,10 +87,7 @@ extension CommandDefinitions {
                 run: { ctx in
                     guard case .figure(let fid) = ctx.workspace.activeItem else { return }
                     _ = ctx.project.perform(String(localized: "Add Layer")) { state in
-                        guard var f = state.figures[fid] else { return }
-                        f.layers.append(Layer(id: UUID()))
-                        f.revision &+= 1
-                        state.figures[fid] = f
+                        try state.addLayer(figure: fid)
                     }
                 }))
 
@@ -152,7 +149,7 @@ extension CommandDefinitions {
         guard !colIDs.isEmpty else { return nil }
         var createdFigureID: UUID?
         _ = context.project.perform(String(localized: "New Plot")) { state in
-            let fig = PlotFactory.figure(kind: kind, table: table, columns: colIDs)
+            let fig = PlotFactory.figure(kind: kind, table: table, columns: colIDs, theme: .modern)
             let fid = try state.addFigure(name: "\(table.name) \(kind.rawValue)")
             if var created = state.figures[fid] {
                 created.layers = fig.layers

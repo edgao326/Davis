@@ -39,6 +39,22 @@ struct BarsStatsVectorsPieTests {
         #expect(abs(stats.mean - Statistics.summary(values).mean) < 1e-12)
     }
 
+    @Test func modernHistogramHasPageColoredBinDividers() throws {
+        var state = ProjectState()
+        let tid = try state.addTable(name: "Data", rows: 4, columns: 2)
+        state.tables[tid]?.columns[1].values = .number([1, 2, 3, 4])
+        let table = try #require(state.tables[tid])
+        let figure = PlotFactory.figure(kind: .histogram, table: table, columns: [table.columns[1].id], theme: .modern)
+        let dividers = SceneBuilder.build(figure, data: state).items.compactMap {
+            if case .point = $0.element { return $0.stroke }
+            return nil
+        }
+        #expect(!dividers.isEmpty)
+        #expect(dividers.allSatisfy {
+            $0.color == figure.background && $0.width == FigureTheme.modern.histogramEdgeWidth
+        })
+    }
+
     @Test func twoColumnSeriesGiveSixNonOverlappingBarsInThreeGroups() throws {
         var state = ProjectState()
         let tid = try state.addTable(name: "T", rows: 3, columns: 3)
@@ -90,5 +106,33 @@ struct BarsStatsVectorsPieTests {
         #expect(slices.count == 4)
         let sum = slices.reduce(0.0) { $0 + $1.sweepAngle }
         #expect(abs(sum - 2.0 * Double.pi) < 1e-12)
+    }
+
+    @Test func pieSliceColorsMatchTheLegendWithoutCartesianAxes() throws {
+        var state = ProjectState()
+        let id = try state.addTable(name: "Shares", rows: 3, columns: 2)
+        state.tables[id]?.columns[0].values = .number([1, 2, 3])
+        state.tables[id]?.columns[1].values = .number([10, 20, 30])
+        let table = try #require(state.tables[id])
+        var figure = PlotFactory.figure(kind: .pie, table: table, columns: [table.columns[1].id], theme: .modern)
+        figure.layers[0].legend.visible = true
+        let scene = SceneBuilder.build(figure, data: state)
+        let slices = scene.items.filter {
+            if case .point = $0.element { return true }
+            return false
+        }
+        let legendColors = scene.items.compactMap {
+            if case .legend = $0.element { return $0.fill }
+            return nil
+        }
+        #expect(slices.compactMap(\.fill) == Array(FigureTheme.modern.seriesColors.prefix(3)))
+        #expect(legendColors == slices.compactMap(\.fill))
+        #expect(slices.allSatisfy { $0.stroke?.color == figure.background })
+        #expect(!scene.items.contains {
+            switch $0.element {
+            case .axis, .grid: return true
+            default: return false
+            }
+        })
     }
 }

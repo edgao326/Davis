@@ -113,7 +113,7 @@ extension SceneBuilder {
                         shape: .path(linePath),
                         stroke: StrokeStyle(
                             color: series.style.line.color, width: series.style.line.width,
-                            dash: series.style.line.dash)))
+                            dash: series.style.line.dash, lineCap: .round)))
             }
             if hasSymbol {
                 let sym = series.style.symbol
@@ -152,7 +152,7 @@ extension SceneBuilder {
         let origin = CGPoint(x: plot.maxX - inset - boxW, y: plot.maxY - inset - boxH)
         for (idx, block) in blocks.enumerated() {
             let midY = origin.y + boxH - 2 - CGFloat(idx) * (rowH + rowGap) - rowH / 2
-            let color = theme.seriesColors[idx % theme.seriesColors.count]
+            let color = theme.color(at: idx)
             let swRect = CGRect(x: origin.x + 2, y: midY - swatch / 2, width: swatch, height: swatch)
             items.append(SceneItem(element: .legend(layer: layer.id), shape: .path(.rect(swRect)), fill: color))
             items.append(

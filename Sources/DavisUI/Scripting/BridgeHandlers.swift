@@ -131,7 +131,7 @@ enum BridgeHandlers {
             let yCol = (params["y"] as? String).flatMap { yn in tbl.columns.first { $0.name == yn } }
                 ?? tbl.columns.first(where: { $0.role == .y }) ?? tbl.columns.dropFirst().first
             guard let yCol else { throw handlerError("No Y column found") }
-            var fig = Figure(id: UUID(), name: title)
+            var fig = Figure(id: UUID(), name: title, theme: .modern)
             fig.layers[0].title = title
             let s = Series(
                 id: UUID(), label: yCol.name, kind: kind,

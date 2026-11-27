@@ -183,15 +183,19 @@ extension SceneBuilder {
 
     static func appendHistogramSeries(
         _ series: Series, layerID: UUID, data: DataProvider,
-        xMap: ScaleMap, yMap: ScaleMap, plot: CGRect, into items: inout [SceneItem]
+        xMap: ScaleMap, yMap: ScaleMap, plot: CGRect, background: RGBA, theme: FigureTheme,
+        into items: inout [SceneItem]
     ) {
         let bins = HistogramGeometry.bins(for: series, data: data)
         guard !bins.isEmpty else { return }
         let baseY = yMap.toPlot(0).map { min(plot.maxY, max(plot.minY, $0)) } ?? plot.minY
         let fillColor = (series.style.fill.visible ? series.style.fill.color : series.style.line.color)
             .withAlpha(series.style.fill.visible ? max(0.35, series.style.fill.opacity) : 0.75)
-        let stroke = StrokeStyle(
-            color: series.style.line.color, width: max(0.5, series.style.line.width))
+        let stroke = if theme == .modern && !series.style.line.visible {
+            StrokeStyle(color: background, width: theme.histogramEdgeWidth)
+        } else {
+            StrokeStyle(color: series.style.line.color, width: max(0.5, series.style.line.width))
+        }
 
         for (idx, bin) in bins.enumerated() {
             guard let px0 = xMap.toPlot(bin.left), let px1 = xMap.toPlot(bin.right),

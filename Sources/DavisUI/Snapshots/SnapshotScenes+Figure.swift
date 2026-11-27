@@ -32,7 +32,7 @@ extension SnapshotScenes {
 
         let fit = Fitting.polynomial(x: s.x, y: s.y, sigma: nil, order: 2, errorScaling: .scaled)
         let expr = "\(fit.parameters[0]) + (\(fit.parameters[1]))*x + (\(fit.parameters[2]))*x^2"
-        let theme = FigureTheme.plain
+        let theme = FigureTheme.modern
 
         let fid = (try? state.addFigure(name: "Graph1")) ?? UUID()
         let scatterID = UUID()
@@ -152,17 +152,19 @@ extension SnapshotScenes {
         _ = try? state.setValues(table: tid, column: 2, values: y2)
 
         let fid = (try? state.addFigure(name: "TwoAxes")) ?? UUID()
-        let theme = FigureTheme.plain
+        let theme = FigureTheme.modern
         if let t = state.tables[tid], var fig = state.figures[fid] {
             var s1 = Series(
                 id: UUID(), label: "Temp", kind: .line,
                 source: .columns(table: tid, x: t.columns[0].id, y: t.columns[1].id, xError: nil, yError: nil, extra: []))
             s1.style.line.color = theme.seriesColors[0]
+            s1.style.line.width = theme.lineWidth
             var s2 = Series(
                 id: UUID(), label: "Pressure", kind: .line,
                 source: .columns(table: tid, x: t.columns[0].id, y: t.columns[2].id, xError: nil, yError: nil, extra: []))
             s2.yAxis = .right
             s2.style.line.color = theme.seriesColors[1]
+            s2.style.line.width = theme.lineWidth
             fig.layers[0].bottom.title = "Time (s)"
             fig.layers[0].left.title = "Temperature (C)"
             fig.layers[0].right.visible = true
@@ -184,7 +186,7 @@ extension SnapshotScenes {
     public static func figurePanelsDocument() -> DavisDocument {
         var state = ProjectState()
         let fid = (try? state.addFigure(name: "Panels")) ?? UUID()
-        let theme = FigureTheme.plain
+        let theme = FigureTheme.modern
         let exprs = ["sin(x)", "cos(x)", "sin(2*x)*exp(-x/6)", "0.1*x^2"]
         let titles = ["(a) sin(x)", "(b) cos(x)", "(c) Damped", "(d) Quadratic"]
         if var fig = state.figures[fid] {
@@ -194,6 +196,7 @@ extension SnapshotScenes {
                     id: UUID(), label: titles[i], kind: .line,
                     source: .function(.cartesian(expression: exprs[i], from: 0, to: 10, points: 100)))
                 s.style.line.color = theme.seriesColors[i]
+                s.style.line.width = theme.lineWidth
                 fig.layers[i].title = titles[i]
                 fig.layers[i].legend.visible = false
                 fig.layers[i].series = [s]

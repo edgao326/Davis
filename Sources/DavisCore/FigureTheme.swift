@@ -51,8 +51,7 @@ public struct FigureSizePreset: Codable, Equatable {
     }
 }
 
-/// Everything UI design §9 pins down about how a figure looks. The four built-in
-/// themes differ only in the fields noted in the theme table.
+/// The figure appearance tokens shared by the native preview and exports.
 public struct FigureTheme: Codable, Equatable {
     public var name: String
     public var page = RGBA(1, 1, 1)
@@ -111,6 +110,29 @@ extension FigureTheme {
         FigureTheme(name: "Plain", seriesColors: seriesPalette, symbolCycle: symbolCycle)
     }
 
+    public static let modern: FigureTheme = {
+        var theme = plain
+        theme.name = "Modern"
+        theme.ink = hex("#344054")
+        theme.fontFamily = "Avenir Next"
+        theme.axisLineWidth = 0.65
+        theme.minorTickLength = 1
+        theme.majorGrid = LineStyle(visible: true, color: hex("#DFE5ED"), width: 0.55)
+        theme.seriesColors = [
+            "#386CBD", "#BC591C", "#167B6B", "#9B5892", "#9A711C", "#397E9D", "#626E80",
+        ].map { hex($0) }
+        theme.lineWidth = 1.55
+        theme.symbolSize = 5.5
+        theme.lineSymbolLineWidth = 1.35
+        theme.lineSymbolSize = 4.75
+        theme.barGapPercent = 28
+        theme.areaOpacity = 0.18
+        theme.legendInset = 10
+        theme.legendSample = 16
+        theme.legendRowGap = 4
+        return theme
+    }()
+
     public static var boxed: FigureTheme {
         var theme = plain
         theme.name = "Boxed"
@@ -142,6 +164,12 @@ extension FigureTheme {
 
     public static var builtins: [FigureTheme] { [.plain, .boxed, .grid, .presentation] }
 
+    public static var selectable: [FigureTheme] { [.modern] + builtins }
+
+    public static func named(_ name: String?) -> FigureTheme {
+        selectable.first { $0.name == name } ?? .plain
+    }
+
     /// The six size presets of UI design §9.
     public static var sizePresets: [FigureSizePreset] { FigureSizePreset.builtins }
 
@@ -151,5 +179,35 @@ extension FigureTheme {
 
     public func symbol(at index: Int) -> SymbolShape {
         symbolCycle[index % max(symbolCycle.count, 1)]
+    }
+}
+
+extension Layer {
+    mutating func applyAppearance(_ theme: FigureTheme) {
+        frameStyle = theme.frameStyle
+        let valueAxisOnly = theme == .modern
+        let horizontalBars = series.contains { $0.visible && $0.kind == .bars }
+        bottom.applyAppearance(theme, majorGrid: !valueAxisOnly || horizontalBars ? theme.majorGrid : nil)
+        left.applyAppearance(theme, majorGrid: !valueAxisOnly || !horizontalBars ? theme.majorGrid : nil)
+        top.applyAppearance(theme, majorGrid: valueAxisOnly ? nil : theme.majorGrid)
+        right.applyAppearance(theme, majorGrid: valueAxisOnly ? nil : theme.majorGrid)
+        bottom.visible = true
+        left.visible = true
+        top.visible = frameStyle == .boxed
+        right.visible = frameStyle == .boxed
+        top.labelsVisible = frameStyle != .boxed
+        right.labelsVisible = frameStyle != .boxed
+    }
+}
+
+extension Axis {
+    fileprivate mutating func applyAppearance(_ theme: FigureTheme, majorGrid: LineStyle?) {
+        titleFont = nil
+        tickFont = nil
+        color = theme.ink
+        lineWidth = theme.axisLineWidth
+        tickDirection = theme.tickDirection
+        self.majorGrid = majorGrid
+        minorGrid = nil
     }
 }

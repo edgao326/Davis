@@ -6,12 +6,13 @@ import UniformTypeIdentifiers
 
 extension UTType {
     public static let davisProject = UTType(exportedAs: "com.example.davis.project")
+    public static let sciprjProject = UTType(importedAs: "org.scidavis.project")
 }
 
 /// One `.davis` package on disk: a `ProjectState` plus its `WorkspaceState`
 /// (architecture §9.1, §12). The document owns the session.
 public final class DavisDocument: ReferenceFileDocument {
-    public static var readableContentTypes: [UTType] { [.davisProject] }
+    public static var readableContentTypes: [UTType] { [.davisProject, .sciprjProject] }
     public static var writableContentTypes: [UTType] { [.davisProject] }
 
     public let project: ProjectModel
@@ -20,6 +21,8 @@ public final class DavisDocument: ReferenceFileDocument {
     public weak var window: NSWindow?
     /// Set when opened via Welcome ▸ Import Data… so `ProjectWindow` opens the import sheet.
     public var pendingImportSheet: Bool = false
+    /// Set when opened via File ▸ Open… on CSV/TSV/TXT/DAT files with no open window.
+    public var pendingImportURLs: [URL] = []
     /// Set when opened via Welcome ▸ Learn or Help ▸ Tutorials to start the guide bar.
     public var activeTutorialID: String?
 
@@ -66,6 +69,8 @@ public final class DavisDocument: ReferenceFileDocument {
             }
         case .importData:
             pendingImportSheet = true
+        case .importDataURLs(let urls):
+            pendingImportURLs = urls
         case .empty, .none:
             break
         }
@@ -94,6 +99,28 @@ public final class DavisDocument: ReferenceFileDocument {
     public typealias Snapshot = [String: Data]
 
     public convenience required init(configuration: ReadConfiguration) throws {
+        let lower = (configuration.file.preferredFilename ?? "").lowercased()
+        if configuration.contentType == .sciprjProject
+            || lower.hasSuffix(".sciprj")
+            || lower.hasSuffix(".sciprj.gz")
+        {
+            guard let data = configuration.file.regularFileContents else {
+                throw CocoaError(.coderReadCorrupt)
+            }
+            let tmp = FileManager.default.temporaryDirectory
+                .appendingPathComponent(UUID().uuidString + (lower.hasSuffix(".gz") ? ".sciprj.gz" : ".sciprj"))
+            try data.write(to: tmp)
+            defer { try? FileManager.default.removeItem(at: tmp) }
+            let (loadedState, _) = try SciprjReader.read(url: tmp)
+            let model = WorkspaceModel()
+            if let firstFig = loadedState.figures.keys.first {
+                model.open(.figure(firstFig), state: loadedState)
+            } else if let firstTbl = loadedState.tables.keys.first {
+                model.open(.table(firstTbl), state: loadedState)
+            }
+            self.init(state: loadedState, workspace: model.workspaceState())
+            return
+        }
         var files: [String: Data] = [:]
         Self.collectFiles(configuration.file, into: &files)
         guard !files.isEmpty else {

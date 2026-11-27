@@ -130,13 +130,15 @@ public struct SidebarView: View {
                 Image(systemName: "plus")
                     .font(.system(size: DS.Fonts.icon))
                     .foregroundStyle(DS.secondaryLabel)
+                    .frame(width: DS.Size.statusBar, height: DS.Size.statusBar)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .help(String(localized: "New item"))
             Spacer()
         }
-        .padding(.horizontal, DS.Space.m)
-        .padding(.vertical, DS.Space.s)
+        .padding(.horizontal, DS.Space.s)
+        .frame(height: DS.Size.statusBar)
         .overlay(alignment: .top) { Rectangle().fill(DS.separator).frame(height: 1) }
     }
 }

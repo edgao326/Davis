@@ -48,6 +48,19 @@
             <key>LSItemContentTypes</key>
             <array>
                 <string>org.scidavis.project</string>
+                <string>org.gnu.gnu-zip-archive</string>
+            </array>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Delimited Data</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>public.comma-separated-values-text</string>
+                <string>public.tab-separated-values-text</string>
+                <string>public.plain-text</string>
             </array>
         </dict>
     </array>

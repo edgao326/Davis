@@ -31,7 +31,7 @@ public struct FigureBreadcrumb: View {
             }
             Spacer()
         }
-        .padding(.horizontal, DS.Space.m)
+        .padding(.horizontal, DS.Space.l)
         .frame(height: DS.Size.statusBar)
         .background(DS.windowBackground)
         .overlay(alignment: .bottom) {

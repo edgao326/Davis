@@ -164,36 +164,37 @@ public struct FigureInspector: View {
             }
 
             LabeledRow(String(localized: "Font")) {
-                HStack(spacing: DS.Space.xs) {
-                    TextField(
-                        "",
-                        text: Binding(
-                            get: { figure.fontFamily },
-                            set: { fam in
-                                _ = project.perform(String(localized: "Change Font"), coalesce: "fig-font") { s in
-                                    guard var f = s.figures[figureID] else { return }
-                                    f.fontFamily = fam
-                                    f.revision &+= 1
-                                    s.figures[figureID] = f
-                                }
-                            }))
-                        .textFieldStyle(.roundedBorder)
-                        .controlSize(.small)
-                    Stepper(
-                        "\(Int(figure.baseFontSize)) pt",
-                        value: Binding(
-                            get: { figure.baseFontSize },
-                            set: { sz in
-                                _ = project.perform(String(localized: "Change Font Size"), coalesce: "fig-fsize") { s in
-                                    guard var f = s.figures[figureID] else { return }
-                                    f.baseFontSize = max(6, min(36, sz))
-                                    f.revision &+= 1
-                                    s.figures[figureID] = f
-                                }
-                            }),
-                        in: 6...36)
-                        .controlSize(.small)
-                }
+                TextField(
+                    "",
+                    text: Binding(
+                        get: { figure.fontFamily },
+                        set: { fam in
+                            _ = project.perform(String(localized: "Change Font"), coalesce: "fig-font") { s in
+                                guard var f = s.figures[figureID] else { return }
+                                f.fontFamily = fam
+                                f.revision &+= 1
+                                s.figures[figureID] = f
+                            }
+                        }))
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+            }
+
+            LabeledRow(String(localized: "Font size")) {
+                Stepper(
+                    "\(Int(figure.baseFontSize)) pt",
+                    value: Binding(
+                        get: { figure.baseFontSize },
+                        set: { sz in
+                            _ = project.perform(String(localized: "Change Font Size"), coalesce: "fig-fsize") { s in
+                                guard var f = s.figures[figureID] else { return }
+                                f.baseFontSize = max(6, min(36, sz))
+                                f.revision &+= 1
+                                s.figures[figureID] = f
+                            }
+                        }),
+                    in: 6...36)
+                    .controlSize(.small)
             }
         }
 

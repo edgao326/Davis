@@ -76,7 +76,8 @@ extension CommandDefinitions {
                 section: 1, needsContext: false,
                 isEnabled: { _ in .enabled },
                 run: { _ in
-                    NSDocumentController.shared.openDocument(nil)
+                    CommandHelpers.openAnyFile(
+                        workspace: CommandRunner.contextProvider()?.workspace)
                 }))
         for sample in SampleCatalog.all {
             let sid = sample.id

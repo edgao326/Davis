@@ -79,13 +79,20 @@ public struct StatusBar: View {
             return "\(matrix.rows) × \(matrix.columns)"
         case .note(let id):
             let count = project.state.notes[id]?.text.count ?? 0
-            return String(localized: "\(count) characters")
+            return count == 1
+                ? String(localized: "1 character")
+                : String(localized: "\(count) characters")
         case .figure(let id):
             guard let figure = project.state.figures[id] else { return "" }
-            return String(localized: "\(figure.layers.count) layers")
+            let n = figure.layers.count
+            return n == 1
+                ? String(localized: "1 layer")
+                : String(localized: "\(n) layers")
         case .folder(let id):
             let count = project.state.folders[id]?.children.count ?? 0
-            return String(localized: "\(count) items")
+            return count == 1
+                ? String(localized: "1 item")
+                : String(localized: "\(count) items")
         }
     }
 }

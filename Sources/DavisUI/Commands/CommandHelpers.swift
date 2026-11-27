@@ -1,10 +1,64 @@
 import AppKit
 import DavisCore
 import DavisIO
+import UniformTypeIdentifiers
 
-/// Shared actions behind the File commands: text import (open panel +
+/// Shared actions behind the File commands: unified open, text import (open panel +
 /// `ImportSheet`) and table/results export (save panel + `TextExporter`).
 public enum CommandHelpers {
+    /// Allowed content types for File ▸ Open… — matches SciDAVis plus `.davis`.
+    public static var openableContentTypes: [UTType] {
+        var types: [UTType] = [
+            .davisProject, .sciprjProject, .gzip,
+            .commaSeparatedText, .tabSeparatedText, .plainText,
+        ]
+        if let dat = UTType(filenameExtension: "dat") { types.append(dat) }
+        return types
+    }
+
+    /// Unified File ▸ Open… accepting `.davis`, `.sciprj`/`.sciprj.gz`, and tabular text files.
+    public static func openAnyFile(workspace: WorkspaceModel?) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = openableContentTypes
+        panel.allowsOtherFileTypes = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = true
+        panel.title = String(localized: "Open")
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        routeOpenedURLs(panel.urls, workspace: workspace)
+    }
+
+    /// Routes opened or dropped file URLs to the matching Davis loader.
+    public static func routeOpenedURLs(_ urls: [URL], workspace: WorkspaceModel?) {
+        var textURLs: [URL] = []
+        for url in urls {
+            let lower = url.lastPathComponent.lowercased()
+            if lower.hasSuffix(".davis") {
+                NSDocumentController.shared.openDocument(
+                    withContentsOf: url, display: true) { _, _, _ in }
+            } else if lower.hasSuffix(".sciprj") || lower.hasSuffix(".sciprj.gz") {
+                do {
+                    _ = try SciprjReader.read(url: url)
+                    LaunchCoordinator.shared.openLegacyProject(url)
+                } catch {
+                    let alert = NSAlert()
+                    alert.messageText = String(localized: "Could Not Import Project")
+                    alert.informativeText = error.localizedDescription
+                    alert.runModal()
+                }
+            } else {
+                textURLs.append(url)
+            }
+        }
+        if !textURLs.isEmpty {
+            if let workspace {
+                presentImport(urls: textURLs, workspace: workspace)
+            } else {
+                LaunchCoordinator.shared.openImportData(urls: textURLs)
+            }
+        }
+    }
+
     /// Opens a file panel and presents `ImportSheet` for the chosen files.
     public static func importData(_ ctx: CommandContext) {
         let panel = NSOpenPanel()
@@ -62,7 +116,7 @@ public enum CommandHelpers {
             }
         }
         group.notify(queue: .main) {
-            presentImport(urls: urls, workspace: workspace)
+            routeOpenedURLs(urls, workspace: workspace)
         }
         return true
     }

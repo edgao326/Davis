@@ -7,6 +7,7 @@ public enum LaunchRequest: Equatable {
     case empty
     case sample(String)
     case importData
+    case importDataURLs([URL])
     case tutorial(String)
     case legacyProject(URL)
 }
@@ -46,6 +47,11 @@ public final class LaunchCoordinator {
         NSDocumentController.shared.newDocument(nil)
     }
 
+    public func openImportData(urls: [URL]) {
+        pendingRequest = .importDataURLs(urls)
+        NSDocumentController.shared.newDocument(nil)
+    }
+
     public func startTutorial(id: String) {
         pendingRequest = .tutorial(id)
         NSDocumentController.shared.newDocument(nil)
@@ -57,7 +63,7 @@ public final class LaunchCoordinator {
     }
 
     public func openExisting() {
-        NSDocumentController.shared.openDocument(nil)
+        CommandHelpers.openAnyFile(workspace: nil)
     }
 
     public func openRecent(_ url: URL) {

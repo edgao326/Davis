@@ -34,7 +34,7 @@ public enum PlotFactory {
                     xError: errors.x?.id, yError: errors.y?.id, extra: []))
             applyStyle(
                 kind: kind, to: &series, index: columns.firstIndex(of: id) ?? 0,
-                theme: theme, hasErrorBars: errors.x != nil || errors.y != nil)
+                theme: theme, role: column.role, hasErrorBars: errors.x != nil || errors.y != nil)
             return series
         }
     }
@@ -84,9 +84,9 @@ public enum PlotFactory {
 
     private static func applyStyle(
         kind: SeriesKind, to series: inout Series, index: Int,
-        theme: FigureTheme, hasErrorBars: Bool
+        theme: FigureTheme, role: ColumnRole, hasErrorBars: Bool
     ) {
-        let color = theme.color(at: index)
+        let color = theme == .plain ? ColumnRolePalette.plotColor(for: role) : theme.color(at: index)
         series.style.line = LineStyle(visible: true, color: color, width: theme.lineWidth)
         series.style.symbol.visible = true
         series.style.symbol.shape = theme.symbol(at: index)
@@ -96,7 +96,9 @@ public enum PlotFactory {
         series.style.fill = FillStyle(visible: false, color: color, opacity: theme.areaOpacity)
         series.style.errorBars.width = theme.errorBarWidth
         series.style.errorBars.cap = theme.errorBarCap
-        series.style.errorBars.color = nil
+        if hasErrorBars && theme == .plain {
+            series.style.errorBars.color = ColumnRolePalette.plotColor(for: .yError)
+        }
         series.style.bars.gapPercent = theme.barGapPercent
         series.style.colorMap.name = theme.colorMap
 

@@ -136,23 +136,15 @@ public enum DS {
         public static var gridLine: NSColor { nsPair(0xE3E3E3, 0x38383A) }
         public static var gridHeaderFill: NSColor { nsPair(0xF5F5F5, 0x2A2A2C) }
         public static var gridReadOnlyFill: NSColor { nsPair(0xFAFAFA, 0x232325) }
-        public static var roleX: NSColor { nsPair(0x4F7396, 0x8FB0CC) }
-        public static var roleY: NSColor { nsPair(0x6B6B6B, 0xA0A0A0) }
-        public static var roleZ: NSColor { nsPair(0x75659A, 0xA99BD0) }
-        public static var roleError: NSColor { nsPair(0x94753F, 0xC9A86C) }
-        public static var roleLabel: NSColor { nsPair(0x4F8560, 0x8FBF9A) }
         public static var gridSelectionFill: NSColor {
             .controlAccentColor.withAlphaComponent(0.14)
         }
 
         public static func roleColor(_ role: ColumnRoleKind) -> NSColor {
-            switch role {
-            case .x: return roleX
-            case .y, .none: return roleY
-            case .z: return roleZ
-            case .xError, .yError: return roleError
-            case .label: return roleLabel
-            }
+            let columnRole = ColumnRole(rawValue: role.rawValue) ?? .none
+            return nsPair(
+                ColumnRolePalette.hex(for: columnRole),
+                ColumnRolePalette.hex(for: columnRole, dark: true))
         }
     }
 
@@ -175,11 +167,6 @@ public enum DS {
     public static let gridHeaderFill = pair(0xF5F5F5, 0x2A2A2C)
     public static let gridReadOnlyFill = pair(0xFAFAFA, 0x232325)
     public static let canvasBackdrop = pair(0xECECEC, 0x1C1C1E)
-    public static let roleX = pair(0x4F7396, 0x8FB0CC)
-    public static let roleY = pair(0x6B6B6B, 0xA0A0A0)
-    public static let roleZ = pair(0x75659A, 0xA99BD0)
-    public static let roleError = pair(0x94753F, 0xC9A86C)
-    public static let roleLabel = pair(0x4F8560, 0x8FBF9A)
 
     /// Selected range: the accent at 14 % (light) / 24 % (dark).
     public static var gridSelectionFill: Color {
@@ -197,12 +184,6 @@ public enum DS {
     }
 
     public static func roleColor(_ role: ColumnRole) -> Color {
-        switch role {
-        case .x: return roleX
-        case .y, .none: return roleY
-        case .z: return roleZ
-        case .xError, .yError: return roleError
-        case .label: return roleLabel
-        }
+        pair(ColumnRolePalette.hex(for: role), ColumnRolePalette.hex(for: role, dark: true))
     }
 }

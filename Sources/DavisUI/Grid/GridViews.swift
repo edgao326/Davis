@@ -88,7 +88,8 @@ final class GridHeaderView: NSView {
         // Right separator.
         DS.NSColors.gridLine.setStroke()
         let sep = NSBezierPath()
-        sep.move(to: CGPoint(x: rect.maxX - 0.5, y: rect.minY))
+        sep.move(to: CGPoint(
+            x: rect.maxX - 0.5, y: rect.minY + (source.isCompactHeader ? 0 : DS.Size.roleBar)))
         sep.line(to: CGPoint(x: rect.maxX - 0.5, y: rect.maxY))
         sep.lineWidth = 1
         sep.stroke()

@@ -27,7 +27,7 @@ public struct GridColumnHeader: Equatable {
 
 /// The role groups the header bar is tinted by (mirrors `ColumnRole` so the
 /// grid stays free of table logic).
-public enum ColumnRoleKind: Equatable {
+public enum ColumnRoleKind: String, Equatable {
     case x, y, z, xError, yError, label, none
 }
 

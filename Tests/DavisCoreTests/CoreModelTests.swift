@@ -329,9 +329,9 @@ private func roleTable(_ p: inout ProjectState) throws -> (UUID, [UUID]) {
     #expect(series[0].style.symbol.visible == true)
     #expect(series[0].style.errorBars.plus && series[0].style.errorBars.minus)
     #expect(!series[1].style.errorBars.plus)
-    // Colour and symbol cycling.
-    #expect(series[0].style.symbol.fill.hex == "#0072B2FF")
-    #expect(series[1].style.symbol.fill.hex == "#D55E00FF")
+    #expect(series[0].style.symbol.fill == ColumnRolePalette.plotColor(for: .y))
+    #expect(series[1].style.symbol.fill == ColumnRolePalette.plotColor(for: .y))
+    #expect(series[0].style.errorBars.color == ColumnRolePalette.plotColor(for: .yError))
     #expect(series[0].style.symbol.shape == .circle)
     #expect(series[1].style.symbol.shape == .square)
     // Mapping sentence.

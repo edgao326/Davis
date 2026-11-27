@@ -233,7 +233,8 @@ public struct ProjectWindow: View {
             ) {
                 PlotGalleryView(
                     table: activeTableForPlot,
-                    selectedColumns: workspace.tableSelection?.selectedColumnIndices ?? []
+                    selectedColumns: workspace.tableSelection?.selectedColumnIndices ?? [],
+                    onDecayFit: CommandDefinitions.canPlotAndFitDecay(context) ? plotAndFitDecay : nil
                 ) { kind in
                     workspace.plotGalleryPresented = false
                     CommandDefinitions.createPlotFromActiveTable(kind: kind, context: context)
@@ -324,6 +325,11 @@ public struct ProjectWindow: View {
             return project.state.tables[tid]
         }
         return project.state.tables.values.first
+    }
+
+    private func plotAndFitDecay() {
+        workspace.plotGalleryPresented = false
+        CommandDefinitions.plotAndFitDecay(context)
     }
 
     private func disabledReason(_ availability: CommandAvailability) -> String? {

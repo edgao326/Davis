@@ -115,15 +115,41 @@ extension CommandDefinitions {
     }
 
     public static func createPlotFromActiveTable(kind: SeriesKind, context: CommandContext) {
+        _ = openPlotFromActiveTable(kind: kind, context: context)
+    }
+
+    static func canPlotAndFitDecay(_ context: CommandContext) -> Bool {
+        guard case .table(let id) = context.workspace.activeItem,
+            let table = context.project.state.tables[id],
+            let indices = context.workspace.tableSelection?.selectedColumnIndices,
+            indices.count == 2, indices.allSatisfy(table.columns.indices.contains),
+            let x = indices.first(where: { table.columns[$0].role == .x }),
+            let y = indices.first(where: { table.columns[$0].role == .y }),
+            case .number = table.columns[x].values,
+            case .number = table.columns[y].values
+        else { return false }
+        return PlotFactory.xColumn(for: y, in: table)?.id == table.columns[x].id
+    }
+
+    static func plotAndFitDecay(_ context: CommandContext) {
+        guard canPlotAndFitDecay(context),
+            let id = openPlotFromActiveTable(kind: .scatter, context: context)
+        else { return }
+        context.workspace.figureSelection = .figure
+        guard context.workspace.activeItem == .figure(id) else { return }
+        runQuickFit(model: .expDecay(order: 1), context: context)
+    }
+
+    private static func openPlotFromActiveTable(kind: SeriesKind, context: CommandContext) -> UUID? {
         guard case .table(let tid) = context.workspace.activeItem,
             let table = context.project.state.tables[tid]
-        else { return }
+        else { return nil }
         let indices = context.workspace.tableSelection?.selectedColumnIndices ?? []
         let colIDs: [UUID] =
             indices.isEmpty
             ? table.columns.filter { $0.role == .y }.map(\.id)
             : indices.compactMap { table.columns.indices.contains($0) ? table.columns[$0].id : nil }
-        guard !colIDs.isEmpty else { return }
+        guard !colIDs.isEmpty else { return nil }
         var createdFigureID: UUID?
         _ = context.project.perform(String(localized: "New Plot")) { state in
             let fig = PlotFactory.figure(kind: kind, table: table, columns: colIDs)
@@ -138,5 +164,6 @@ extension CommandDefinitions {
         if let fid = createdFigureID {
             context.workspace.openInSplit(.figure(fid), state: context.project.state)
         }
+        return createdFigureID
     }
 }

@@ -6,12 +6,15 @@ public struct PlotGalleryView: View {
     public let table: DavisCore.Table?
     public let selectedColumns: [Int]
     public let onPick: (SeriesKind) -> Void
+    let onDecayFit: (() -> Void)?
 
     public init(
-        table: DavisCore.Table?, selectedColumns: [Int], onPick: @escaping (SeriesKind) -> Void
+        table: DavisCore.Table?, selectedColumns: [Int], onDecayFit: (() -> Void)? = nil,
+        onPick: @escaping (SeriesKind) -> Void
     ) {
         self.table = table
         self.selectedColumns = selectedColumns
+        self.onDecayFit = onDecayFit
         self.onPick = onPick
     }
 
@@ -48,6 +51,11 @@ public struct PlotGalleryView: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.m) {
+            if let onDecayFit {
+                Button(action: onDecayFit) {
+                    Label(String(localized: "Scatter + Exponential Decay Fit"), systemImage: "waveform.path")
+                }
+            }
             ForEach(Self.sections, id: \.0) { sectionTitle, items in
                 VStack(alignment: .leading, spacing: DS.Space.xs) {
                     Text(sectionTitle)

@@ -1,8 +1,10 @@
 import DavisCore
 import DavisNumerics
-import DavisUI
+import DavisPlot
 import Foundation
 import Testing
+
+@testable import DavisUI
 
 @Suite("AnalysisUITests")
 struct AnalysisUITests {
@@ -139,5 +141,47 @@ struct AnalysisUITests {
         #expect(abs(result.parameters[3].value - 1.5) < 0.15)
         // Curve added to figure
         #expect((project.state.figures[fid]?.layers[0].series.count ?? 0) == 2)
+    }
+
+    @Test func decayShortcutPlotsTheSelectedColumnsAndFitsWithLinkedErrors() throws {
+        let sample = try #require(SampleBuilder.build(id: "exponential-decay"))
+        var state = sample.state
+        let table = try #require(state.tables.values.first { $0.name == "Decay" })
+        let errorIndex = table.columns.count
+        let errorID = try state.addColumn(table: table.id, name: "yErr")
+        try state.setColumnRole(table: table.id, column: errorIndex, role: .yError)
+        try state.setColumnErrorTarget(table: table.id, column: errorIndex, target: table.columns[1].id)
+        let errors = (0..<table.rowCount).map { 0.15 + 0.025 * Double($0 % 5) }
+        try state.setValues(table: table.id, column: errorIndex, values: errors)
+
+        let document = DavisDocument(state: state, workspace: WorkspaceState())
+        let workspace = document.workspace
+        workspace.open(.table(table.id), state: state)
+        let context = CommandContext(project: document.project, workspace: workspace, window: nil)
+        #expect(!CommandDefinitions.canPlotAndFitDecay(context))
+        workspace.tableSelection = .columns([0, 1], active: 1)
+        #expect(CommandDefinitions.canPlotAndFitDecay(context))
+        CommandDefinitions.plotAndFitDecay(context)
+
+        let item = try #require(workspace.activeItem)
+        let figure = try #require(document.project.state.figures[item.id])
+        let layer = try #require(figure.layers.first)
+        #expect(layer.bottom.title == "t")
+        #expect(layer.left.title == "signal")
+        #expect(layer.series.map(\.kind) == [.scatter, .line])
+        let scatter = try #require(layer.series.first)
+        #expect(SeriesGeometry.extractXY(scatter, data: document.project.state).compactMap { $0?.yErr } == errors)
+
+        let draft = try #require(workspace.analysisDraft)
+        guard case .fit(let fit) = draft.spec else {
+            Issue.record("Expected an exponential fit")
+            return
+        }
+        #expect(fit.input.yError == errorID)
+        #expect(fit.weighting == .yError)
+        let result = try #require(draft.lastResult)
+        #expect(result.parameters.count == 3)
+        #expect(result.parameters.allSatisfy { $0.value.isFinite && $0.error.isFinite && $0.error > 0 })
+        #expect(workspace.inspectorVisible && workspace.inspectorTab == "Analysis")
     }
 }

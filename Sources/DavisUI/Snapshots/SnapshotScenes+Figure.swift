@@ -130,7 +130,8 @@ extension SnapshotScenes {
         _ = try? state.setColumnRole(table: tid, column: 2, role: .xError)
         _ = try? state.setColumnName(table: tid, column: 3, name: "dy")
         _ = try? state.setColumnRole(table: tid, column: 3, role: .yError)
-        return PlotGalleryView(table: state.tables[tid], selectedColumns: [1], onPick: { _ in })
+        return PlotGalleryView(
+            table: state.tables[tid], selectedColumns: [0, 1], onDecayFit: {}, onPick: { _ in })
     }
 
     /// `figure-two-axes`: sample 2 style figure with four axes (left + right Y scales).

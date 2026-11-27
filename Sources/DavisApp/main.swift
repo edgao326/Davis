@@ -83,13 +83,13 @@ func capturePNG(of view: NSView, to url: URL) -> Bool {
     }
 }
 
-/// `--snapshot <dir> [--scene <name>]`: off-screen window renders of the named
+/// `--snapshot <dir> [--scene <name>]`: window-server captures of the named
 /// scenes in light and dark, captured from the window frame so the title bar
 /// and toolbar are included.
 func snapshot(dir: URL, sceneName: String?) -> Never {
     StandInEditors.register()
     let app = NSApplication.shared
-    app.setActivationPolicy(.accessory)
+    app.setActivationPolicy(.regular)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
     let names = sceneName.map { [$0] } ?? SnapshotScenes.names
@@ -111,6 +111,9 @@ func snapshot(dir: URL, sceneName: String?) -> Never {
             let hosting = NSHostingView(rootView: view)
             hosting.frame = NSRect(x: 0, y: 0, width: size.width, height: size.height)
             window.contentView = hosting
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+            app.activate(ignoringOtherApps: true)
             window.layoutIfNeeded()
             hosting.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
@@ -122,10 +125,20 @@ func snapshot(dir: URL, sceneName: String?) -> Never {
             window.layoutIfNeeded()
             window.displayIfNeeded()
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.4))
-            let target = hosting.superview ?? hosting
-            _ = capturePNG(
-                of: target,
-                to: dir.appendingPathComponent("\(name)\(suffix).png"))
+            // Window-server capture includes native materials and hosted inspector
+            // layers, which NSView.cacheDisplay cannot composite correctly.
+            let output = dir.appendingPathComponent("\(name)\(suffix).png")
+            let capture = Process()
+            capture.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+            capture.arguments = ["-x", "-o", "-l", "\(window.windowNumber)", output.path]
+            do {
+                try capture.run()
+                capture.waitUntilExit()
+                guard capture.terminationStatus == 0 else { fail("snapshot: capture failed for \(name)") }
+                print("wrote \(output.path)")
+            } catch {
+                fail("snapshot: \(error)")
+            }
             window.orderOut(nil)
         }
     }

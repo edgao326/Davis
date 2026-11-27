@@ -198,38 +198,36 @@ private struct FiguresSettingsPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.l) {
             settingsRow(String(localized: "Default theme")) {
-                Picker("", selection: $settings.defaultFigureTheme) {
+                Picker(String(localized: "Default theme"), selection: $settings.defaultFigureTheme) {
                     ForEach(FigureTheme.builtins, id: \.name) { theme in
                         Text(theme.name).tag(theme.name)
                     }
                 }
                 .labelsHidden()
                 .controlSize(.small)
-                .frame(width: 160)
+                .frame(width: DS.Size.mediumPicker)
             }
 
             settingsRow(String(localized: "Default size")) {
-                Picker("", selection: $settings.defaultFigureSizePreset) {
-                    Text(String(localized: "Default (432 × 324 pt)")).tag("defaultSize")
-                    Text(String(localized: "Single column")).tag("singleColumn")
-                    Text(String(localized: "Double column")).tag("doubleColumn")
-                    Text(String(localized: "Presentation")).tag("presentation")
-                    Text(String(localized: "Square")).tag("square")
+                Picker(String(localized: "Default size"), selection: $settings.defaultFigureSizePreset) {
+                    ForEach(FigureSizePreset.builtins, id: \.name) { preset in
+                        Text(preset.name.localizedCapitalized).tag(preset.name)
+                    }
                 }
                 .labelsHidden()
                 .controlSize(.small)
-                .frame(width: 180)
+                .frame(width: DS.Size.widePicker)
             }
 
             settingsRow(String(localized: "PNG export DPI")) {
-                Picker("", selection: $settings.defaultExportDPI) {
+                Picker(String(localized: "PNG export DPI"), selection: $settings.defaultExportDPI) {
                     Text("150 dpi").tag(150)
                     Text("300 dpi").tag(300)
                     Text("600 dpi").tag(600)
                 }
                 .labelsHidden()
                 .controlSize(.small)
-                .frame(width: 120)
+                .frame(width: DS.Size.shortPicker)
             }
 
             Spacer()
@@ -245,32 +243,38 @@ private struct FittingSettingsPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.l) {
             settingsRow(String(localized: "Algorithm")) {
-                Picker("", selection: $settings.defaultFitAlgorithm) {
+                Picker(String(localized: "Algorithm"), selection: $settings.defaultFitAlgorithm) {
                     Text(String(localized: "Scaled L-M")).tag("scaledLM")
                     Text(String(localized: "Unscaled L-M")).tag("unscaledLM")
                     Text(String(localized: "Nelder-Mead")).tag("nelderMead")
                 }
                 .labelsHidden()
                 .controlSize(.small)
-                .frame(width: 160)
+                .frame(width: DS.Size.mediumPicker)
             }
             settingsRow(String(localized: "Tolerance")) {
-                TextField("", value: $settings.defaultFitTolerance, format: .number)
+                TextField(String(localized: "Tolerance"), value: $settings.defaultFitTolerance, format: .number)
                     .textFieldStyle(.roundedBorder)
                     .controlSize(.small)
-                    .frame(width: 100)
+                    .font(DS.Fonts.data)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: DS.Size.numericField)
             }
             settingsRow(String(localized: "Max iterations")) {
-                TextField("", value: $settings.defaultFitMaxIterations, format: .number)
+                TextField(String(localized: "Maximum iterations"), value: $settings.defaultFitMaxIterations, format: .number)
                     .textFieldStyle(.roundedBorder)
                     .controlSize(.small)
-                    .frame(width: 100)
+                    .font(DS.Fonts.data)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: DS.Size.numericField)
             }
             settingsRow(String(localized: "Curve points")) {
-                TextField("", value: $settings.defaultFitCurvePoints, format: .number)
+                TextField(String(localized: "Curve points"), value: $settings.defaultFitCurvePoints, format: .number)
                     .textFieldStyle(.roundedBorder)
                     .controlSize(.small)
-                    .frame(width: 100)
+                    .font(DS.Fonts.data)
+                    .multilineTextAlignment(.trailing)
+                    .frame(width: DS.Size.numericField)
             }
             Spacer()
         }

@@ -68,6 +68,8 @@ public struct AnalysisTab: View {
 
             footerBlock(draft)
         }
+        .toggleStyle(.checkbox)
+        .controlSize(.small)
         .onChange(of: draft.spec) { _, _ in
             schedulePreview(draft)
         }
@@ -247,7 +249,7 @@ public struct AnalysisTab: View {
             if let err = draft.lastError {
                 Text(err)
                     .font(DS.Fonts.status)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(DS.systemRed)
             } else if let res = draft.lastResult {
                 let statsText = res.statistics.sorted(by: { $0.key < $1.key }).map { stat in
                     "\(stat.key) \(String(format: "%.5g", stat.value).replacingOccurrences(of: "-", with: "\u{2212}"))"

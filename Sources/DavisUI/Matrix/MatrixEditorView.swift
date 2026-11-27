@@ -40,7 +40,7 @@ public struct MatrixEditorView: View {
         let _ = project.revision
         VStack(spacing: 0) {
             HStack(spacing: DS.Space.m) {
-                Picker("", selection: $mode) {
+                Picker(String(localized: "Matrix display"), selection: $mode) {
                     ForEach(MatrixDisplayMode.allCases, id: \.self) { m in
                         Text(m.rawValue).tag(m)
                     }
@@ -48,7 +48,7 @@ public struct MatrixEditorView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .controlSize(.small)
-                .frame(width: 130)
+                .frame(width: DS.Size.compactPicker)
 
                 if mode == .image {
                     Picker("Colour map", selection: $colorMapName) {
@@ -57,7 +57,7 @@ public struct MatrixEditorView: View {
                         }
                     }
                     .controlSize(.small)
-                    .frame(width: 160)
+                    .frame(width: DS.Size.mediumPicker)
                 }
                 Spacer()
             }

@@ -28,11 +28,13 @@ public struct InspectorSection<Content: View>: View {
                             .foregroundStyle(DS.secondaryLabel)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "Open in Handbook"))
                     .help(String(localized: "Open in Handbook"))
                 }
             }
             VStack(spacing: DS.Space.xxs) { content() }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, DS.Space.l)
         .padding(.bottom, DS.Space.m)
     }

@@ -26,13 +26,13 @@ struct FitParameterTable: View {
             // Column headers
             HStack(spacing: DS.Space.xs) {
                 Text(String(localized: "Parameter"))
-                    .frame(width: 56, alignment: .leading)
+                    .frame(width: DS.Size.parameterName, alignment: .leading)
                 Text(String(localized: "Value"))
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 Text(String(localized: "Fixed"))
-                    .frame(width: 34, alignment: .center)
+                    .frame(width: DS.Size.parameterFixed, alignment: .center)
                 Text(String(localized: "± Error"))
-                    .frame(width: 56, alignment: .trailing)
+                    .frame(width: DS.Size.parameterName, alignment: .trailing)
             }
             .font(DS.Fonts.dataMeta)
             .foregroundStyle(DS.secondaryLabel)
@@ -90,7 +90,7 @@ struct FitParameterTable: View {
         return HStack(spacing: DS.Space.xs) {
             Text(name)
                 .font(DS.Fonts.status)
-                .frame(width: 56, alignment: .leading)
+                .frame(width: DS.Size.parameterName, alignment: .leading)
                 .lineLimit(1)
 
             TextField(
@@ -122,13 +122,16 @@ struct FitParameterTable: View {
                     })
             )
             .labelsHidden()
+            .toggleStyle(.checkbox)
+            .accessibilityLabel(String(localized: "Fix parameter \(name)"))
+            .help(String(localized: "Keep \(name) fixed while fitting"))
             .controlSize(.small)
-            .frame(width: 34)
+            .frame(width: DS.Size.parameterFixed)
 
             Text(fittedErr.map { formatSig($0) } ?? "—")
                 .font(DS.Fonts.status)
                 .foregroundStyle(DS.secondaryLabel)
-                .frame(width: 56, alignment: .trailing)
+                .frame(width: DS.Size.parameterName, alignment: .trailing)
         }
     }
 

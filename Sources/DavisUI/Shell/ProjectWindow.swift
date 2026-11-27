@@ -47,7 +47,7 @@ public struct ProjectWindow: View {
                     onNew: { run("file.newTable") }
                 )
                 .navigationSplitViewColumnWidth(
-                    min: 180, ideal: 220, max: 320)
+                    min: DS.Size.sidebarMin, ideal: DS.Size.sidebar, max: DS.Size.sidebarMax)
             },
             detail: {
                 VStack(spacing: 0) {
@@ -71,7 +71,8 @@ public struct ProjectWindow: View {
         )
         .inspector(isPresented: inspectorVisible) {
             InspectorHost(workspace: workspace, project: project)
-                .inspectorColumnWidth(min: 260, ideal: 280, max: 360)
+                .inspectorColumnWidth(
+                    min: DS.Size.inspectorMin, ideal: DS.Size.inspector, max: DS.Size.inspectorMax)
         }
         .overlay(alignment: .top) {
             if palettePresented {
@@ -79,7 +80,7 @@ public struct ProjectWindow: View {
                     presented: $palettePresented,
                     context: context, query: paletteQuery
                 )
-                .padding(.top, 60)
+                .padding(.top, DS.Size.paletteTop)
             }
         }
         .sheet(item: importBinding) { model in
@@ -181,7 +182,7 @@ public struct ProjectWindow: View {
     /// Export, Quick Actions, inspector toggle (UI §4).
     /// `NavigationSplitView` supplies the native leading sidebar toggle button.
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItemGroup {
+        ToolbarItemGroup(placement: .primaryAction) {
             Menu {
                 ForEach(
                     CommandRegistry.standard.menuItems("File")
@@ -192,6 +193,7 @@ public struct ProjectWindow: View {
             } label: {
                 Label(String(localized: "New"), systemImage: "plus")
             }
+            .help(String(localized: "New Item"))
             Button {
                 run("file.importData")
             } label: {
@@ -227,7 +229,8 @@ public struct ProjectWindow: View {
             }
             .help(String(localized: "Analyze"))
         }
-        ToolbarItem(placement: .principal) {
+        if case .figure = workspace.activeItem {
+          ToolbarItem(placement: .primaryAction) {
             Picker(
                 String(localized: "Tool"),
                 selection: Binding(
@@ -235,13 +238,16 @@ public struct ProjectWindow: View {
                     set: { workspace.activeTool = $0 })
             ) {
                 ForEach(CanvasToolKind.toolbarTools) { tool in
-                    Image(systemName: tool.symbol)
+                    Label(tool.title, systemImage: tool.symbol)
                         .help(tool.title)
                         .tag(tool)
                 }
             }
             .pickerStyle(.segmented)
+            .labelStyle(.iconOnly)
             .labelsHidden()
+            .help(String(localized: "Figure Tools"))
+          }
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Menu {
@@ -256,12 +262,13 @@ public struct ProjectWindow: View {
                     String(localized: "Export"),
                     systemImage: "square.and.arrow.up")
             }
+            .help(String(localized: "Export…"))
             Button {
                 palettePresented = true
             } label: {
                 Label(
                     String(localized: "Quick Actions"),
-                    systemImage: "sparkle.magnifyingglass")
+                    systemImage: "magnifyingglass")
             }
             .help(String(localized: "Quick Actions…"))
             Toggle(isOn: inspectorVisible) {

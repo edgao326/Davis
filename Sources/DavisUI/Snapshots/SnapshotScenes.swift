@@ -5,12 +5,12 @@ import SwiftUI
 /// Off-screen snapshot scenes for `Davis --snapshot` (part-2 brief M0). Each
 /// scene root gets an explicit `.frame` so the hosting view does not resize.
 public enum SnapshotScenes {
-    /// Scene names in run order.
     public static let names = [
         "shell-empty", "shell-two-panes", "shell-min-size", "palette",
         "grid-basic", "table-s03", "table-formula", "table-formula-error",
         "import-sheet", "import-sheet-european",
-        "matrix", "note", "results-panel", "settings-tables",
+        "matrix", "note", "results-panel", "settings-general", "settings-tables",
+        "settings-figures", "settings-fitting",
         "figure-s03",
         "figure-inspector-figure", "figure-inspector-axes",
         "figure-inspector-series", "figure-inspector-text",
@@ -82,11 +82,12 @@ public enum SnapshotScenes {
             return (AnyView(ProjectWindow(document: noteDocument())), defaultSize)
         case "results-panel":
             return (AnyView(ProjectWindow(document: resultsPanelDocument())), defaultSize)
-        case "settings-tables":
+        case "settings-general", "settings-tables", "settings-figures", "settings-fitting":
             let defaults = UserDefaults(suiteName: "davis.snapshot.settings") ?? .standard
             let settings = AppSettings(defaults: defaults, syncCore: false)
             return (
-                AnyView(SettingsView(settings: settings, initialPane: .tables)),
+                AnyView(SettingsView(settings: settings, initialPane:
+                    SettingsPane(rawValue: String(name.dropFirst("settings-".count))) ?? .tables)),
                 settingsSize
             )
         case "figure-s03":

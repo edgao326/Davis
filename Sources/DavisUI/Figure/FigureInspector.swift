@@ -282,12 +282,13 @@ struct LabeledRow<Content: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: DS.Space.s) {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s) {
             Text(label)
-                .font(DS.Fonts.status)
+                .font(DS.Fonts.control)
                 .foregroundStyle(DS.secondaryLabel)
-                .frame(width: 72, alignment: .trailing)
+                .frame(width: DS.Size.inspectorLabel, alignment: .leading)
             content
+                .controlSize(.small)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

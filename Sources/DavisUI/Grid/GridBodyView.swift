@@ -46,6 +46,16 @@ final class GridBodyView: NSView {
         let metrics = grid.metrics
         DS.NSColors.textBackground.setFill()
         dirtyRect.fill()
+        // Generated columns retain their quiet fill below selection and grid lines.
+        DS.NSColors.gridReadOnlyFill.setFill()
+        if source.rowCount > 0 {
+            for c in metrics.visibleColumns(in: dirtyRect)
+            where source.cellStyle(row: 0, column: c).readOnly {
+                CGRect(x: metrics.offsets[c], y: dirtyRect.minY,
+                       width: metrics.offsets[c + 1] - metrics.offsets[c],
+                       height: dirtyRect.height).fill()
+            }
+        }
         // Selection fill below the cell content (per strip so discontiguous
         // ⌘-selections do not paint the cells between).
         DS.NSColors.gridSelectionFill.setFill()
@@ -110,14 +120,16 @@ final class GridBodyView: NSView {
             for c in columns {
                 let rect = metrics.rect(row: r, column: c)
                 let style = source.cellStyle(row: r, column: c)
-                if style.readOnly {
-                    DS.NSColors.gridReadOnlyFill.setFill()
-                    rect.fill()
-                }
                 let text = source.text(row: r, column: c)
                 if !text.isEmpty {
-                    var textRect = rect.insetBy(dx: DS.Size.gridCellPadding, dy: 4)
-                    textRect.size.height -= 4
+                    // Keep the full font line height; the old double inset clipped digits.
+                    let lineHeight = ceil(DS.NSFonts.data.ascender - DS.NSFonts.data.descender
+                        + DS.NSFonts.data.leading)
+                    let textRect = CGRect(
+                        x: rect.minX + DS.Size.gridCellPadding,
+                        y: rect.midY - lineHeight / 2,
+                        width: max(0, rect.width - DS.Size.gridCellPadding * 2),
+                        height: lineHeight)
                     text.draw(
                         in: textRect,
                         withAttributes: [

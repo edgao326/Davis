@@ -54,6 +54,18 @@ public enum DS {
         public static let welcomeSidebar: CGFloat = 240
         public static let handbookWidth: CGFloat = 780
         public static let handbookHeight: CGFloat = 560
+        public static let handbookDefaultWidth: CGFloat = 900
+        public static let handbookDefaultHeight: CGFloat = 640
+        public static let readingColumn: CGFloat = 680
+        public static let compactPicker: CGFloat = 130
+        public static let mediumPicker: CGFloat = 160
+        public static let widePicker: CGFloat = 180
+        public static let shortPicker: CGFloat = 120
+        public static let numericField: CGFloat = 100
+        public static let sampleTitleHeight: CGFloat = 28
+        public static let parameterName: CGFloat = 56
+        public static let parameterFixed: CGFloat = 34
+        public static let paletteTop: CGFloat = 60
     }
 
     public enum Radius {
@@ -88,6 +100,7 @@ public enum DS {
     public static var textBackground: Color { Color(nsColor: .textBackgroundColor) }
     public static var accent: Color { Color(nsColor: .controlAccentColor) }
     public static var systemRed: Color { Color(nsColor: .systemRed) }
+    public static let paper = Color.white
 
     // MARK: - Custom light/dark pairs (UI §2.3)
 
@@ -114,6 +127,8 @@ public enum DS {
         public static var tertiaryLabel: NSColor { .tertiaryLabelColor }
         public static var controlBackground: NSColor { .controlBackgroundColor }
         public static var textBackground: NSColor { .textBackgroundColor }
+        public static var canvasBackdrop: NSColor { nsPair(0xECECEC, 0x1C1C1E) }
+        public static var paper: NSColor { .white }
         public static var accent: NSColor { .controlAccentColor }
         public static var gridLine: NSColor { nsPair(0xE3E3E3, 0x38383A) }
         public static var gridHeaderFill: NSColor { nsPair(0xF5F5F5, 0x2A2A2C) }

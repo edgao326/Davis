@@ -203,9 +203,7 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
 
         // Backdrop
-        let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let backdrop = isDark ? CGColor(gray: 0.12, alpha: 1) : CGColor(gray: 0.92, alpha: 1)
-        ctx.setFillColor(backdrop)
+        ctx.setFillColor(DS.NSColors.canvasBackdrop.cgColor)
         ctx.fill(bounds)
 
         let scale = effectiveScale()
@@ -214,10 +212,9 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
             x: origin.x, y: origin.y,
             width: scene.size.width * scale, height: scene.size.height * scale)
 
-        // Subtle shadow + hairline page border (paper stays white even in dark mode).
+        // A plain paper-white page, without decorative shadows (UI §1).
         ctx.saveGState()
-        ctx.setShadow(offset: CGSize(width: 0, height: -1), blur: 4, color: CGColor(gray: 0, alpha: 0.14))
-        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        ctx.setFillColor(DS.NSColors.paper.cgColor)
         ctx.fill(pageRect)
         ctx.restoreGState()
 
@@ -251,9 +248,9 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
         ctx.restoreGState()
 
         // Hairline page border
-        ctx.setStrokeColor(isDark ? CGColor(gray: 0.35, alpha: 1) : CGColor(gray: 0.78, alpha: 1))
-        ctx.setLineWidth(1.0)
-        ctx.stroke(pageRect.insetBy(dx: 0.5, dy: 0.5))
+        ctx.setStrokeColor(DS.NSColors.separator.cgColor)
+        ctx.setLineWidth(DS.Size.hairline)
+        ctx.stroke(pageRect.insetBy(dx: DS.Size.hairline / 2, dy: DS.Size.hairline / 2))
     }
 
     private func makeEvent(_ event: NSEvent) -> CanvasEvent {

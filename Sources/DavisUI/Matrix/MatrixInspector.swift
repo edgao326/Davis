@@ -354,9 +354,9 @@ private struct MatrixOperationsSection: View {
                     .disabled(!isSquare)
             }
             HStack(spacing: DS.Space.xs) {
-                Button(String(localized: "Mirror H")) { adapter.mirrorHorizontally() }
-                Button(String(localized: "Mirror V")) { adapter.mirrorVertically() }
+                Button(String(localized: "Mirror Horizontally")) { adapter.mirrorHorizontally() }
             }
+            Button(String(localized: "Mirror Vertically")) { adapter.mirrorVertically() }
             HStack(spacing: DS.Space.xs) {
                 Button(String(localized: "Determinant")) { adapter.determinant() }
                     .disabled(!isSquare)

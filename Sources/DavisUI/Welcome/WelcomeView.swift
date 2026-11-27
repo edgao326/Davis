@@ -152,7 +152,7 @@ public struct WelcomeView: View {
         }
         .padding(DS.Space.xl)
         .frame(width: DS.Size.welcomeSidebar, alignment: .topLeading)
-        .background(DS.controlBackground.opacity(0.45))
+        .background(DS.controlBackground)
     }
 
     private func actionRow(
@@ -179,7 +179,7 @@ public struct WelcomeView: View {
 
     private var rightColumn: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $selectedTab) {
+            Picker(String(localized: "Welcome content"), selection: $selectedTab) {
                 ForEach(WelcomeTab.allCases) { tab in
                     Text(tab.rawValue).tag(tab)
                 }
@@ -292,7 +292,7 @@ private struct SampleCardButton: View {
             VStack(alignment: .leading, spacing: DS.Space.s) {
                 ZStack {
                     RoundedRectangle(cornerRadius: DS.Radius.control)
-                        .fill(Color.white)
+                        .fill(DS.paper)
                     if let url = entry.thumbnailURL, let img = NSImage(contentsOf: url) {
                         Image(nsImage: img)
                             .resizable()
@@ -303,16 +303,13 @@ private struct SampleCardButton: View {
                 }
                 .aspectRatio(4.0 / 3.0, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: DS.Radius.control))
-                .overlay(
-                    RoundedRectangle(cornerRadius: DS.Radius.control)
-                        .stroke(DS.separator, lineWidth: DS.Size.hairline)
-                )
 
                 VStack(alignment: .leading, spacing: DS.Space.xxs) {
                     Text(entry.title)
                         .font(DS.Fonts.section)
                         .foregroundStyle(DS.label)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .frame(minHeight: DS.Size.sampleTitleHeight, alignment: .topLeading)
                     Text(entry.tag)
                         .font(DS.Fonts.control)
                         .foregroundStyle(DS.secondaryLabel)

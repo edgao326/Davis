@@ -80,8 +80,11 @@ public struct ImportSheet: View {
                         )
                         .textFieldStyle(.roundedBorder)
                         .controlSize(.small)
+                        .font(DS.Fonts.data)
+                        .multilineTextAlignment(.trailing)
                         Stepper("", value: $model.skipLines, in: 0...1000)
                             .labelsHidden()
+                            .accessibilityLabel(String(localized: "Skip first lines"))
                             .controlSize(.small)
                     }
                 }

@@ -3,8 +3,8 @@ import SwiftUI
 /// Separate Handbook window (900 × 640 pt, docs/04-instruction-and-samples.md §6.1).
 /// Sidebar with search + table of contents; reading column with native `HelpMarkView`.
 public struct HandbookWindow: View {
-    public static let width: CGFloat = 900
-    public static let height: CGFloat = 640
+    public static let width = DS.Size.handbookDefaultWidth
+    public static let height = DS.Size.handbookDefaultHeight
 
     let index: HandbookIndex
     @State private var selectedPageID: String
@@ -86,6 +86,8 @@ public struct HandbookWindow: View {
                         if let page = index.page(id: pid) {
                             Text(page.title)
                                 .font(DS.Fonts.body)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .tag(pid)
                         }
                     }
@@ -135,6 +137,7 @@ public struct HandbookWindow: View {
                             selectedPageID = pageID
                             scrollAnchor = anchor
                         }
+                        .id(doc.id)
                         Divider()
                         footerNav(for: doc.id)
                     } else {
@@ -147,6 +150,10 @@ public struct HandbookWindow: View {
                 .frame(maxWidth: .infinity, alignment: .center)
             }
             .background(DS.windowBackground)
+            .onChange(of: selectedPageID) { _, pageID in
+                proxy.scrollTo(scrollAnchor ?? pageID, anchor: .top)
+                scrollAnchor = nil
+            }
             .onChange(of: scrollAnchor) { _, newAnchor in
                 if let anc = newAnchor {
                     proxy.scrollTo(anc, anchor: .top)
@@ -178,7 +185,7 @@ public struct HandbookWindow: View {
                 .buttonStyle(.link)
             }
         }
-        .frame(maxWidth: 680)
+        .frame(maxWidth: DS.Size.readingColumn)
     }
 }
 

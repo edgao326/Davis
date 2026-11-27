@@ -27,12 +27,19 @@ public struct InspectorHost: View {
                     .controlSize(.small)
                     .padding(DS.Space.m)
                 }
-                ScrollView {
-                    VStack(spacing: DS.Space.m) {
-                        inspectorContent(tabs: tabs)
+                if case .figure = workspace.activeItem {
+                    // Figure tabs own their scrolling; keep the Analysis footer
+                    // outside it instead of nesting two unbounded scroll views.
+                    inspectorContent(tabs: tabs)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: DS.Space.m) {
+                            inspectorContent(tabs: tabs)
+                        }
+                        .padding(.vertical, DS.Space.s)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.vertical, DS.Space.s)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

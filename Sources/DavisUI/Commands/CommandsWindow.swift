@@ -45,9 +45,7 @@ extension CommandDefinitions {
                     Resources.operationManualURL != nil
                         ? .enabled : .disabled(String(localized: "The manual is missing from this copy of Davis."))
                 },
-                run: { _ in
-                    if let url = Resources.operationManualURL { NSWorkspace.shared.open(url) }
-                }))
+                run: { _ in MainActor.assumeIsolated { OperationManualWindow.shared.show() } }))
         r.register(
             AppCommand(
                 id: "help.functionReference", title: String(localized: "Function Reference"),

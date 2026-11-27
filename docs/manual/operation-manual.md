@@ -7,7 +7,7 @@ explains how to operate every part of the app, from installing it to exporting a
 publication. Each chapter can be read on its own.
 
 Inside the app, the **Davis Handbook** (**Help ▸ Davis Handbook**, ⌘?) has searchable short pages
-on the same topics, and **Help ▸ Operation Manual** opens this document.
+on the same topics, and **Help ▸ Operation Manual** opens this document in its own window.
 
 ## Contents
 

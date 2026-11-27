@@ -40,6 +40,15 @@ private struct TestContext: EvaluationContext {
     func cell(i: Int, j: Int) -> Double { .nan }
 }
 
+@Test func spreadsheetColumnNamesAndQuotedReferences() throws {
+    let context = TestContext(columns: ["A": [3], "E": [4], "quoted\"name": [5]])
+    let formula = try Formula("2*col(A) + col(E) + col(\"quoted\"\"name\") + 1")
+    try formula.validate(context)
+    #expect(formula.references == [.column("A"), .column("E"), .column("quoted\"name")])
+    #expect(formula.evaluate(context) == 16)
+    #expect(try Formula("1 + 2").evaluate(context) == 3)
+}
+
 @Test func formulaGoldenCasesEvaluateCorrectly() throws {
     for item in Goldens.array("formula.cases") {
         let pair = Goldens.arrayAny(item)

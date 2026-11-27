@@ -39,6 +39,7 @@ public enum DS {
         public static let gridCellPadding: CGFloat = 6
         public static let inspectorLabel: CGFloat = 88
         public static let inspectorInteger: CGFloat = 68
+        public static let formulaLine: CGFloat = 17
         public static let windowMinWidth: CGFloat = 960
         public static let windowMinHeight: CGFloat = 600
         public static let paletteWidth: CGFloat = 560
@@ -131,6 +132,7 @@ public enum DS {
         public static var canvasBackdrop: NSColor { nsPair(0xECECEC, 0x1C1C1E) }
         public static var paper: NSColor { .white }
         public static var accent: NSColor { .controlAccentColor }
+        public static var systemRed: NSColor { .systemRed }
         public static var gridLine: NSColor { nsPair(0xE3E3E3, 0x38383A) }
         public static var gridHeaderFill: NSColor { nsPair(0xF5F5F5, 0x2A2A2C) }
         public static var gridReadOnlyFill: NSColor { nsPair(0xFAFAFA, 0x232325) }

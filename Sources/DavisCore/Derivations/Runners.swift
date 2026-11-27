@@ -55,6 +55,10 @@ extension DerivationEngine {
                 throw EditError("Column '\(name)' no longer exists.")
             }
         }
+        try formula.validate(
+            CoreFormulaContext(
+                state: state, table: s.table, matrix: nil,
+                row: 1, column: 0, rowCount: table.rowCount))
         var values: [Double] = []
         for row in 0..<table.rowCount {
             values.append(

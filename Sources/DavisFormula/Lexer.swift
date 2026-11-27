@@ -57,7 +57,11 @@ enum Lexer {
             if character == "\"" {
                 var end = index + 1
                 var value = ""
-                while end < characters.count && characters[end] != "\"" {
+                while end < characters.count {
+                    if characters[end] == "\"" {
+                        guard end + 1 < characters.count, characters[end + 1] == "\"" else { break }
+                        end += 1
+                    }
                     value.append(characters[end])
                     end += 1
                 }

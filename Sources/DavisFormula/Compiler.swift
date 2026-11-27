@@ -104,7 +104,7 @@ enum Compiler {
                 truth(evaluateCondition(context)) ? evaluateYes(context) : evaluateNo(context)
             }
         case .call(let name, let arguments):
-            if name == "col" { return compileColumn(arguments, table: nil) }
+            if name == "col" { return compileColumn(arguments) }
             if name == "tablecol" { return compileTableColumn(arguments) }
             guard let entry = FunctionLibrary.byName[name] else { return { _ in .nan } }
             let compiledArguments = arguments.map { compile($0) }
@@ -126,17 +126,24 @@ enum Compiler {
         value != 0 && !value.isNaN
     }
 
-    private static func compileColumn(_ arguments: [FormulaNode], table: String?) -> (EvaluationContext) -> Double {
+    static func columnName(_ argument: FormulaNode) -> String? {
+        switch argument.kind {
+        case .string(let name), .name(let name): return name
+        case .number(let value): return Int(exactly: value.rounded(.towardZero)).map(String.init)
+        default: return nil
+        }
+    }
+
+    private static func compileColumn(_ arguments: [FormulaNode]) -> (EvaluationContext) -> Double {
+        let name = columnName(arguments[0])
+        let evaluateName = compile(arguments[0])
         let rowArgument = arguments.count > 1 ? compile(arguments[1]) : nil
         return { context in
-            let columnName: String
-            if case .string(let literal) = arguments[0].kind {
-                columnName = literal
-            } else {
-                columnName = String(Int(compile(arguments[0])(context)))
-            }
-            let row = rowArgument.map { Int($0(context)) } ?? context.row
-            switch context.column(named: columnName, row: row) {
+            guard let name = name ?? Int(exactly: evaluateName(context).rounded(.towardZero)).map(String.init)
+            else { return .nan }
+            let row = rowArgument.map { Int(exactly: $0(context).rounded(.towardZero)) } ?? context.row
+            guard let row else { return .nan }
+            switch context.column(named: name, row: row) {
             case .number(let value): return value
             case .text, .missing: return .nan
             }

@@ -20,11 +20,9 @@ struct FormulaSection: View {
 
     var body: some View {
         if let index = columnIndex {
-            InspectorRow(label: String(localized: "Expression"), alignment: .top) {
-                FormulaEditor(
-                    tableID: tableID, column: index,
-                    workspace: workspace, project: project)
-            }
+            FormulaEditor(
+                tableID: tableID, column: index,
+                workspace: workspace, project: project)
         } else {
             Text(String(localized: "Select a column to edit its formula."))
                 .font(DS.Fonts.control)
@@ -42,8 +40,11 @@ struct FormulaEditor: View {
 
     @State private var text = ""
     @State private var error: FormulaError?
+    @State private var editError: String?
     @State private var browserOpen = false
-    @State private var loading = false
+    @State private var editor = FormulaEditing()
+
+    private static let commonFunctions = ["sin", "cos", "exp", "log", "ln", "sqrt", "abs", "pow"]
 
     private var table: DavisCore.Table? { project.state.tables[tableID] }
     private var columnID: UUID? { table?.columns[safe: column]?.id }
@@ -58,60 +59,88 @@ struct FormulaEditor: View {
         }
     }
 
+    private var storedExpression: String? {
+        guard case .columnFormula(let spec) = derivation?.spec else { return nil }
+        return spec.expression
+    }
+
+    private var message: String? {
+        if let error { return error.message }
+        if let editError { return editError }
+        if text == storedExpression, case .failed(let message) = derivation?.status {
+            return message
+        }
+        return nil
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.xs) {
-            HStack(alignment: .top, spacing: DS.Space.xs) {
-                FormulaField(text: $text, errorRange: error?.range)
+            InspectorRow(label: String(localized: "Expression"), alignment: .top) {
+                VStack(alignment: .leading, spacing: DS.Space.xs) {
+                    FormulaField(
+                        text: Binding(get: { text }, set: { text = $0; apply() }),
+                        errorRange: error?.range, editor: editor)
                     .frame(height: editorHeight)
-                    .overlay(
+                    .overlay {
                         RoundedRectangle(cornerRadius: DS.Radius.control)
-                            .stroke(DS.separator, lineWidth: 1))
-                Button {
-                    browserOpen.toggle()
-                } label: {
-                    Text("ƒ").font(DS.Fonts.dataHeader)
-                }
-                .buttonStyle(.plain)
-                .help(String(localized: "Function browser"))
-                .popover(isPresented: $browserOpen) {
-                    FunctionBrowser { snippet in
-                        insert(snippet)
+                            .stroke(DS.separator, lineWidth: DS.Size.hairline)
+                            .allowsHitTesting(false)
+                    }
+                    .overlay(alignment: .topLeading) {
+                        if text.isEmpty {
+                            Text(String(localized: "e.g., 2*col(A) + 1"))
+                                .font(DS.Fonts.code)
+                                .foregroundStyle(DS.tertiaryLabel)
+                                .padding(DS.Space.xs)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    if let message {
+                        Text(message)
+                            .font(DS.Fonts.dataMeta)
+                            .foregroundStyle(DS.systemRed)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            if workspace.showFunctionBrowser {
-                FunctionBrowser { snippet in
-                    insert(snippet)
-                }
-                .overlay(
-                    RoundedRectangle(cornerRadius: DS.Radius.control)
-                        .stroke(DS.separator, lineWidth: 1))
+            InspectorRow(label: String(localized: "Columns")) {
+                chips
             }
-            Text(error?.message ?? " ")
-                .font(DS.Fonts.dataMeta)
-                .foregroundStyle(error == nil ? DS.tertiaryLabel : DS.systemRed)
-                .lineLimit(2)
-            chips
-            if derivation != nil {
-                Button(String(localized: "Remove Formula")) {
-                    remove()
+            InspectorRow(label: String(localized: "Functions")) {
+                Menu(String(localized: "Insert Function")) {
+                    ForEach(Self.commonFunctions, id: \.self) { name in
+                        Button(name) { editor.insert("\(name)()", enterParentheses: true) }
+                    }
+                    Divider()
+                    Button(String(localized: "Browse All…")) { browserOpen = true }
                 }
-                .controlSize(.small)
+                .popover(isPresented: $browserOpen) {
+                    FunctionBrowser(insert: insertFunction)
+                }
+            }
+            if workspace.showFunctionBrowser {
+                FunctionBrowser(insert: insertFunction)
+            }
+            if derivation != nil {
+                InspectorRow(label: "") {
+                    Button(String(localized: "Remove Formula"), action: remove)
+                }
             }
         }
         .onAppear { load() }
-        .onChange(of: workspace.formulaFocus) { load() }
-        .onChange(of: text) {
-            if !loading { apply() }
+        .onChange(of: columnID) { load() }
+        .onChange(of: storedExpression) { old, _ in
+            if text == (old ?? "") { load() }
         }
     }
 
     /// 3–8 lines growing with the text (UI §7).
     private var editorHeight: CGFloat {
-        let charactersPerLine = 30
+        let charactersPerLine = 20
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
             .reduce(0) { $0 + max(1, ($1.count + charactersPerLine - 1) / charactersPerLine) }
-        return CGFloat(min(8, max(3, lines))) * 17 + DS.Space.s
+        return CGFloat(min(8, max(3, lines))) * DS.Size.formulaLine + DS.Space.s
     }
 
     private var chips: some View {
@@ -119,7 +148,8 @@ struct FormulaEditor: View {
             HStack(spacing: DS.Space.xs) {
                 ForEach(table?.columns ?? [], id: \.id) { column in
                     Button {
-                        insert("col(\"\(column.name)\")")
+                        let name = column.name.replacingOccurrences(of: "\"", with: "\"\"")
+                        editor.insert("col(\"\(name)\")")
                     } label: {
                         Text(column.name)
                             .font(DS.Fonts.dataMeta)
@@ -129,6 +159,7 @@ struct FormulaEditor: View {
                             .clipShape(RoundedRectangle(cornerRadius: DS.Radius.control))
                     }
                     .buttonStyle(.plain)
+                    .help(String(localized: "Insert column \(column.name)"))
                 }
             }
         }
@@ -137,33 +168,32 @@ struct FormulaEditor: View {
     /// The stored expression (or empty) whenever the focus column changes;
     /// also validates so a failed formula shows its message immediately.
     private func load() {
-        loading = true
-        defer { loading = false }
-        text =
-            derivation.map {
-                if case .columnFormula(let s) = $0.spec { return s.expression }
-                return ""
-            } ?? ""
+        text = storedExpression ?? ""
         error = nil
-        if !text.trimmingCharacters(in: .whitespaces).isEmpty {
+        editError = nil
+        if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             do {
                 _ = try Formula(text)
             } catch let formulaError as FormulaError {
                 error = formulaError
-            } catch {}
+            } catch {
+                editError = error.localizedDescription
+            }
         }
     }
 
-    private func insert(_ snippet: String) {
-        text += snippet
+    private func insertFunction(_ snippet: String) {
+        browserOpen = false
+        editor.insert(snippet, enterParentheses: true)
     }
 
     /// Valid formulas are applied coalesced; invalid ones only show their
     /// message (with the error range underlined inside the editor).
     private func apply() {
         error = nil
+        editError = nil
         guard let columnID, table != nil else { return }
-        if text.trimmingCharacters(in: .whitespaces).isEmpty {
+        if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             if let existing = derivation {
                 _ = project.perform(String(localized: "Remove Formula")) { state in
                     try state.removeDerivation(existing.id, keepOutputs: true)
@@ -177,10 +207,11 @@ struct FormulaEditor: View {
             error = formulaError
             return
         } catch {
+            editError = error.localizedDescription
             return
         }
-        _ = project.perform(
-            String(localized: "Edit Formula"), coalesce: "formula.\(column)"
+        let result = project.perform(
+            String(localized: "Edit Formula"), coalesce: "formula.\(columnID)"
         ) { state in
             if let existing = derivation {
                 try state.updateDerivation(
@@ -198,6 +229,7 @@ struct FormulaEditor: View {
                             expression: text)))
             }
         }
+        if case .failure(let error) = result { editError = error.message }
     }
 
     /// "Remove formula" keeps the current values as plain data (brief M4).
@@ -208,6 +240,22 @@ struct FormulaEditor: View {
         }
         text = ""
         error = nil
+        editError = nil
+    }
+}
+
+final class FormulaEditing {
+    weak var textView: NSTextView?
+
+    func insert(_ snippet: String, enterParentheses: Bool = false) {
+        guard let textView else { return }
+        let selection = textView.selectedRange()
+        textView.window?.makeFirstResponder(textView)
+        textView.insertText(snippet, replacementRange: selection)
+        if enterParentheses {
+            textView.setSelectedRange(NSRange(
+                location: selection.location + snippet.utf16.count - 1, length: 0))
+        }
     }
 }
 
@@ -215,6 +263,7 @@ struct FormulaEditor: View {
 struct FormulaField: NSViewRepresentable {
     @Binding var text: String
     var errorRange: Range<Int>?
+    var editor: FormulaEditing? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -227,24 +276,31 @@ struct FormulaField: NSViewRepresentable {
         textView.delegate = context.coordinator
         textView.isRichText = true
         textView.allowsUndo = true
+        textView.isAutomaticQuoteSubstitutionEnabled = false
+        textView.isAutomaticDashSubstitutionEnabled = false
+        textView.isHorizontallyResizable = false
+        textView.autoresizingMask = .width
+        textView.textContainer?.widthTracksTextView = true
+        textView.textContainerInset = NSSize(width: 0, height: DS.Space.xs)
+        textView.setAccessibilityLabel(String(localized: "Formula expression"))
         scrollView.documentView = textView
+        editor?.textView = textView
         return scrollView
     }
 
-    /// Always accepts the proposed width — an NSScrollView's fitting size
-    /// would otherwise push the ƒ button out of the inspector.
     func sizeThatFits(
         _ proposal: ProposedViewSize, nsView: NSScrollView, context: Context
     ) -> CGSize? {
         CGSize(
-            width: proposal.width ?? 160,
-            height: proposal.height ?? 60)
+            width: proposal.width ?? DS.Size.inspectorLabel,
+            height: proposal.height ?? DS.Size.formulaLine * 3)
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? NSTextView else {
             return
         }
+        context.coordinator.parent = self
         if textView.string != text {
             textView.string = text
         }
@@ -258,21 +314,21 @@ struct FormulaField: NSViewRepresentable {
         storage?.removeAttribute(.underlineStyle, range: whole)
         storage?.removeAttribute(.underlineColor, range: whole)
         if let range = errorRange, let storage {
-            let start = min(range.lowerBound, storage.length)
-            let end = min(range.upperBound, storage.length)
+            let start = text.index(text.startIndex, offsetBy: min(range.lowerBound, text.count))
+            let end = text.index(text.startIndex, offsetBy: min(range.upperBound, text.count))
             if end > start {
                 storage.addAttributes(
                     [
                         .underlineStyle: NSUnderlineStyle.single.rawValue,
-                        .underlineColor: DS.NSColors.accent,
+                        .underlineColor: DS.NSColors.systemRed,
                     ],
-                    range: NSRange(location: start, length: end - start))
+                    range: NSRange(start..<end, in: text))
             }
         }
     }
 
     final class Coordinator: NSObject, NSTextViewDelegate {
-        let parent: FormulaField
+        var parent: FormulaField
 
         init(_ parent: FormulaField) { self.parent = parent }
 
@@ -281,7 +337,6 @@ struct FormulaField: NSViewRepresentable {
                 return
             }
             parent.text = textView.string
-            parent.style(textView)
         }
     }
 }

@@ -53,7 +53,7 @@ public struct Formula {
             try validateNames(yes, context: context)
             try validateNames(no, context: context)
         case .call(let name, let arguments):
-            if name == "col", let first = arguments.first, case .string(let column) = first.kind {
+            if name == "col", let first = arguments.first, let column = Compiler.columnName(first) {
                 switch context.column(named: column, row: context.row) {
                 case .number: break
                 case .text:
@@ -73,7 +73,9 @@ public struct Formula {
                     throw FormulaError("There is no column \"\(column)\" in table \"\(table)\".", range: arguments[1].range)
                 }
             }
-            for argument in arguments { try validateNames(argument, context: context) }
+            let inputs = name == "col" && arguments.first.flatMap(Compiler.columnName) != nil
+                ? arguments.dropFirst() : arguments[...]
+            for argument in inputs { try validateNames(argument, context: context) }
         }
     }
 
@@ -101,8 +103,10 @@ public struct Formula {
             collect(yes, into: &result)
             collect(no, into: &result)
         case .call(let name, let arguments):
-            if name == "col", let first = arguments.first, case .string(let column) = first.kind {
+            if name == "col", let first = arguments.first, let column = Compiler.columnName(first) {
                 result.insert(.column(column))
+                for argument in arguments.dropFirst() { collect(argument, into: &result) }
+                return
             }
             if name == "tablecol", arguments.count >= 2,
                case .string(let table) = arguments[0].kind,

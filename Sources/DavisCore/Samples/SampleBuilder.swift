@@ -318,6 +318,7 @@ public enum SampleBuilder {
             WorkspaceState.Pane(tabs: [.figure(figureID)], activeTab: .figure(figureID)),
         ]
         ws.focusedPane = 1
+        ws.splitVisible = true
         ws.inspectorVisible = false
         return ws
     }

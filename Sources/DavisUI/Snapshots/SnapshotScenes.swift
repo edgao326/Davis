@@ -18,7 +18,7 @@ public enum SnapshotScenes {
         "analysis-gauss", "analysis-custom-fit",
         "analysis-multipeak", "analysis-fft-filter",
         "results-fit-card",
-        "welcome-samples", "welcome-learn",
+        "welcome-samples", "welcome-samples-wrapping", "welcome-learn",
         "guide-bar", "guide-bar-details",
         "handbook-page", "handbook-search",
         "console", "script-editor", "console-no-python",

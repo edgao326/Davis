@@ -11,6 +11,8 @@ struct SampleTests {
     @Test func everySampleBuildsRecomputesAndRenders() throws {
         for desc in SampleBuilder.allDescriptors {
             let built = try #require(SampleBuilder.build(id: desc.id), Comment(rawValue: desc.id))
+            #expect(built.workspace.splitVisible)
+            #expect(built.workspace.focusedPane == 1)
             for (_, deriv) in built.state.derivations {
                 if case .failed(let msg) = deriv.status {
                     Issue.record("Sample \(desc.id) derivation \(deriv.name) failed: \(msg)")

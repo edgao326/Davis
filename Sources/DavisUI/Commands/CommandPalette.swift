@@ -87,8 +87,14 @@ public struct CommandPalette: View {
         )
         .shadow(color: .black.opacity(0.2), radius: 12, y: 4)
         .onAppear {
-            focused = true
             selectFirstEnabled()
+        }
+        .defaultFocus($focused, true)
+        .task {
+            // The native editor can reclaim first responder during the overlay's
+            // insertion. Request search focus after that initial view update.
+            await Task.yield()
+            if presented { focused = true }
         }
         .onChange(of: query) { selectFirstEnabled() }
     }

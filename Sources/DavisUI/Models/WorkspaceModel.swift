@@ -73,7 +73,9 @@ public final class WorkspaceModel {
     public init(state: WorkspaceState = WorkspaceState()) {
         panes = state.panes
         focusedPane = min(state.focusedPane, max(state.panes.count - 1, 0))
-        splitVisible = state.splitVisible && state.panes.count > 1
+        // Early sample workspaces focused pane 1 but omitted the split flag.
+        // Restore that pane rather than directing commands into a hidden editor.
+        splitVisible = state.panes.count > 1 && (state.splitVisible || state.focusedPane > 0)
         divider = state.divider
         sidebarVisible = state.sidebarVisible
         sidebarWidth = state.sidebarWidth

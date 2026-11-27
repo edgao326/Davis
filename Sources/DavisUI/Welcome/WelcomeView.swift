@@ -39,6 +39,7 @@ public struct WelcomeView: View {
     @Bindable var settings: AppSettings
     let progress: TutorialProgress
     let recents: [RecentProjectItem]
+    let samples: [SampleEntry]
     let onDismiss: () -> Void
 
     public init(
@@ -46,6 +47,7 @@ public struct WelcomeView: View {
         settings: AppSettings = .shared,
         progress: TutorialProgress = .shared,
         recents: [RecentProjectItem]? = nil,
+        samples: [SampleEntry]? = nil,
         onDismiss: @escaping () -> Void = {}
     ) {
         let resolvedTab: WelcomeTab
@@ -60,6 +62,7 @@ public struct WelcomeView: View {
         self.settings = settings
         self.progress = progress
         self.recents = recents ?? RecentProjectItem.fromSystemRecents()
+        self.samples = samples ?? SampleCatalog.all
         self.onDismiss = onDismiss
     }
 
@@ -222,7 +225,7 @@ public struct WelcomeView: View {
                 ],
                 spacing: DS.Space.m
             ) {
-                ForEach(SampleCatalog.all) { entry in
+                ForEach(samples) { entry in
                     SampleCardButton(entry: entry) {
                         LaunchCoordinator.shared.openSample(id: entry.id)
                         onDismiss()

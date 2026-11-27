@@ -149,3 +149,19 @@ private func makeState() throws -> (ProjectState, UUID, UUID, UUID) {
     ws.openInSplit(.table(table), state: state)
     #expect(ws.panes.count <= 2)
 }
+
+@Test func restoresFocusedSecondPaneFromLegacySample() throws {
+    let (state, table, _, note) = try makeState()
+    var saved = WorkspaceState()
+    saved.panes = [
+        .init(tabs: [.note(note)], activeTab: .note(note)),
+        .init(tabs: [.table(table)], activeTab: .table(table)),
+    ]
+    saved.focusedPane = 1
+    saved.splitVisible = false
+    let ws = WorkspaceModel(state: saved)
+    #expect(ws.splitVisible)
+    #expect(ws.activeItem == .table(table))
+    ws.open(.note(note), state: state)
+    #expect(ws.panes[ws.focusedPane].activeTab == .note(note))
+}

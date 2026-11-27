@@ -15,6 +15,8 @@ extension SnapshotScenes {
             return (AnyView(SettingsView(settings: settings, initialPane: pane)), settingsSize)
         case "welcome-samples":
             return (AnyView(welcomeSnapshotView(tab: .samples)), welcomeSize)
+        case "welcome-samples-wrapping":
+            return (AnyView(welcomeSnapshotView(tab: .samples, longTitles: true)), welcomeSize)
         case "welcome-learn":
             return (AnyView(welcomeSnapshotView(tab: .learn)), welcomeSize)
         case "guide-bar":
@@ -60,7 +62,7 @@ extension SnapshotScenes {
         return ProjectWindow(document: doc, tutorialRunner: runner)
     }
 
-    private static func welcomeSnapshotView(tab: WelcomeTab) -> some View {
+    private static func welcomeSnapshotView(tab: WelcomeTab, longTitles: Bool = false) -> some View {
         let suite = UserDefaults(suiteName: "davis.snapshot.welcome") ?? .standard
         suite.removePersistentDomain(forName: "davis.snapshot.welcome")
         let progress = TutorialProgress(defaults: suite)
@@ -73,11 +75,20 @@ extension SnapshotScenes {
             RecentProjectItem(title: "Sensor calibration", displayPath: "~/Projects/Sensors/Cal.davis"),
             RecentProjectItem(title: "Beam test June", displayPath: "~/Data/BeamTestJune.davis"),
         ]
+        // Exercise the real card with longer names without changing the shipped samples.
+        let titles = ["Fit Measurements with Error Bars", "Independent Left and Right Axes"]
+        let samples = SampleCatalog.all.enumerated().map { index, entry in
+            SampleEntry(
+                id: entry.id, title: longTitles && index < titles.count ? titles[index] : entry.title,
+                tag: entry.tag, summary: entry.summary,
+                packageURL: entry.packageURL, thumbnailURL: entry.thumbnailURL)
+        }
         return WelcomeView(
             initialTab: tab,
             settings: settings,
             progress: progress,
-            recents: recents)
+            recents: recents,
+            samples: samples)
     }
 
     private static func consoleSnapshotView(noPython: Bool) -> some View {

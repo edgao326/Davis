@@ -138,10 +138,18 @@ extension CommandDefinitions {
                 id: "edit.find", title: String(localized: "Find…"),
                 menuPath: ["Edit"], shortcut: .init("f"), shortcutText: "⌘F",
                 section: 3,
-                isEnabled: { _ in
-                    .disabled(String(localized: "Find arrives with the note editor."))
+                isEnabled: { ctx in
+                    switch ctx.activeItem {
+                    case .table, .note:
+                        return .enabled
+                    default:
+                        return .disabled(
+                            String(localized: "Open a table or note to find text."))
+                    }
                 },
-                run: { _ in }))
+                run: { ctx in
+                    ctx.workspace.findBarVisible = true
+                }))
         r.register(
             AppCommand(
                 id: "edit.goToCell", title: String(localized: "Go to Cell…"),

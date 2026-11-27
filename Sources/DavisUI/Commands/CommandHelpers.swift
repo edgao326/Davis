@@ -59,6 +59,24 @@ public enum CommandHelpers {
         }
     }
 
+    /// Opens a file panel and presents `ImageImportSheet` for the chosen image.
+    public static func importImage(_ ctx: CommandContext) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.png, .jpeg, .tiff, .bmp, .gif, .heic, .webP]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.title = String(localized: "Import Image as Matrix")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            ctx.workspace.imageImportModel = try ImageImportModel(url: url)
+        } catch {
+            let alert = NSAlert()
+            alert.messageText = String(localized: "Could Not Read Image")
+            alert.informativeText = error.localizedDescription
+            alert.runModal()
+        }
+    }
+
     /// Opens a file panel and presents `ImportSheet` for the chosen files.
     public static func importData(_ ctx: CommandContext) {
         let panel = NSOpenPanel()

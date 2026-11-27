@@ -41,8 +41,10 @@ public enum StandInEditors {
             "note",
             EditorRegistration(
                 inspectorTabs: ["Format"],
-                make: { node, project, _ in
-                    AnyView(NoteEditorView(noteID: node.id, project: project))
+                make: { node, project, workspace in
+                    AnyView(
+                        NoteEditorView(
+                            noteID: node.id, workspace: workspace, project: project))
                 },
                 inspector: { _, _, _, _ in AnyView(EmptyView()) }))
         EditorRegistry.register(

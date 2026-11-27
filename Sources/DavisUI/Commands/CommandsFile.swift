@@ -183,11 +183,8 @@ extension CommandDefinitions {
             AppCommand(
                 id: "file.importImage", title: String(localized: "Import Image as Matrix…"),
                 menuPath: ["File"],
-                isEnabled: { _ in
-                    .disabled(
-                        String(localized: "Image import arrives with the import sheet."))
-                },
-                run: { _ in }))
+                isEnabled: { _ in .enabled },
+                run: { ctx in CommandHelpers.importImage(ctx) }))
         r.register(
             AppCommand(
                 id: "file.exportCSV", title: String(localized: "Table as CSV…"),

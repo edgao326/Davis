@@ -107,6 +107,21 @@ public struct ProjectWindow: View {
                     workspace.importModel = nil
                 })
         }
+        .sheet(item: imageImportBinding) { model in
+            ImageImportSheet(
+                model: model,
+                onCancel: { workspace.imageImportModel = nil },
+                onImport: {
+                    var created: UUID?
+                    _ = project.perform(String(localized: "Import Image as Matrix")) { state in
+                        created = try model.apply(to: &state)
+                    }
+                    if let id = created {
+                        workspace.open(.matrix(id), state: project.state)
+                    }
+                    workspace.imageImportModel = nil
+                })
+        }
         .background(WindowAccessor(document: document))
         .toolbar { toolbar }
         .focusedSceneValue(\.commandContext, context)
@@ -148,6 +163,12 @@ public struct ProjectWindow: View {
         Binding(
             get: { workspace.importModel },
             set: { workspace.importModel = $0 })
+    }
+
+    private var imageImportBinding: Binding<ImageImportModel?> {
+        Binding(
+            get: { workspace.imageImportModel },
+            set: { workspace.imageImportModel = $0 })
     }
 
     private func run(_ id: String) {

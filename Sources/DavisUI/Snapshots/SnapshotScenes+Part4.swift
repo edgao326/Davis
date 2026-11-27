@@ -1,3 +1,5 @@
+import AppKit
+import CoreGraphics
 import DavisCore
 import SwiftUI
 
@@ -29,6 +31,10 @@ extension SnapshotScenes {
             return (AnyView(consoleSnapshotView(noPython: true)), CGSize(width: 760, height: 240))
         case "script-editor":
             return (AnyView(scriptEditorSnapshotView()), CGSize(width: 760, height: 420))
+        case "import-image":
+            return (AnyView(importImageSnapshotView()), CGSize(width: 440, height: 244))
+        case "find-replace":
+            return (AnyView(findReplaceSnapshotView()), CGSize(width: 760, height: 420))
         default:
             return nil
         }
@@ -87,5 +93,63 @@ extension SnapshotScenes {
             title: "Transform.py",
             code: .constant(sample),
             bridge: bridge)
+    }
+
+    private static func importImageSnapshotView() -> some View {
+        let width = 64
+        let height = 48
+        var rgba = [UInt8](repeating: 255, count: width * height * 4)
+        for y in 0..<height {
+            for x in 0..<width {
+                let offset = (y * width + x) * 4
+                let dx = Double(x - width / 2) / 14.0
+                let dy = Double(y - height / 2) / 14.0
+                let glow = exp(-(dx * dx + dy * dy))
+                rgba[offset] = UInt8(min(255, Int(glow * 240 + 15)))
+                rgba[offset + 1] = UInt8(min(255, Int(glow * 180 + Double(x) * 1.1)))
+                rgba[offset + 2] = UInt8(min(255, Int(40 + Double(y) * 4.0)))
+                rgba[offset + 3] = 255
+            }
+        }
+        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        let bitmapInfo =
+            CGImageAlphaInfo.premultipliedLast.rawValue
+            | CGBitmapInfo.byteOrder32Big.rawValue
+        var data = Data()
+        if let ctx = CGContext(
+            data: &rgba, width: width, height: height, bitsPerComponent: 8,
+            bytesPerRow: width * 4, space: colorSpace, bitmapInfo: bitmapInfo),
+            let cg = ctx.makeImage(),
+            let png = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])
+        {
+            data = png
+        }
+        if let model = try? ImageImportModel(data: data, name: "Interference") {
+            return AnyView(ImageImportSheet(model: model, onCancel: {}, onImport: {}))
+        }
+        return AnyView(EmptyView())
+    }
+
+    private static func findReplaceSnapshotView() -> some View {
+        let doc = s03Document()
+        let tableID = doc.project.state.tables.keys.first ?? UUID()
+        return VStack(spacing: 0) {
+            FindReplaceBar(
+                query: .constant("1."),
+                replacement: .constant("2."),
+                matchCase: .constant(false),
+                showReplace: .constant(true),
+                matchCount: 4,
+                currentIndex: 1,
+                onPrevious: {},
+                onNext: {},
+                onReplace: {},
+                onReplaceAll: {},
+                onClose: {})
+            TableEditorView(
+                tableID: tableID,
+                workspace: doc.workspace,
+                project: doc.project)
+        }
     }
 }

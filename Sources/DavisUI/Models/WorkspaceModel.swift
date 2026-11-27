@@ -49,6 +49,10 @@ public final class WorkspaceModel {
     public var showFunctionBrowser = false
     /// Active Import Data sheet model when files are queued for import.
     public var importModel: ImportPreviewModel?
+    /// Active Import Image as Matrix sheet model.
+    public var imageImportModel: ImageImportModel?
+    /// Whether the Find & Replace bar is shown for the active table or note.
+    public var findBarVisible = false
     /// Active figure canvas tool (UI §8.3).
     public var activeTool: CanvasToolKind = .pointer
     /// Currently selected element in the active figure (UI §8.2).

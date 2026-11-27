@@ -11,6 +11,11 @@ public struct TableEditorView: View {
 
     @State private var adapter: TableGridAdapter
     @State private var sheet: TableSheet?
+    @State private var findQuery = ""
+    @State private var replaceText = ""
+    @State private var matchCase = false
+    @State private var showReplace = false
+    @State private var matchIndex = 0
 
     public init(tableID: UUID, workspace: WorkspaceModel, project: ProjectModel) {
         self.tableID = tableID
@@ -23,9 +28,34 @@ public struct TableEditorView: View {
 
     public var body: some View {
         let _ = project.revision
-        GridEditorView(adapter: adapter, revision: project.revision) { grid in
-            adapter.grid = grid
-            installActions()
+        let matches = currentMatches()
+        VStack(spacing: 0) {
+            if workspace.findBarVisible {
+                FindReplaceBar(
+                    query: $findQuery,
+                    replacement: $replaceText,
+                    matchCase: $matchCase,
+                    showReplace: $showReplace,
+                    matchCount: matches.count,
+                    currentIndex: matches.isEmpty ? 0 : min(matchIndex, matches.count - 1),
+                    onPrevious: { stepMatch(-1, in: matches) },
+                    onNext: { stepMatch(1, in: matches) },
+                    onReplace: { replaceCurrent(in: matches) },
+                    onReplaceAll: { replaceAll() },
+                    onClose: { workspace.findBarVisible = false })
+            }
+            GridEditorView(adapter: adapter, revision: project.revision) { grid in
+                adapter.grid = grid
+                installActions()
+            }
+        }
+        .onChange(of: findQuery) {
+            matchIndex = 0
+            selectMatch(in: currentMatches())
+        }
+        .onChange(of: matchCase) {
+            matchIndex = 0
+            selectMatch(in: currentMatches())
         }
         .onAppear { installActions() }
         .onDisappear { uninstallActions() }
@@ -43,6 +73,61 @@ public struct TableEditorView: View {
         .background(DS.textBackground)
         .onChange(of: adapter.rowCount) { updateHint() }
         .onAppear { updateHint() }
+    }
+
+    private func currentMatches() -> [TableMatch] {
+        guard workspace.findBarVisible, !findQuery.isEmpty,
+            let table = project.state.tables[tableID]
+        else { return [] }
+        return FindReplaceEngine.findInTable(table, query: findQuery, matchCase: matchCase)
+    }
+
+    private func selectMatch(in matches: [TableMatch]) {
+        guard !matches.isEmpty, let grid = adapter.grid else { return }
+        let idx = max(0, min(matchIndex, matches.count - 1))
+        matchIndex = idx
+        let point = GridPoint(row: matches[idx].row, column: matches[idx].column)
+        grid.selection = grid.selection.clicked(point)
+        grid.scrollTo(point)
+    }
+
+    private func stepMatch(_ delta: Int, in matches: [TableMatch]) {
+        guard !matches.isEmpty else { return }
+        matchIndex = (matchIndex + delta + matches.count) % matches.count
+        selectMatch(in: matches)
+    }
+
+    private func replaceCurrent(in matches: [TableMatch]) {
+        guard !matches.isEmpty else { return }
+        let idx = max(0, min(matchIndex, matches.count - 1))
+        let match = matches[idx]
+        let id = tableID
+        let query = findQuery
+        let replacement = replaceText
+        let caseSensitive = matchCase
+        _ = project.perform(String(localized: "Replace")) { state in
+            _ = try FindReplaceEngine.replaceInTable(
+                state: &state, tableID: id, match: match,
+                query: query, replacement: replacement, matchCase: caseSensitive)
+        }
+        let updated = currentMatches()
+        if !updated.isEmpty {
+            matchIndex = idx % updated.count
+            selectMatch(in: updated)
+        }
+    }
+
+    private func replaceAll() {
+        let id = tableID
+        let query = findQuery
+        let replacement = replaceText
+        let caseSensitive = matchCase
+        _ = project.perform(String(localized: "Replace All")) { state in
+            _ = try FindReplaceEngine.replaceAllInTable(
+                state: &state, tableID: id,
+                query: query, replacement: replacement, matchCase: caseSensitive)
+        }
+        matchIndex = 0
     }
 
     /// `sheet` as an Identifiable for the `.sheet` modifier.

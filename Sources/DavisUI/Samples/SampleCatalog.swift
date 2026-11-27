@@ -42,18 +42,18 @@ public enum SampleCatalog {
     }
 
     public static func packageURL(for id: String) -> URL? {
-        Bundle.module.url(
+        Resources.bundle.url(
             forResource: id, withExtension: "davis", subdirectory: "Resources/Samples")
-            ?? Bundle.module.url(
+            ?? Resources.bundle.url(
                 forResource: id, withExtension: "davis", subdirectory: "Samples")
     }
 
     public static func sampleDataURL(named filename: String) -> URL? {
         let name = (filename as NSString).deletingPathExtension
         let ext = (filename as NSString).pathExtension
-        return Bundle.module.url(
+        return Resources.bundle.url(
             forResource: name, withExtension: ext, subdirectory: "Resources/SampleData")
-            ?? Bundle.module.url(
+            ?? Resources.bundle.url(
                 forResource: name, withExtension: ext, subdirectory: "SampleData")
     }
 }

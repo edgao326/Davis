@@ -141,7 +141,7 @@ public final class HandbookIndex {
             "Resources/Handbook", "Resources/Handbook/reference",
         ]
         for sub in subdirs {
-            if let url = Bundle.module.url(forResource: id, withExtension: "md", subdirectory: sub),
+            if let url = Resources.bundle.url(forResource: id, withExtension: "md", subdirectory: sub),
                 let text = try? String(contentsOf: url, encoding: .utf8)
             {
                 return HelpMark.parse(id: id, markdown: text)

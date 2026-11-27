@@ -90,4 +90,17 @@ struct PolishAuditTests {
         #expect(overLimit.isEmpty, Comment(rawValue: overLimit.joined(separator: "\n")))
         #expect(prints.isEmpty, Comment(rawValue: prints.joined(separator: "\n")))
     }
+
+    @Test func noDirectBundleModuleOutsideResourcesHelper() throws {
+        let root = sourcesRoot()
+        let files = allSwiftFiles(under: root)
+        var offenders: [String] = []
+        for url in files where url.lastPathComponent != "Resources.swift" {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            if text.contains("Bundle.module") {
+                offenders.append(url.lastPathComponent)
+            }
+        }
+        #expect(offenders.isEmpty, Comment(rawValue: offenders.joined(separator: ", ")))
+    }
 }

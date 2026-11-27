@@ -259,8 +259,8 @@ public struct HelpMarkView: View {
         let base = (name as NSString).deletingPathExtension
         let ext = (name as NSString).pathExtension
         let url =
-            Bundle.module.url(forResource: base, withExtension: ext, subdirectory: "Handbook/images")
-            ?? Bundle.module.url(
+            Resources.bundle.url(forResource: base, withExtension: ext, subdirectory: "Handbook/images")
+            ?? Resources.bundle.url(
                 forResource: base, withExtension: ext, subdirectory: "Resources/Handbook/images")
         return url.flatMap { NSImage(contentsOf: $0) }
     }

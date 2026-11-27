@@ -20,6 +20,15 @@ func selfTest() -> Never {
         guard decoded.state.tables.count == 1 else {
             fail("selftest: expected 1 table, got \(decoded.state.tables.count)")
         }
+        guard SampleCatalog.all.count == 10 else {
+            fail("selftest: expected 10 samples, got \(SampleCatalog.all.count)")
+        }
+        guard TutorialCatalog.all.count == 6 else {
+            fail("selftest: expected 6 tutorials, got \(TutorialCatalog.all.count)")
+        }
+        guard HandbookIndex.shared.orderedPages.count >= 40 else {
+            fail("selftest: expected >=40 handbook pages, got \(HandbookIndex.shared.orderedPages.count)")
+        }
         print("ok")
         exit(0)
     } catch {

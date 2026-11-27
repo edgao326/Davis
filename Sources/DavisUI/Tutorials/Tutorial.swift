@@ -47,8 +47,8 @@ public enum TutorialCatalog {
 
     public static func load(id: String) -> Tutorial? {
         let url =
-            Bundle.module.url(forResource: id, withExtension: "json", subdirectory: "Tutorials")
-            ?? Bundle.module.url(
+            Resources.bundle.url(forResource: id, withExtension: "json", subdirectory: "Tutorials")
+            ?? Resources.bundle.url(
                 forResource: id, withExtension: "json", subdirectory: "Resources/Tutorials")
         guard let url, let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(Tutorial.self, from: data)

@@ -82,14 +82,6 @@ public enum SnapshotScenes {
             return (AnyView(ProjectWindow(document: noteDocument())), defaultSize)
         case "results-panel":
             return (AnyView(ProjectWindow(document: resultsPanelDocument())), defaultSize)
-        case "settings-general", "settings-tables", "settings-figures", "settings-fitting":
-            let defaults = UserDefaults(suiteName: "davis.snapshot.settings") ?? .standard
-            let settings = AppSettings(defaults: defaults, syncCore: false)
-            return (
-                AnyView(SettingsView(settings: settings, initialPane:
-                    SettingsPane(rawValue: String(name.dropFirst("settings-".count))) ?? .tables)),
-                settingsSize
-            )
         case "figure-s03":
             return (AnyView(ProjectWindow(document: figureS03Document())), defaultSize)
         case "figure-inspector-figure":

@@ -7,6 +7,12 @@ extension SnapshotScenes {
     static func part4Scene(_ name: String) -> (AnyView, CGSize)? {
         let welcomeSize = CGSize(width: DS.Size.welcomeWidth, height: DS.Size.welcomeHeight)
         switch name {
+        case "settings-general", "settings-tables", "settings-figures", "settings-fitting":
+            let defaults = UserDefaults(suiteName: "davis.snapshot.settings") ?? .standard
+            defaults.removePersistentDomain(forName: "davis.snapshot.settings")
+            let settings = AppSettings(defaults: defaults, syncCore: false)
+            let pane = SettingsPane(rawValue: String(name.dropFirst("settings-".count))) ?? .tables
+            return (AnyView(SettingsView(settings: settings, initialPane: pane)), settingsSize)
         case "welcome-samples":
             return (AnyView(welcomeSnapshotView(tab: .samples)), welcomeSize)
         case "welcome-learn":

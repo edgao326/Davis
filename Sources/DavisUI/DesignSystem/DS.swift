@@ -38,6 +38,7 @@ public enum DS {
         public static let gridAddColumn: CGFloat = 32
         public static let gridCellPadding: CGFloat = 6
         public static let inspectorLabel: CGFloat = 88
+        public static let inspectorInteger: CGFloat = 68
         public static let windowMinWidth: CGFloat = 960
         public static let windowMinHeight: CGFloat = 600
         public static let paletteWidth: CGFloat = 560

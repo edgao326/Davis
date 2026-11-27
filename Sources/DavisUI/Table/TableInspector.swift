@@ -90,68 +90,48 @@ struct ColumnSection: View {
             }
         }
         InspectorRow(label: String(localized: "Role")) {
-            Picker(
-                String(localized: "Role"),
+            InspectorPicker(
+                title: String(localized: "Role"),
                 selection: Binding(
                     get: { mixed(\.role) },
-                    set: { setRole($0) })
-            ) {
-                ForEach(
-                    [ColumnRole.x, .y, .z, .xError, .yError, .label, .none],
-                    id: \.self
-                ) { role in
-                    Text(roleTitle(role)).tag(Optional(role))
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .overlay(alignment: .leading) {
-                if mixed(\.role) == nil {
-                    Text("—").font(DS.Fonts.control)
-                        .foregroundStyle(DS.tertiaryLabel)
-                }
-            }
+                    set: { setRole($0) }),
+                options: (mixed(\.role) == nil ? [(nil, "—")] : []) +
+                    [ColumnRole.x, .y, .z, .xError, .yError, .label, .none]
+                    .map { (Optional($0), roleTitle($0)) })
         }
         InspectorRow(label: String(localized: "Type")) {
-            Picker(
-                String(localized: "Type"),
+            InspectorPicker(
+                title: String(localized: "Type"),
                 selection: Binding(
                     get: { columnType() },
-                    set: { setType($0) })
-            ) {
-                Text(String(localized: "Numeric")).tag("number")
-                Text(String(localized: "Text")).tag("text")
-                Text(String(localized: "Date & Time")).tag("date")
-                Text(String(localized: "Month")).tag("month")
-                Text(String(localized: "Day of Week")).tag("weekday")
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
+                    set: { setType($0) }),
+                options: [
+                    ("number", String(localized: "Numeric")),
+                    ("text", String(localized: "Text")),
+                    ("date", String(localized: "Date & Time")),
+                    ("month", String(localized: "Month")),
+                    ("weekday", String(localized: "Day of Week")),
+                ])
         }
         if columnType() == "number" {
             InspectorRow(label: String(localized: "Format")) {
-                Picker(
-                    String(localized: "Format"),
+                InspectorPicker(
+                    title: String(localized: "Format"),
                     selection: Binding(
                         get: { formatKind() },
-                        set: { setFormatKind($0) })
-                ) {
-                    Text(String(localized: "Automatic")).tag("automatic")
-                    Text(String(localized: "Decimal")).tag("decimal")
-                    Text(String(localized: "Scientific")).tag("scientific")
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
+                        set: { setFormatKind($0) }),
+                    options: [
+                        ("automatic", String(localized: "Automatic")),
+                        ("decimal", String(localized: "Decimal")),
+                        ("scientific", String(localized: "Scientific")),
+                    ])
             }
             InspectorRow(label: String(localized: "Digits")) {
-                Stepper(
+                InspectorIntegerField(
+                    title: String(localized: "Digits"),
                     value: Binding(
                         get: { digits() },
-                        set: { setDigits($0) }), in: 1...15
-                ) {
-                    Text("\(digits())")
-                        .font(DS.Fonts.control)
-                }
+                        set: { setDigits(min(max($0, 1), 15)) }), range: 1...15)
             }
         }
         InspectorRow(label: String(localized: "Comment")) {
@@ -319,22 +299,18 @@ struct TableSection: View {
             .textFieldStyle(.roundedBorder)
         }
         InspectorRow(label: String(localized: "Rows")) {
-            Stepper(
+            InspectorIntegerField(
+                title: String(localized: "Rows"),
                 value: Binding(
                     get: { table.rowCount },
-                    set: { setRows($0) }), in: 0...10_000_000
-            ) {
-                Text("\(table.rowCount)").font(DS.Fonts.control)
-            }
+                    set: { setRows(min(max($0, 0), 10_000_000)) }), range: 0...10_000_000)
         }
         InspectorRow(label: String(localized: "Columns")) {
-            Stepper(
+            InspectorIntegerField(
+                title: String(localized: "Columns"),
                 value: Binding(
                     get: { table.columns.count },
-                    set: { setColumns($0) }), in: 0...1000
-            ) {
-                Text("\(table.columns.count)").font(DS.Fonts.control)
-            }
+                    set: { setColumns(min(max($0, 0), 1000)) }), range: 0...1000)
         }
         InspectorRow(label: String(localized: "Comments")) {
             Toggle(

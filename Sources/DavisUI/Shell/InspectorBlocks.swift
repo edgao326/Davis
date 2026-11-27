@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// One inspector section: a sentence-case title over stacked rows (UI §8.4).
@@ -44,22 +45,94 @@ public struct InspectorSection<Content: View>: View {
 /// control (UI §2.2/§8.4).
 public struct InspectorRow<Content: View>: View {
     let label: String
+    let alignment: VerticalAlignment
     @ViewBuilder let control: () -> Content
 
-    public init(label: String, @ViewBuilder control: @escaping () -> Content) {
+    public init(
+        label: String, alignment: VerticalAlignment = .firstTextBaseline,
+        @ViewBuilder control: @escaping () -> Content
+    ) {
         self.label = label
+        self.alignment = alignment
         self.control = control
     }
 
     public var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s) {
+        HStack(alignment: alignment, spacing: DS.Space.s) {
             Text(label)
                 .font(DS.Fonts.control)
                 .foregroundStyle(DS.secondaryLabel)
                 .frame(width: DS.Size.inspectorLabel, alignment: .leading)
             control()
                 .controlSize(.small)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct InspectorIntegerField: View {
+    let title: String
+    @Binding var value: Int
+    let range: ClosedRange<Int>
+
+    var body: some View {
+        HStack(spacing: DS.Space.xxs) {
+            TextField(title, value: $value, format: .number.grouping(.never))
+                .labelsHidden()
+                .textFieldStyle(.roundedBorder)
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .frame(width: DS.Size.inspectorInteger)
+            Stepper(title, value: $value, in: range)
+                .labelsHidden()
+                .fixedSize()
+        }
+    }
+}
+
+struct InspectorPicker<Value: Equatable>: NSViewRepresentable {
+    let title: String
+    @Binding var selection: Value
+    let options: [(Value, String)]
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSPopUpButton {
+        let button = NSPopUpButton()
+        button.controlSize = .small
+        button.setAccessibilityLabel(title)
+        button.target = context.coordinator
+        button.action = #selector(Coordinator.select(_:))
+        return button
+    }
+
+    func updateNSView(_ button: NSPopUpButton, context: Context) {
+        let titles = options.map(\.1)
+        if button.itemTitles != titles {
+            button.removeAllItems()
+            button.addItems(withTitles: titles)
+        }
+        button.selectItem(at: options.firstIndex { $0.0 == selection } ?? -1)
+        context.coordinator.onSelect = { index in
+            if options.indices.contains(index) {
+                selection = options[index].0
+            }
+        }
+    }
+
+    func sizeThatFits(
+        _ proposal: ProposedViewSize, nsView: NSPopUpButton, context: Context
+    ) -> CGSize? {
+        let size = nsView.intrinsicContentSize
+        return CGSize(width: proposal.width ?? size.width, height: size.height)
+    }
+
+    final class Coordinator: NSObject {
+        var onSelect: ((Int) -> Void)?
+
+        @objc func select(_ sender: NSPopUpButton) {
+            onSelect?(sender.indexOfSelectedItem)
+        }
     }
 }

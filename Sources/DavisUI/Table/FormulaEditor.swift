@@ -20,9 +20,11 @@ struct FormulaSection: View {
 
     var body: some View {
         if let index = columnIndex {
-            FormulaEditor(
-                tableID: tableID, column: index,
-                workspace: workspace, project: project)
+            InspectorRow(label: String(localized: "Expression"), alignment: .top) {
+                FormulaEditor(
+                    tableID: tableID, column: index,
+                    workspace: workspace, project: project)
+            }
         } else {
             Text(String(localized: "Select a column to edit its formula."))
                 .font(DS.Fonts.control)

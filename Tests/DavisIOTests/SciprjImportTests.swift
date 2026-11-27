@@ -13,6 +13,30 @@ struct SciprjImportTests {
             .appendingPathComponent("Support/legacy/\(name)")
     }
 
+    @Test func surfacePlotRecordsImportAll3DSources() throws {
+        let (state, report) = try SciprjReader.read(url: fixtureURL("3d-plots.sciprj"))
+        #expect(report.figuresImported == 5)
+        #expect(report.notImported.isEmpty)
+        let figures = Dictionary(uniqueKeysWithValues: state.figures.values.map { ($0.name, $0) })
+        let function = try #require(figures["Surface"]?.plot3D)
+        #expect(function.source == .function(.init(
+            expression: "sin(x)*cos(y)", xFrom: -3, xTo: 3, yFrom: -2, yTo: 2)))
+        #expect(function.zTitle == "Height")
+        #expect(function.camera.zoom == 1.2)
+        #expect(figures["Surface"]?.layers.first?.title == "**Wave**")
+        let matrix = try #require(state.matrices.values.first)
+        #expect(figures["MatrixGraph"]?.plot3D?.source == .matrix(matrix.id))
+        let table = try #require(state.tables.values.first)
+        let ids = table.columns.map(\.id)
+        for (name, style) in [("PointGraph", XYZPlotStyle.scatter), ("LineGraph", .line), ("BarGraph", .bars)] {
+            #expect(figures[name]?.plot3D?.source == .columns(
+                table: table.id, x: ids[0], y: ids[1], z: ids[2], style: style))
+        }
+        #expect(figures["LineGraph"]?.plot3D?.showsColorLegend == false)
+        #expect(figures["BarGraph"]?.plot3D?.showsAxes == false)
+        #expect(state.folders[state.rootFolder]?.children.first == figures["Surface"].map { .figure($0.id) })
+    }
+
     @Test func simple2DPlotMatchesSpec() throws {
         let (state, report) = try SciprjReader.read(url: fixtureURL("simple-2dplot.sciprj"))
         #expect(report.scidavisVersion == "0.2.0")

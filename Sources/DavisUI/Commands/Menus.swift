@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The menu bar, generated from `CommandRegistry.standard`: File items split
-/// across the system placements, Table and Matrix as top-level menus, View
+/// across the system placements, Table, Matrix, and Plot as top-level menus, View
 /// additions in the sidebar placement, Window and Help in theirs.
 public struct DavisCommands: Commands {
     @FocusedValue(\.commandContext) private var context: CommandContext?
@@ -175,12 +175,15 @@ struct CommandMenuButton: View {
     }
 }
 
-/// Window and Help additions — nested because `CommandsBuilder` caps the
+/// Plot, Window, and Help additions — nested because `CommandsBuilder` caps the
 /// number of top-level command groups.
 struct AuxCommands: Commands {
     @FocusedValue(\.commandContext) var context: CommandContext?
 
     var body: some Commands {
+        CommandMenu("Plot") {
+            MenuSection(items: menuCommands("Plot") { _ in true }, context: context)
+        }
         CommandGroup(replacing: .windowSize) {
             MenuSection(
                 items: menuCommands("Window") {

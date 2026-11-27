@@ -36,6 +36,7 @@ public enum SciprjReader {
         var notImported: Set<String> = []
         var folderStack: [UUID] = [state.rootFolder]
         var tablesByName: [String: Table] = [:]
+        var surfaces: [(UUID, UUID, [String])] = []
 
         var i = 1
         while i < lines.count {
@@ -98,6 +99,17 @@ public enum SciprjReader {
                 report.figuresImported += 1
                 i = endIdx + 1
 
+            case "<SurfacePlot>", "<Graph3D>", "<graph3D>":
+                let closing = "</" + trimmed.dropFirst()
+                guard let end = findClosingTag(closing, from: i + 1, in: lines) else {
+                    throw SciprjError.truncatedFile("missing \(closing)")
+                }
+                let id = UUID()
+                let folder = folderStack.last ?? state.rootFolder
+                state.folders[folder]?.children.append(.figure(id))
+                surfaces.append((id, folder, Array(lines[(i + 1)..<end])))
+                i = end + 1
+
             case "<note>":
                 guard let endIdx = findClosingTag("</note>", from: i + 1, in: lines) else {
                     throw SciprjError.truncatedFile("missing </note>")
@@ -130,6 +142,18 @@ public enum SciprjReader {
             }
         }
 
+        for (id, folder, block) in surfaces {
+            if let figure = SciprjGraph3D.parse(
+                id: id, lines: block, tables: tablesByName, matrices: state.matrices.values,
+                notImported: &notImported
+            ) {
+                state.figures[id] = figure
+                report.figuresImported += 1
+            } else {
+                state.folders[folder]?.children.removeAll { $0 == .figure(id) }
+                notImported.insert("unsupported or missing 3D plot source")
+            }
+        }
         report.notImported = notImported.sorted()
         return (state, report)
     }

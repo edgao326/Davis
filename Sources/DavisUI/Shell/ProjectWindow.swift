@@ -123,6 +123,14 @@ public struct ProjectWindow: View {
                     workspace.imageImportModel = nil
                 })
         }
+        .sheet(isPresented: Binding(
+            get: { workspace.surfaceFunctionPresented },
+            set: { workspace.surfaceFunctionPresented = $0 })
+        ) {
+            SurfaceFunctionSheet { spec in
+                CommandDefinitions.createPlot3D(.function(spec), name: String(localized: "Function Surface"), context: context)
+            }
+        }
         .background(WindowAccessor(document: document))
         .toolbar { toolbar }
         .focusedSceneValue(\.commandContext, context)
@@ -228,8 +236,9 @@ public struct ProjectWindow: View {
                 Label(String(localized: "Analyze"), systemImage: "function")
             }
             .help(String(localized: "Analyze"))
+            .disabled(activeFigureIs3D)
         }
-        if case .figure = workspace.activeItem {
+        if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D == nil {
           ToolbarItem(placement: .primaryAction) {
             Picker(
                 String(localized: "Tool"),
@@ -279,6 +288,12 @@ public struct ProjectWindow: View {
             .toggleStyle(.button)
             .help(String(localized: "Show Inspector"))
         }
+    }
+
+    private var activeFigureIs3D: Bool {
+        let _ = project.revision
+        guard case .figure(let id) = workspace.activeItem else { return false }
+        return project.state.figures[id]?.plot3D != nil
     }
 
     private func menuButton(_ command: AppCommand) -> some View {

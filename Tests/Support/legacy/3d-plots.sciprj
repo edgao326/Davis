@@ -1,0 +1,63 @@
+SciDAVis 2.8.0 project file
+<scripting-lang>	muParser
+<windows>	7
+<SurfacePlot>
+Surface	2026-01-01
+geometry	0	0	500	400
+SurfaceFunction	sin(x)*cos(y)	-3	3	-2	2	-1	1
+Style	box	nofloor	filledmesh
+title	<b>Wave</b>	#000000
+axesLabels	East	North	Height
+options	1	1	10
+zoom	1.2
+</SurfacePlot>
+<SurfacePlot>
+MatrixGraph	2026-01-01
+geometry	0	0	500	400
+SurfaceFunction	matrix<HeightMap>	-2	2	0	5	1	4
+Style	box	nofloor	filledmesh
+axesLabels	X	Y	Z
+</SurfacePlot>
+<SurfacePlot>
+PointGraph	2026-01-01
+geometry	0	0	500	400
+SurfaceFunction	XYZ_Data_A(X),B(Y),C(Z)	0	1	0	1	0	1
+Style	box	nofloor	points	3	1
+axesLabels	X	Y	Z
+</SurfacePlot>
+<SurfacePlot>
+LineGraph	2026-01-01
+geometry	0	0	500	400
+SurfaceFunction	XYZ_Data_A(X),XYZ_Data_B(Y),XYZ_Data_C(Z)	0	1	0	1	0	1
+Style	box	nofloor	wireframe
+options	0	1	10
+</SurfacePlot>
+<SurfacePlot>
+BarGraph	2026-01-01
+geometry	0	0	500	400
+SurfaceFunction	XYZ_Data_A(X),XYZ_Data_B(Y),XYZ_Data_C(Z)	0	1	0	1	0	1
+Style	nocoord	nofloor	bars	0.01
+</SurfacePlot>
+<matrix>
+<matrix name="HeightMap" rows="2" columns="2">
+<coordinates x_start="-2" x_end="2" y_start="0" y_end="5"/>
+<cell row="0" column="0">1</cell>
+<cell row="0" column="1">2</cell>
+<cell row="1" column="0">3</cell>
+<cell row="1" column="1">4</cell></matrix>
+</matrix>
+<table>
+<table name="XYZ_Data" columns="3" rows="2">
+<column name="A" type="TypeDouble" mode="Numeric" plot_designation="X">
+<row type="TypeDouble" index="0" invalid="no">0</row>
+<row type="TypeDouble" index="1" invalid="no">1</row>
+</column>
+<column name="B" type="TypeDouble" mode="Numeric" plot_designation="Y">
+<row type="TypeDouble" index="0" invalid="no">1</row>
+<row type="TypeDouble" index="1" invalid="no">0</row>
+</column>
+<column name="C" type="TypeDouble" mode="Numeric" plot_designation="Z">
+<row type="TypeDouble" index="0" invalid="no">0.5</row>
+<row type="TypeDouble" index="1" invalid="no">1</row>
+</column></table>
+</table>

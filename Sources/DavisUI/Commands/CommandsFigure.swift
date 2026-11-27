@@ -16,6 +16,7 @@ extension GridSelection {
 
 extension CommandDefinitions {
     static func plotAndFigureCommands(into registry: CommandRegistry) {
+        plot3DCommands(into: registry)
         let plotKinds: [(String, String, SeriesKind)] = [
             ("plot.line", "Line", .line),
             ("plot.scatter", "Scatter", .scatter),
@@ -64,7 +65,7 @@ extension CommandDefinitions {
                 shortcut: KeyboardShortcut("r", modifiers: [.command, .shift]),
                 shortcutText: "⇧⌘R",
                 isEnabled: { ctx in
-                    guard let node = ctx.workspace.activeItem, case .figure = node else {
+                    guard case .figure = ctx.activeItem else {
                         return needsFigure
                     }
                     return .enabled
@@ -77,9 +78,10 @@ extension CommandDefinitions {
             AppCommand(
                 id: "figure.addLayer", title: "Add Layer", menuPath: ["Figure"],
                 isEnabled: { ctx in
-                    guard let node = ctx.workspace.activeItem, case .figure = node else {
+                    guard case .figure(let id) = ctx.activeItem else {
                         return needsFigure
                     }
+                    if ctx.state.figures[id]?.plot3D != nil { return needs2DFigure }
                     return .enabled
                 },
                 run: { ctx in
@@ -96,9 +98,10 @@ extension CommandDefinitions {
             AppCommand(
                 id: "figure.arrange2x2", title: "Arrange Layers 2 × 2", menuPath: ["Figure"],
                 isEnabled: { ctx in
-                    guard let node = ctx.workspace.activeItem, case .figure = node else {
+                    guard case .figure(let id) = ctx.activeItem else {
                         return needsFigure
                     }
+                    if ctx.state.figures[id]?.plot3D != nil { return needs2DFigure }
                     return .enabled
                 },
                 run: { ctx in

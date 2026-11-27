@@ -49,11 +49,21 @@ Updated by whoever is implementing. Keep it short and factual.
 
 | 4 | Runtime follow-up: visible sample panes, palette focus, import and wrapping | done | (this round) | Fixed sample producer/bundled workspace split flags and restored focused panes in legacy files; regression tests plus all 232 tests pass. Quick Actions now takes keyboard focus after native editor insertion; toolbar/Cmd+K typing leaves notes intact. Native existing-fit rerun keeps one output; extra table in earlier test was an intentional New Quick Fit. Live CSV file-picker/options/import preserves headers and all nine values. Explicit long-title Welcome fixture renders two lines in light/dark (shipped titles fit in one line). 84 after PNGs viewed. [Runtime recording](https://app.devin.ai/sessions/7260156f47474284b03ca5b1c384f9be?testRecording=f195746f-04ee-4a4b-934c-e9c8519ed58a). |
 
+| Post-1.0 | 3D plots | done | (this round) | Matrix and function surfaces; table XYZ scatter, line and bars; drag rotation, scroll/pinch zoom, axes and a color scale; settings and view saved in `.davis`. SciDAVis `<SurfacePlot>` import covers those sources and styles. Warning-free build, 238 tests pass, and all five 3D scenes viewed in light and dark. Combined release deferred. |
+
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 
 ## Deviations
 
 Changes to anything fixed in `docs/` — what, where, why.
+
+The approved post-1.0 3D plots extend the originally 2D scope (product design §4,
+architecture §4.3 and §11). Figures can carry an optional, single `Plot3D` alongside
+the unchanged 2D model and package version. 3D figures use the same scene and export
+pipeline, with an orthographic camera and a dedicated Format inspector in place of 2D
+tools. Surface grids over 101 samples per dimension are sampled for display. Legacy
+`<SurfacePlot>` records follow SciDAVis's `Graph3D::saveToString`; ribbon sources,
+legacy rendering styles, exact rotation, and custom palettes are not reproduced.
 
 The architecture says “47 legacy” formula functions, but `reference/legacy/formula-functions.md` and the architecture list itself contain 46 names. All 46 are implemented.
 

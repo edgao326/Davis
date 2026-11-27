@@ -31,6 +31,14 @@ public struct FigureEditorView: View {
 
     public var body: some View {
         let _ = project.revision
+        if project.state.figures[figureID]?.plot3D != nil {
+            Plot3DEditor(figureID: figureID, workspace: workspace, project: project)
+        } else {
+            editor2D
+        }
+    }
+
+    private var editor2D: some View {
         VStack(spacing: 0) {
             if let fig = project.state.figures[figureID] {
                 FigureBreadcrumb(figure: fig, selection: selection) { ref in

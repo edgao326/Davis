@@ -364,6 +364,7 @@ public struct Figure: Codable, Equatable {
     public var background = RGBA.white
     public var layers: [Layer]
     public var alignPlotAreas = true
+    public var plot3D: Plot3D?
     public var revision: UInt64 = 0
 
     public init(id: UUID, name: String) {

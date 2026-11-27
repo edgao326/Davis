@@ -84,6 +84,7 @@ public struct StatusBar: View {
                 : String(localized: "\(count) characters")
         case .figure(let id):
             guard let figure = project.state.figures[id] else { return "" }
+            if figure.plot3D != nil { return String(localized: "3D plot") }
             let n = figure.layers.count
             return n == 1
                 ? String(localized: "1 layer")

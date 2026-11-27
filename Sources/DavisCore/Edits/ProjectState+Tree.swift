@@ -256,7 +256,7 @@ extension ProjectState {
                 case .function: return false
                 }
             }
-            if uses { result.append(.figure(figure.id)) }
+            if uses || figure.plot3D?.source.dependency == node { result.append(.figure(figure.id)) }
         }
         for derivation in derivations.values {
             if case .table(let id) = node,

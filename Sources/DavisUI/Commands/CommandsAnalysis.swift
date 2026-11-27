@@ -117,7 +117,8 @@ extension CommandDefinitions {
                 id: "analysis.translate.vertical", title: "Vertical",
                 menuPath: ["Analysis", "Translate"],
                 isEnabled: { ctx in
-                    guard case .figure = ctx.workspace.activeItem else { return needsFigure }
+                    guard case .figure(let id) = ctx.activeItem else { return needsFigure }
+                    if ctx.state.figures[id]?.plot3D != nil { return needs2DFigure }
                     return .enabled
                 },
                 run: { ctx in ctx.workspace.activeTool = .translateVertical }))
@@ -127,7 +128,8 @@ extension CommandDefinitions {
                 id: "analysis.translate.horizontal", title: "Horizontal",
                 menuPath: ["Analysis", "Translate"],
                 isEnabled: { ctx in
-                    guard case .figure = ctx.workspace.activeItem else { return needsFigure }
+                    guard case .figure(let id) = ctx.activeItem else { return needsFigure }
+                    if ctx.state.figures[id]?.plot3D != nil { return needs2DFigure }
                     return .enabled
                 },
                 run: { ctx in ctx.workspace.activeTool = .translateHorizontal }))

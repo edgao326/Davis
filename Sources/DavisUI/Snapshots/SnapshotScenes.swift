@@ -23,6 +23,7 @@ public enum SnapshotScenes {
         "handbook-page", "handbook-search",
         "console", "script-editor", "console-no-python",
         "import-image", "find-replace",
+        "3d-function", "3d-matrix", "3d-scatter", "3d-line", "3d-bars",
     ]
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
@@ -104,7 +105,7 @@ public enum SnapshotScenes {
         case "analysis-fft-filter": return (AnyView(analysisFFTFilterSnapshotView()), CGSize(width: 300, height: 620))
         case "results-fit-card": return (AnyView(resultsFitCardSnapshotView()), CGSize(width: 720, height: 220))
         default:
-            return part4Scene(name)
+            return plot3DScene(name) ?? part4Scene(name)
         }
     }
 

@@ -135,6 +135,11 @@ Every menu command is also available from the command palette (**⌘K**).
 
 | Command | Path | Shortcut |
 |---|---|---|
+| Matrix Surface | Plot ▸ 3D | — |
+| Function Surface… | Plot ▸ 3D | — |
+| XYZ Scatter | Plot ▸ 3D | — |
+| XYZ Line | Plot ▸ 3D | — |
+| XYZ Bars | Plot ▸ 3D | — |
 | Line | Plot | — |
 | Scatter | Plot | — |
 | Line + Symbol | Plot | — |

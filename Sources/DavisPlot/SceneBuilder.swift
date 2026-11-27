@@ -17,6 +17,11 @@ public enum SceneBuilder {
                 shape: .path(.rect(CGRect(origin: .zero, size: size))),
                 fill: figure.background))
 
+        if let plot = figure.plot3D {
+            appendPlot3D(plot, figure: figure, data: data, theme: theme, size: size, into: &items)
+            return Scene(size: size, items: items)
+        }
+
         let layouts = FigureLayout.compute(figure, data: data, theme: theme)
         var geometries: [LayerGeometry] = []
 

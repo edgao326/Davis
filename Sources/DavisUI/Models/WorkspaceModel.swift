@@ -69,6 +69,7 @@ public final class WorkspaceModel {
     public var cursorCoords = ""
     /// Whether the Plot Gallery popover is open.
     public var plotGalleryPresented = false
+    var surfaceFunctionPresented = false
 
     public init(state: WorkspaceState = WorkspaceState()) {
         panes = state.panes

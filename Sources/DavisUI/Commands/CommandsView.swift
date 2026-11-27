@@ -77,7 +77,18 @@ extension CommandDefinitions {
                     id: spec.0, title: String(localized: .init(stringLiteral: spec.1)),
                     menuPath: ["View"], shortcut: spec.2, shortcutText: spec.3,
                     section: 2,
-                    isEnabled: { _ in needsFigure }, run: { _ in }))
+                    isEnabled: { ctx in
+                        guard case .figure(let id) = ctx.activeItem, ctx.state.figures[id]?.plot3D != nil
+                        else { return needsFigure }
+                        return .enabled
+                    },
+                    run: { ctx in
+                        switch spec.0 {
+                        case "view.zoomIn": ctx.workspace.figureActions?.zoomIn()
+                        case "view.zoomOut": ctx.workspace.figureActions?.zoomOut()
+                        default: ctx.workspace.figureActions?.zoomToFit()
+                        }
+                    }))
         }
         r.register(
             AppCommand(

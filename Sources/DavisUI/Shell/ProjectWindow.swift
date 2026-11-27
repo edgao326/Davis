@@ -189,37 +189,52 @@ public struct ProjectWindow: View {
             context: context)
     }
 
-    /// Sidebar toggle (system) │ title │ New ▸, Import │ flexible space │
-    /// Export, Quick Actions, inspector toggle (UI §4).
     /// `NavigationSplitView` supplies the native leading sidebar toggle button.
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .primaryAction) {
-            Menu {
-                ForEach(
-                    CommandRegistry.standard.menuItems("File")
-                        .filter { $0.submenus == ["New"] }, id: \.id
-                ) { command in
-                    menuButton(command, title: command.paletteTitle)
-                }
-                if let command = CommandRegistry.standard.command("plot.gallery") {
-                    menuButton(command, title: String(localized: "New Plot…"), symbol: "chart.xyaxis.line")
-                }
-            } label: {
-                Label(String(localized: "Create"), systemImage: "plus")
-            }
-            .help(String(localized: "Create a new project item"))
+        ToolbarItem(placement: .primaryAction) { createMenu }
+        toolbarGroupSpacer
+        ToolbarItem(placement: .primaryAction) { projectActions.labelStyle(.iconOnly) }
+        toolbarGroupSpacer
+        if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D == nil {
+            ToolbarItem(placement: .primaryAction) { figureTools }
+            toolbarGroupSpacer
         }
-        ToolbarItem(placement: .primaryAction) {
+        ToolbarItem(placement: .primaryAction) { exportMenu }
+        toolbarGroupSpacer
+        ToolbarItem(placement: .primaryAction) { windowActions.labelStyle(.iconOnly) }
+    }
+
+    @ToolbarContentBuilder private var toolbarGroupSpacer: some ToolbarContent {
+        if #available(macOS 26.0, *) {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
+    }
+
+    private var createMenu: some View {
+        Menu {
+            ForEach(
+                CommandRegistry.standard.menuItems("File")
+                    .filter { $0.submenus == ["New"] }, id: \.id
+            ) { command in
+                menuButton(command, title: command.paletteTitle)
+            }
+            if let command = CommandRegistry.standard.command("plot.gallery") {
+                menuButton(command, title: String(localized: "New Plot…"), symbol: "chart.xyaxis.line")
+            }
+        } label: {
+            Label(String(localized: "Create"), systemImage: "plus")
+        }
+        .help(String(localized: "Create a new project item"))
+    }
+
+    private var projectActions: some View {
+        HStack(spacing: DS.Space.s) {
             Button {
                 run("file.importData")
             } label: {
-                Label(
-                    String(localized: "Import"),
-                    systemImage: "arrow.down.document")
+                Label(String(localized: "Import"), systemImage: "arrow.down.document")
             }
             .help(String(localized: "Import Data…"))
-        }
-        ToolbarItemGroup(placement: .primaryAction) {
             Button {
                 workspace.plotGalleryPresented.toggle()
             } label: {
@@ -249,54 +264,51 @@ public struct ProjectWindow: View {
             .help(String(localized: "Open analysis tools for fitting and processing data"))
             .disabled(activeFigureIs3D)
         }
-        if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D == nil {
-          ToolbarItem(placement: .primaryAction) {
-            Picker(
-                String(localized: "Tool"),
-                selection: Binding(
-                    get: { workspace.activeTool },
-                    set: { workspace.activeTool = $0 })
-            ) {
-                ForEach(CanvasToolKind.toolbarTools) { tool in
-                    Label(tool.title, systemImage: tool.symbol)
-                        .help(tool.title)
-                        .tag(tool)
-                }
+    }
+
+    private var figureTools: some View {
+        Picker(
+            String(localized: "Tool"),
+            selection: Binding(
+                get: { workspace.activeTool },
+                set: { workspace.activeTool = $0 })
+        ) {
+            ForEach(CanvasToolKind.toolbarTools) { tool in
+                Label(tool.title, systemImage: tool.symbol)
+                    .help(tool.title)
+                    .tag(tool)
             }
-            .pickerStyle(.segmented)
-            .labelStyle(.iconOnly)
-            .labelsHidden()
-            .help(String(localized: "Figure Tools"))
-          }
         }
-        ToolbarItem(placement: .primaryAction) {
-            Menu {
-                ForEach(
-                    CommandRegistry.standard.menuItems("File")
-                        .filter { $0.submenus == ["Export"] }, id: \.id
-                ) { command in
-                    menuButton(command)
-                }
-            } label: {
-                Label(
-                    String(localized: "Export"),
-                    systemImage: "square.and.arrow.up")
+        .pickerStyle(.segmented)
+        .labelStyle(.iconOnly)
+        .labelsHidden()
+        .help(String(localized: "Figure Tools"))
+    }
+
+    private var exportMenu: some View {
+        Menu {
+            ForEach(
+                CommandRegistry.standard.menuItems("File")
+                    .filter { $0.submenus == ["Export"] }, id: \.id
+            ) { command in
+                menuButton(command)
             }
-            .help(String(localized: "Export…"))
+        } label: {
+            Label(String(localized: "Export"), systemImage: "square.and.arrow.up")
         }
-        ToolbarItemGroup(placement: .primaryAction) {
+        .help(String(localized: "Export…"))
+    }
+
+    private var windowActions: some View {
+        HStack(spacing: DS.Space.s) {
             Button {
                 palettePresented = true
             } label: {
-                Label(
-                    String(localized: "Quick Actions"),
-                    systemImage: "magnifyingglass")
+                Label(String(localized: "Quick Actions"), systemImage: "magnifyingglass")
             }
             .help(String(localized: "Quick Actions…"))
             Toggle(isOn: inspectorVisible) {
-                Label(
-                    String(localized: "Inspector"),
-                    systemImage: "sidebar.right")
+                Label(String(localized: "Inspector"), systemImage: "sidebar.right")
             }
             .toggleStyle(.button)
             .help(String(localized: "Show Inspector"))

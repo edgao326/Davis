@@ -85,7 +85,7 @@ public struct SidebarView: View {
         VStack(spacing: 0) {
             filterField
             ScrollView {
-                LazyVStack(spacing: 0) {
+                LazyVStack(spacing: DS.Space.m) {
                     let groups = SidebarTree.groupedRows(
                         state: project.state,
                         expanded: workspace.expandedNodes,
@@ -100,15 +100,16 @@ public struct SidebarView: View {
                     }
                     ForEach(groups, id: \.group) { section in
                         DisclosureGroup(isExpanded: expansion(for: section.group)) {
-                            ForEach(section.rows, id: \.node) { row in
-                                SidebarRow(row: row, workspace: workspace, project: project)
+                            VStack(spacing: DS.Space.xxs) {
+                                ForEach(section.rows, id: \.node) { row in
+                                    SidebarRow(row: row, workspace: workspace, project: project)
+                                }
                             }
                         } label: {
                             Label(section.group.title, systemImage: section.group.symbol)
                                 .font(DS.Fonts.section)
                         }
                         .padding(.horizontal, DS.Space.m)
-                        .padding(.vertical, DS.Space.xxs)
                     }
                 }
             }

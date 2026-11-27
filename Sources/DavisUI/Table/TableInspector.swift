@@ -260,14 +260,15 @@ struct TableSection: View {
             )
             .textFieldStyle(.roundedBorder)
         }
-        InspectorRow(label: String(localized: "Label")) {
+        InspectorRow(label: String(localized: "Display Label")) {
             TextField(
-                String(localized: "Label"),
+                String(localized: "Display Label"),
                 text: Binding(
                     get: { table.label },
                     set: { setLabel($0) })
             )
             .textFieldStyle(.roundedBorder)
+            .help(String(localized: "The title displayed on new plots made from this table."))
         }
         InspectorRow(label: String(localized: "Rows")) {
             InspectorIntegerField(
@@ -302,7 +303,7 @@ struct TableSection: View {
     }
 
     private func setLabel(_ label: String) {
-        _ = project.perform(String(localized: "Set Label"), coalesce: "table.label") { state in
+        _ = project.perform(String(localized: "Set Display Label"), coalesce: "table.label.\(table.id)") { state in
             var t = try state.tableOrThrow(table.id)
             t.label = label
             state.tables[table.id] = t

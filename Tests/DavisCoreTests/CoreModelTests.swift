@@ -282,6 +282,16 @@ import Testing
     #expect(throws: EditError.self) { try p.removeLayer(figure: f, layer: lastLayer) }
 }
 
+@Test func tableDisplayLabelBecomesPlotTitle() throws {
+    var project = ProjectState()
+    let id = try project.addTable(name: "Decay", rows: 2, columns: 2)
+    var table = try #require(project.tables[id])
+    table.label = "First-order decay"
+    let figure = PlotFactory.figure(kind: .scatter, table: table, columns: [table.columns[1].id])
+    #expect(figure.layers.first?.title == "First-order decay")
+    #expect(figure.layers.first?.series.first?.label == "B")
+}
+
 /// The role rules on a table `x, y, dx(xErr), dy(yErr), x2(X), y2`.
 private func roleTable(_ p: inout ProjectState) throws -> (UUID, [UUID]) {
     let t = try p.addTable(name: "Roles", rows: 3, columns: 6)

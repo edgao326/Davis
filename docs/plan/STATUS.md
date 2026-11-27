@@ -65,6 +65,9 @@ tools. Surface grids over 101 samples per dimension are sampled for display. Leg
 `<SurfacePlot>` records follow SciDAVis's `Graph3D::saveToString`; ribbon sources,
 legacy rendering styles, exact rotation, and custom palettes are not reproduced.
 
+- Inspector sections 0–1: pop-up menus fill the table-inspector control column; automatic new-column formatting uses decimal places. The project codec still reads legacy automatic significant-digit settings unchanged; the inspector shows those as Significant digits. Scientific precision retains the stored mantissa-place count and displays it as significant digits (one greater).
+- The table's Display Label is the title of newly created plots. It is distinct from a column's long name (axis metadata).
+
 The architecture says “47 legacy” formula functions, but `reference/legacy/formula-functions.md` and the architecture list itself contain 46 names. All 46 are implemented.
 
 ProjectCodec shape: `[UUID: T]` dictionaries encode as flat alternating `[key, value, ...]` arrays in project.json (Swift synthesis); the codec replaces `values` inside that shape rather than re-keying to objects — the package layout and `{kind,file,count}` references are as specified.

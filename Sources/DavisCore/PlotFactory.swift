@@ -9,6 +9,7 @@ public enum PlotFactory {
         theme: FigureTheme = .plain
     ) -> Figure {
         var figure = Figure(id: UUID(), name: table.name)
+        figure.layers[0].title = table.label
         figure.layers[0].series = series(kind: kind, table: table, columns: columns, theme: theme)
         return figure
     }

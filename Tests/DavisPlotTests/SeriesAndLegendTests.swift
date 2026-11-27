@@ -120,6 +120,62 @@ struct SeriesAndLegendTests {
         #expect(abs(pts[2].x - 2) < 1e-9 && abs(pts[2].y - 4) < 1e-9)
     }
 
+    @Test func customFontsAndLegendPositionReachScene() throws {
+        var state = ProjectState()
+        let table = try state.addTable(name: "T", rows: 2, columns: 2)
+        state.tables[table]?.columns[0].values = .number([0, 1])
+        state.tables[table]?.columns[1].values = .number([0, 1])
+        let x = try #require(state.tables[table]?.columns[0].id)
+        let y = try #require(state.tables[table]?.columns[1].id)
+        var series = Series(
+            id: UUID(), label: "Series", kind: .lineSymbol,
+            source: .columns(table: table, x: x, y: y, xError: nil, yError: nil, extra: []))
+        series.style.line = LineStyle(visible: true, color: RGBA(0, 0, 1), width: 3, dash: .dashed)
+        series.style.symbol.shape = .triangleRight
+        series.style.symbol.edge = RGBA(1, 0, 0)
+        series.style.symbol.edgeWidth = 2
+
+        var figure = Figure(id: UUID(), name: "F")
+        figure.layers[0].series = [series]
+        figure.layers[0].title = "Title"
+        figure.layers[0].titleFont = FigureFont(family: "Times New Roman", size: 19, italic: true)
+        figure.layers[0].bottom.title = "Bottom"
+        figure.layers[0].bottom.titleFont = FigureFont(family: "Menlo", size: 17, bold: true)
+        figure.layers[0].bottom.tickFont = FigureFont(family: "Menlo", size: 9)
+        figure.layers[0].legend.position = .custom(x: 0.25, y: 0.75)
+        figure.layers[0].legend.font = FigureFont(family: "Georgia", size: 15)
+        figure.layers[0].legend.labels = [series.id: "Legacy label"]
+        figure.layers[0].legend.framed = true
+
+        let scene = SceneBuilder.build(figure, data: state)
+        let plot = try #require(scene.layers.first?.plotRect)
+        let text = scene.items.compactMap { item -> TextBlock? in
+            if case .text(let block, _, _, _) = item.shape { return block }
+            return nil
+        }
+        #expect(text.contains { $0.plainText == "Title" && $0.runs.first?.italic == true && $0.runs.first?.fontSize == 19 })
+        #expect(text.contains { $0.plainText == "Bottom" && $0.fontFamily == "Menlo" && $0.runs.first?.fontSize == 17 })
+        #expect(text.contains { $0.plainText == "0" && $0.fontFamily == "Menlo" && $0.runs.first?.fontSize == 9 })
+        #expect(text.contains { $0.plainText == "Legacy label" && $0.fontFamily == "Georgia" && $0.runs.first?.fontSize == 15 })
+        let frame = try #require(scene.items.first {
+            if case .legend = $0.element { return $0.fill == figure.background }
+            return false
+        })
+        guard case .path(let path) = frame.shape else { Issue.record("Expected the legend frame"); return }
+        #expect(abs(path.boundingBox.minX - (plot.minX + plot.width * 0.25)) < 1e-8)
+        #expect(abs(path.boundingBox.maxY - (plot.minY + plot.height * 0.75)) < 1e-8)
+        #expect(scene.items.contains {
+            if case .series = $0.element {
+                return $0.stroke?.width == 3 && $0.stroke?.dash == .dashed && $0.stroke?.color == RGBA(0, 0, 1)
+            }
+            return false
+        })
+        #expect(scene.items.contains {
+            if case .point = $0.element { return $0.stroke?.width == 2 && $0.stroke?.color == RGBA(1, 0, 0) }
+            return false
+        })
+    }
+
     @Test func decimationOfOneMillionPointsPreservesExtremaAndCapsVertices() {
         let n = 1_000_000
         var pts: [CGPoint] = []

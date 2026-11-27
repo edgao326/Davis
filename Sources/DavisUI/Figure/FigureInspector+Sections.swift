@@ -253,12 +253,21 @@ struct FigureSeriesInspectorSection: View {
                             get: { series.style.symbol.shape },
                             set: { sh in editSeries(String(localized: "Change Symbol")) { $0.style.symbol.shape = sh } })
                     ) {
+                        Text(String(localized: "None")).tag(SymbolShape.none)
                         Text(String(localized: "Circle")).tag(SymbolShape.circle)
                         Text(String(localized: "Square")).tag(SymbolShape.square)
                         Text(String(localized: "Triangle")).tag(SymbolShape.triangleUp)
                         Text(String(localized: "Diamond")).tag(SymbolShape.diamond)
                         Text(String(localized: "Plus")).tag(SymbolShape.plus)
                         Text(String(localized: "Cross")).tag(SymbolShape.cross)
+                        Text(String(localized: "Down Triangle")).tag(SymbolShape.triangleDown)
+                        Text(String(localized: "Left Triangle")).tag(SymbolShape.triangleLeft)
+                        Text(String(localized: "Right Triangle")).tag(SymbolShape.triangleRight)
+                        Text(String(localized: "Horizontal Line")).tag(SymbolShape.horizontalLine)
+                        Text(String(localized: "Vertical Line")).tag(SymbolShape.verticalLine)
+                        Text(String(localized: "Star Lines")).tag(SymbolShape.starLines)
+                        Text(String(localized: "Star")).tag(SymbolShape.star)
+                        Text(String(localized: "Hexagon")).tag(SymbolShape.hexagon)
                     }
                     .labelsHidden()
                     .controlSize(.small)

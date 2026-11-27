@@ -88,6 +88,7 @@ public enum DashStyle: String, Codable, Equatable { case solid, dashed, dotted, 
 
 public enum SymbolShape: String, Codable, Equatable {
     case none, circle, square, triangleUp, diamond, triangleDown, plus, cross
+    case triangleLeft, triangleRight, horizontalLine, verticalLine, starLines, star, hexagon
 }
 
 public enum VectorAnchor: String, Codable, Equatable { case tail, middle, head }
@@ -230,6 +231,26 @@ public struct Legend: Codable, Equatable {
     public var position = LegendPosition.topRight
     public var columns = 1
     public var framed = false
+    public var font: FigureFont?
+    public var textColor: RGBA?
+    public var background: RGBA?
+    public var labels: [UUID: String]?
+
+    public init() {}
+}
+
+public struct FigureFont: Codable, Equatable {
+    public var family: String
+    public var size: Double
+    public var bold: Bool
+    public var italic: Bool
+
+    public init(family: String, size: Double, bold: Bool = false, italic: Bool = false) {
+        self.family = family
+        self.size = size
+        self.bold = bold
+        self.italic = italic
+    }
 }
 
 public struct TextAnnotation: Codable, Equatable {
@@ -289,6 +310,8 @@ public enum Annotation: Codable, Equatable {
 public struct Axis: Codable, Equatable {
     public var visible = true
     public var title = ""
+    public var titleFont: FigureFont?
+    public var tickFont: FigureFont?
     public var scale = AxisScale.linear
     public var autoRange = true
     public var min = 0.0
@@ -312,6 +335,7 @@ public struct Layer: Codable, Equatable {
     public var id: UUID
     public var frame = UnitRect()
     public var title = ""
+    public var titleFont: FigureFont?
     public var frameStyle = FrameStyle.open
     public var plotFill: RGBA?
     public var bottom = Axis()

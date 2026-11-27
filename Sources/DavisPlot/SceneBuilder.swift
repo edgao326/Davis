@@ -35,7 +35,7 @@ public enum SceneBuilder {
                     layer: layer, layout: layout, figure: figure, theme: theme, into: &items)
             } else if !layer.title.isEmpty {
                 let block = LabelMarkup.parse(
-                    layer.title, fontSize: figure.baseFontSize + 1,
+                    layer.title, font: layer.titleFont, fontSize: figure.baseFontSize + 1,
                     fontFamily: figure.fontFamily, color: theme.ink)
                 items.append(
                     SceneItem(

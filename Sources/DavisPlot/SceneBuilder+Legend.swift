@@ -14,10 +14,10 @@ extension SceneBuilder {
                 data: data, theme: theme, into: &items)
             return
         }
-        let entries = layer.series.filter { $0.visible && !$0.label.isEmpty }
+        let entries = layer.series.filter { $0.visible && (!$0.label.isEmpty || layer.legend.labels?[$0.id] != nil) }
         guard !entries.isEmpty else { return }
 
-        let fontSize = figure.baseFontSize
+        let fontSize = layer.legend.font?.size ?? figure.baseFontSize
         let sampleW = CGFloat(theme.legendSample)
         let sampleGap: CGFloat = 6
         let rowGap = CGFloat(theme.legendRowGap)
@@ -25,7 +25,9 @@ extension SceneBuilder {
         let pad: CGFloat = layer.legend.framed ? 6 : 2
 
         let blocks = entries.map {
-            LabelMarkup.parse($0.label, fontSize: fontSize, fontFamily: figure.fontFamily, color: theme.ink)
+            LabelMarkup.parse(
+                layer.legend.labels?[$0.id] ?? $0.label, font: layer.legend.font,
+                fontSize: fontSize, fontFamily: figure.fontFamily, color: layer.legend.textColor ?? theme.ink)
         }
         let metrics = blocks.map { TextMeasurer.measure($0) }
         let rowHeight = max(CGFloat(fontSize) + 2, metrics.map { CGFloat($0.height) }.max() ?? 12)
@@ -51,13 +53,13 @@ extension SceneBuilder {
         }
 
         let boxRect = CGRect(origin: origin, size: CGSize(width: boxW, height: boxH))
-        if layer.legend.framed {
+        if layer.legend.framed || layer.legend.background != nil {
             items.append(
                 SceneItem(
                     element: .legend(layer: layer.id),
                     shape: .path(.rect(boxRect)),
-                    stroke: StrokeStyle(color: theme.ink, width: 0.5),
-                    fill: figure.background))
+                    stroke: layer.legend.framed ? StrokeStyle(color: theme.ink, width: 0.5) : nil,
+                    fill: layer.legend.background ?? figure.background))
         }
 
         for (index, (series, block)) in zip(entries, blocks).enumerated() {
@@ -115,14 +117,14 @@ extension SceneBuilder {
             }
             if hasSymbol {
                 let sym = series.style.symbol
-                let strokeOnly = Symbols.isStrokeOnly(sym.shape)
                 let symPath = Symbols.path(for: sym.shape, at: CGPoint(x: midX, y: midY), size: CGFloat(sym.size))
+                let (stroke, fill) = Symbols.paint(for: sym)
                 items.append(
                     SceneItem(
                         element: .legend(layer: layerID),
                         shape: .path(symPath),
-                        stroke: strokeOnly ? StrokeStyle(color: sym.fill, width: max(1, sym.edgeWidth)) : nil,
-                        fill: strokeOnly ? nil : sym.fill))
+                        stroke: stroke,
+                        fill: fill))
             }
         }
     }

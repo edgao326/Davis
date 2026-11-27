@@ -147,11 +147,13 @@ public enum FigureLayout {
         func maxHeight(_ labels: [TextBlock]) -> CGFloat {
             labels.map { CGFloat(TextMeasurer.measure($0).height) }.max() ?? 0
         }
-        func titleHeight(_ title: String, suffix: String?, size: Double, bold: Bool = false) -> CGFloat {
+        func titleHeight(
+            _ title: String, suffix: String?, font: FigureFont?, size: Double, bold: Bool = false
+        ) -> CGFloat {
             let full = combinedTitle(title, suffix: suffix)
             guard !full.isEmpty else { return 0 }
             let block = LabelMarkup.parse(
-                full, fontSize: size, fontFamily: figure.fontFamily, bold: bold)
+                full, font: font, fontSize: size, fontFamily: figure.fontFamily, bold: bold)
             return CGFloat(TextMeasurer.measure(block).height)
         }
 
@@ -162,7 +164,7 @@ public enum FigureLayout {
             if layer.bottom.labelsVisible, !bTicks.labels.isEmpty {
                 bottom += tickToLabelGap + maxHeight(bTicks.labels)
             }
-            let th = titleHeight(layer.bottom.title, suffix: bTicks.titleSuffix, size: titleFontSize)
+            let th = titleHeight(layer.bottom.title, suffix: bTicks.titleSuffix, font: layer.bottom.titleFont, size: titleFontSize)
             if th > 0 { bottom += labelToTitleGap + th }
         }
 
@@ -173,7 +175,7 @@ public enum FigureLayout {
             if layer.left.labelsVisible, !lTicks.labels.isEmpty {
                 left += tickToLabelGap + maxWidth(lTicks.labels)
             }
-            let th = titleHeight(layer.left.title, suffix: lTicks.titleSuffix, size: titleFontSize)
+            let th = titleHeight(layer.left.title, suffix: lTicks.titleSuffix, font: layer.left.titleFont, size: titleFontSize)
             if th > 0 { left += labelToTitleGap + th }
         }
 
@@ -184,7 +186,7 @@ public enum FigureLayout {
             if layer.right.labelsVisible, !rTicks.labels.isEmpty {
                 right += tickToLabelGap + maxWidth(rTicks.labels)
             }
-            let th = titleHeight(layer.right.title, suffix: rTicks.titleSuffix, size: titleFontSize)
+            let th = titleHeight(layer.right.title, suffix: rTicks.titleSuffix, font: layer.right.titleFont, size: titleFontSize)
             if th > 0 { right += labelToTitleGap + th }
         } else if layer.bottom.visible, layer.bottom.labelsVisible, let last = bTicks.labels.last {
             // Room for the right half of the rightmost bottom tick label.
@@ -198,13 +200,13 @@ public enum FigureLayout {
             if layer.top.labelsVisible, !tTicks.labels.isEmpty {
                 top += tickToLabelGap + maxHeight(tTicks.labels)
             }
-            let th = titleHeight(layer.top.title, suffix: tTicks.titleSuffix, size: titleFontSize)
+            let th = titleHeight(layer.top.title, suffix: tTicks.titleSuffix, font: layer.top.titleFont, size: titleFontSize)
             if th > 0 { top += labelToTitleGap + th }
         } else if layer.left.visible, layer.left.labelsVisible, let last = lTicks.labels.last {
             top = max(top, CGFloat(TextMeasurer.measure(last).height) / 2 + pagePadding)
         }
         if !layer.title.isEmpty {
-            let lh = titleHeight(layer.title, suffix: nil, size: layerTitleFontSize, bold: true)
+            let lh = titleHeight(layer.title, suffix: nil, font: layer.titleFont, size: layerTitleFontSize, bold: true)
             top += labelToTitleGap + lh
         }
 

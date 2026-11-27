@@ -10,6 +10,15 @@ import Foundation
 /// - `\name` Greek lower/upper case and `\pm`, `\times`, `\cdot`, `\degree`, `\infty`
 /// - `\*`, `\_`, `\^`, `\\` literal characters; unknown `\name` stays as typed
 public enum LabelMarkup {
+    static func parse(
+        _ source: String, font: FigureFont?, fontSize: Double, fontFamily: String,
+        color: RGBA = .black, bold: Bool = false
+    ) -> TextBlock {
+        parse(
+            source, fontSize: font?.size ?? fontSize, fontFamily: font?.family ?? fontFamily,
+            color: color, bold: font?.bold ?? bold, italic: font?.italic ?? false)
+    }
+
     private static let symbols: [String: String] = [
         // Lowercase Greek
         "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε",

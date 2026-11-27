@@ -78,7 +78,7 @@ extension SceneBuilder {
         // 6. Layer title.
         if !layer.title.isEmpty {
             let block = LabelMarkup.parse(
-                layer.title, fontSize: layerTitleFontSize, fontFamily: figure.fontFamily,
+                layer.title, font: layer.titleFont, fontSize: layerTitleFontSize, fontFamily: figure.fontFamily,
                 color: theme.ink, bold: true)
             let y = layout.frameRect.maxY - FigureLayout.pagePadding
             items.append(
@@ -184,7 +184,7 @@ extension SceneBuilder {
         let fullTitle = FigureLayout.combinedTitle(axis.title, suffix: ticks.titleSuffix)
         if drawLabels, !fullTitle.isEmpty {
             let block = LabelMarkup.parse(
-                fullTitle, fontSize: titleFontSize, fontFamily: figure.fontFamily, color: axis.color)
+                fullTitle, font: axis.titleFont, fontSize: titleFontSize, fontFamily: figure.fontFamily, color: axis.color)
             let offset = outMajor
                 + (maxLabelHeight > 0 ? FigureLayout.tickToLabelGap + maxLabelHeight : 0)
                 + FigureLayout.labelToTitleGap
@@ -260,7 +260,7 @@ extension SceneBuilder {
         let fullTitle = FigureLayout.combinedTitle(axis.title, suffix: ticks.titleSuffix)
         if drawLabels, !fullTitle.isEmpty {
             let block = LabelMarkup.parse(
-                fullTitle, fontSize: titleFontSize, fontFamily: figure.fontFamily, color: axis.color)
+                fullTitle, font: axis.titleFont, fontSize: titleFontSize, fontFamily: figure.fontFamily, color: axis.color)
             let offset = outMajor
                 + (maxLabelWidth > 0 ? FigureLayout.tickToLabelGap + maxLabelWidth : 0)
                 + FigureLayout.labelToTitleGap

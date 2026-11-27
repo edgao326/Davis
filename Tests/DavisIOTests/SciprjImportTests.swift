@@ -50,6 +50,11 @@ struct SciprjImportTests {
             Issue.record("Expected columns series")
         }
         #expect(!report.notImported.isEmpty)
+        #expect(report.notImported.contains("legend shadow"))
+        #expect(!report.notImported.contains("legend position"))
+        #expect(!report.notImported.contains("custom fonts"))
+        #expect(!report.notImported.contains("curve colours"))
+        try expectSimplePlotStyle(layer)
     }
 
     @Test func twoAxes2DPlotImportsFourColumnsTwoSeriesAndMatrix() throws {
@@ -66,6 +71,11 @@ struct SciprjImportTests {
         let layer = try #require(figure.layers.first)
         #expect(layer.series.count == 2)
         #expect(layer.title == "**Plot with 4 axes**")
+        #expect(layer.series[0].style.symbol.shape == .circle)
+        #expect(layer.series[1].style.symbol.shape == .square)
+        #expect(layer.series[1].style.symbol.fill == RGBA(1, 0, 0))
+        #expect(layer.series[1].xAxis == .top)
+        #expect(layer.series[1].yAxis == .right)
 
         let matrix = try #require(state.matrices.values.first)
         #expect(matrix.rows == 32)
@@ -112,9 +122,10 @@ struct SciprjImportTests {
         proc.waitUntilExit()
         try gzData.write(to: tmp)
 
-        let (_, gzReport) = try SciprjReader.read(url: tmp)
+        let (gzState, gzReport) = try SciprjReader.read(url: tmp)
         #expect(gzReport.tablesImported == 1)
         #expect(gzReport.figuresImported == 1)
+        try expectSimplePlotStyle(try #require(gzState.figures.values.first?.layers.first))
 
         // Truncated file returns a readable SciprjError instead of crashing
         let raw = try String(contentsOf: src, encoding: .utf8)
@@ -122,5 +133,48 @@ struct SciprjImportTests {
         #expect(throws: SciprjError.self) {
             _ = try SciprjReader.read(text: truncated)
         }
+    }
+
+    @Test func customCurveStyleSurvivesProjectRoundTrip() throws {
+        let raw = try String(contentsOf: fixtureURL("simple-2dplot.sciprj"), encoding: .utf8)
+        let styled = raw.split(separator: "\n", omittingEmptySubsequences: false).map { line in
+            line.hasPrefix("curve\t")
+                ? "curve\tTable1_1\tTable1_2\t2\t0\t#80332211\t1\t3\t11\t14\t#123456\t-1\t0\t0\t0\t2\t2\t0\t0\t6\t1"
+                : String(line)
+        }.joined(separator: "\n")
+        let (state, _) = try SciprjReader.read(text: styled)
+        let figure = try #require(state.figures.values.first)
+        let curve = try #require(figure.layers.first?.series.first)
+        #expect(curve.kind == .lineSymbol)
+        #expect(curve.style.line.color.hex == "#33221180")
+        #expect(curve.style.line.dash == .dashed)
+        #expect(curve.style.line.width == 3)
+        #expect(curve.style.symbol.shape == .star)
+        #expect(curve.style.symbol.edge.hex == "#123456FF")
+        #expect(curve.style.symbol.edgeWidth == 2)
+        #expect(curve.style.symbol.fill.alpha == 0)
+        let decoded = try JSONDecoder().decode(Figure.self, from: JSONEncoder().encode(figure))
+        #expect(decoded == figure)
+    }
+
+    private func expectSimplePlotStyle(_ layer: Layer) throws {
+        let curve = try #require(layer.series.first)
+        #expect(curve.style.symbol.shape == .diamond)
+        #expect(curve.style.symbol.size == 15)
+        #expect(curve.style.symbol.fill == RGBA(0, 1, 0))
+        #expect(curve.style.symbol.edge == .black)
+        #expect(curve.style.symbol.edgeWidth == 1)
+        #expect(layer.titleFont == FigureFont(family: "Times New Roman", size: 16, bold: true))
+        #expect(layer.bottom.titleFont == FigureFont(family: "Times New Roman", size: 12, bold: true))
+        #expect(layer.bottom.tickFont == FigureFont(family: "Times New Roman", size: 12))
+        #expect(layer.legend.font == FigureFont(family: "Times New Roman", size: 12, bold: true))
+        #expect(layer.legend.labels?[curve.id] == "Table1_2")
+        #expect(layer.legend.framed)
+        guard case .custom(let x, let y) = layer.legend.position else {
+            Issue.record("Expected a custom legend position")
+            return
+        }
+        #expect(abs(x - 0.663551401869159) < 1e-12)
+        #expect(abs(y - 0.884057971014493) < 1e-12)
     }
 }

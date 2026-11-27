@@ -40,6 +40,9 @@ enum SciprjGraph {
         notImported: inout Set<String>
     ) -> Layer {
         var layer = Layer(id: UUID())
+        layer.legend.visible = false
+        var legendFields: [String]?
+        var curveIDs: [UUID?] = []
         for rawLine in lines {
             let fields = rawLine.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             guard let tag = fields.first?.trimmingCharacters(in: .whitespaces), !tag.isEmpty else { continue }
@@ -75,6 +78,8 @@ enum SciprjGraph {
                         axis.min = lo
                         axis.max = hi
                         axis.majorStep = step > 0 ? step : nil
+                        axis.scale = fields.count > 7 && fields[7] == "1" && lo > 0 ? .log10 : .linear
+                        axis.inverted = fields.count > 8 && fields[8] == "1"
                     }
                     switch axisIdx {
                     case 0: apply(&layer.left)
@@ -85,6 +90,7 @@ enum SciprjGraph {
                     }
                 }
             case "curve":
+                curveIDs.append(nil)
                 if fields.count >= 4 {
                     let xRef = fields[1]
                     let yRef = fields[2]
@@ -94,26 +100,42 @@ enum SciprjGraph {
                         notImported.insert("curve style \(styleCode) (imported as line)")
                     }
                     if let (tableID, xCol, yCol) = resolveColumns(xRef: xRef, yRef: yRef, tablesByName: tablesByName) {
-                        let s = Series(
+                        var s = Series(
                             id: UUID(),
                             label: yCol.name,
                             kind: kind,
                             source: .columns(
                                 table: tableID, x: xCol?.id, y: yCol.id,
                                 xError: nil, yError: nil, extra: []))
+                        SciprjGraphStyle.applyCurve(fields, to: &s, notImported: &notImported)
                         layer.series.append(s)
+                        curveIDs[curveIDs.count - 1] = s.id
                     } else {
                         notImported.insert("unresolved curve \(yRef)")
                     }
-                    notImported.insert("curve colours")
                 }
-            case "<legend>":
-                notImported.insert("legend position")
-            case "TitleFont", "ScaleFont0", "AxisFont0":
-                notImported.insert("custom fonts")
+            case "Legend", "<legend>":
+                legendFields = fields
+            case "TitleFont":
+                layer.titleFont = SciprjGraphStyle.font(fields.dropFirst(), notImported: &notImported)
+            case "ScaleFont0", "ScaleFont1", "ScaleFont2", "ScaleFont3",
+                "AxisFont0", "AxisFont1", "AxisFont2", "AxisFont3":
+                let font = SciprjGraphStyle.font(fields.dropFirst(), notImported: &notImported)
+                let key: WritableKeyPath<Axis, FigureFont?> = tag.hasPrefix("Scale") ? \.titleFont : \.tickFont
+                switch tag.last {
+                case "0": layer.left[keyPath: key] = font
+                case "1": layer.right[keyPath: key] = font
+                case "2": layer.bottom[keyPath: key] = font
+                case "3": layer.top[keyPath: key] = font
+                default: break
+                }
             default:
                 break
             }
+        }
+        if let legendFields {
+            layer.legend = SciprjGraphStyle.legend(
+                legendFields, bottom: layer.bottom, left: layer.left, curveIDs: curveIDs, notImported: &notImported)
         }
         return layer
     }

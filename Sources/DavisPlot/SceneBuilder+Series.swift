@@ -126,24 +126,11 @@ extension SceneBuilder {
             && series.style.symbol.visible && series.style.symbol.shape != .none
         if drawSymbols {
             let sym = series.style.symbol
-            let strokeOnly = Symbols.isStrokeOnly(sym.shape)
+            let (stroke, fill) = Symbols.paint(for: sym)
             let symSize = CGFloat(sym.size)
             for case let pt? in points {
                 guard let px = xMap.toPlot(pt.x), let py = yMap.toPlot(pt.y) else { continue }
                 let symPath = Symbols.path(for: sym.shape, at: CGPoint(x: px, y: py), size: symSize)
-                let fill: RGBA? = strokeOnly ? nil : sym.fill
-                let stroke: StrokeStyle?
-                if strokeOnly {
-                    stroke = StrokeStyle(
-                        color: sym.fill, width: max(1.0, sym.edgeWidth),
-                        lineJoin: .round, lineCap: .round)
-                } else if sym.edgeWidth > 0 {
-                    stroke = StrokeStyle(
-                        color: sym.edge, width: sym.edgeWidth,
-                        lineJoin: .round, lineCap: .round)
-                } else {
-                    stroke = nil
-                }
                 items.append(
                     SceneItem(
                         element: .point(layer: layerID, series: series.id, row: pt.row),

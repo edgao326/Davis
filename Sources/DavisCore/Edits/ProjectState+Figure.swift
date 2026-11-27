@@ -160,6 +160,10 @@ extension ProjectState {
         f.baseFontSize = theme.baseFontSize
         f.background = theme.page
         for li in f.layers.indices {
+            f.layers[li].titleFont = nil
+            f.layers[li].legend.font = nil
+            f.layers[li].legend.textColor = nil
+            f.layers[li].legend.background = nil
             f.layers[li].frameStyle = theme.frameStyle
             applyThemeAxes(theme, to: &f.layers[li])
             for si in f.layers[li].series.indices {
@@ -175,6 +179,8 @@ extension ProjectState {
     private func applyThemeAxes(_ theme: FigureTheme, to layer: inout Layer) {
         var axes = [layer.bottom, layer.left, layer.top, layer.right]
         for i in axes.indices {
+            axes[i].titleFont = nil
+            axes[i].tickFont = nil
             axes[i].color = theme.ink
             axes[i].lineWidth = theme.axisLineWidth
             axes[i].tickDirection = theme.tickDirection

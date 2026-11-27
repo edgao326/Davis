@@ -44,7 +44,7 @@ public enum AxisTicks {
             let labels = dt.major.map {
                 LabelMarkup.parse(
                     DateTicks.format($0, pattern: pat),
-                    fontSize: fontSize, fontFamily: fontFamily, color: axis.color)
+                    font: axis.tickFont, fontSize: fontSize, fontFamily: fontFamily, color: axis.color)
             }
             return ResolvedAxisTicks(major: dt.major, minor: [], labels: labels)
         }
@@ -121,7 +121,8 @@ public enum AxisTicks {
         fontSize: Double, fontFamily: String, data: DataProvider?
     ) -> ([TextBlock], String?) {
         func block(_ markup: String) -> TextBlock {
-            LabelMarkup.parse(markup, fontSize: fontSize, fontFamily: fontFamily, color: axis.color)
+            LabelMarkup.parse(
+                markup, font: axis.tickFont, fontSize: fontSize, fontFamily: fontFamily, color: axis.color)
         }
 
         switch axis.labelFormat {

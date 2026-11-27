@@ -84,8 +84,11 @@ public enum SampleBuilder {
         for tid in Array(state.tables.keys) {
             if var tbl = state.tables[tid] {
                 for idx in tbl.columns.indices {
-                    if case .number = tbl.columns[idx].values {
+                    switch tbl.columns[idx].values {
+                    case .number, .text:
                         tbl.columns[idx].format = .automatic(significant: 6)
+                    case .date:
+                        break
                     }
                 }
                 state.tables[tid] = tbl

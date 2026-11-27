@@ -35,7 +35,7 @@ public struct Column: Equatable {
 
     public init(
         id: UUID, name: String, role: ColumnRole = .y, values: ColumnValues,
-        format: ColumnFormat = .automatic(significant: 6)
+        format: ColumnFormat = .automaticDecimal(places: 6)
     ) {
         self.id = id
         self.name = name
@@ -254,12 +254,23 @@ extension ColumnValues: Codable {
 
 public enum ColumnFormat: Codable, Equatable {
     case automatic(significant: Int)
+    case automaticDecimal(places: Int)
     case decimal(places: Int)
     case scientific(places: Int)
+    case significant(digits: Int)
     case text
     case date(pattern: String)
     case month(short: Bool)
     case weekday(short: Bool)
+}
+
+extension ColumnFormat {
+    public static func automaticDecimalText(_ value: Double, places: Int) -> String {
+        let text = String(format: "%.*f", min(15, max(0, places)), value)
+        guard text.contains(".") else { return text }
+        let trimmed = String(text.reversed().drop(while: { $0 == "0" }).reversed())
+        return trimmed.hasSuffix(".") ? String(trimmed.dropLast()) : trimmed
+    }
 }
 
 public struct RowSet: Codable, Equatable {

@@ -89,6 +89,16 @@ import Testing
 }
 
 @Suite struct CellFormatterTests {
+    @Test func tableNumberFormatsUseTheirShownDigitUnits() {
+        #expect(CellFormatter.display(123.456, format: TableNumberStyle.automatic.format(digits: 2)) == "123.46")
+        #expect(CellFormatter.display(123.4, format: TableNumberStyle.automatic.format(digits: 2)) == "123.4")
+        #expect(CellFormatter.display(123.4, format: TableNumberStyle.decimal.format(digits: 2)) == "123.40")
+        #expect(CellFormatter.display(123.4, format: TableNumberStyle.scientific.format(digits: 3)) == "1.23e+02")
+        #expect(CellFormatter.display(12.345, format: TableNumberStyle.significant.format(digits: 3)) == "12.3")
+        #expect(TableNumberStyle.digits(for: .scientific(places: 2)) == 3)
+        #expect(TableNumberStyle(format: .automatic(significant: 6)) == .significant)
+    }
+
     @Test func formatterTableMatchesBrief() {
         let auto = ColumnFormat.automatic(significant: 6)
         #expect(CellFormatter.display(0, format: auto) == "0")

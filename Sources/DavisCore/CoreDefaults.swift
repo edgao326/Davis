@@ -20,7 +20,7 @@ public struct CoreDefaults: Equatable {
     public init(
         defaultTableRows: Int = 30,
         defaultTableColumns: Int = 2,
-        defaultNumberFormat: ColumnFormat = .automatic(significant: 6),
+        defaultNumberFormat: ColumnFormat = .automaticDecimal(places: 6),
         decimalSeparator: DecimalSeparatorPreference = .system,
         missingTokens: [String] = ["NA", "N/A", "nan", "null", "--", "-"],
         undoLevels: Int = 100

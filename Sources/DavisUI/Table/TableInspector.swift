@@ -110,26 +110,20 @@ struct ColumnSection: View {
                     ("weekday", String(localized: "Day of Week")),
                 ])
         }
-        if columnType() == "number" {
+        if allNumeric {
             InspectorRow(label: String(localized: "Format")) {
                 InspectorPicker(
                     title: String(localized: "Format"),
-                    selection: Binding(
-                        get: { formatKind() },
-                        set: { setFormatKind($0) }),
-                    options: [
-                        ("automatic", String(localized: "Automatic")),
-                        ("decimal", String(localized: "Decimal")),
-                        ("scientific", String(localized: "Scientific")),
-                    ])
+                    selection: Binding(get: { numberStyle }, set: { setFormatKind($0) }),
+                    options: TableNumberStyle.allCases.map { ($0, $0.title) })
             }
-            InspectorRow(label: String(localized: "Digits")) {
-                InspectorIntegerField(
-                    title: String(localized: "Digits"),
-                    value: Binding(
-                        get: { digits() },
-                        set: { setDigits(min(max($0, 1), 15)) }), range: 1...15)
-            }
+        }
+        let digitsTitle = allNumeric ? numberStyle.digitsTitle : String(localized: "Digits")
+        InspectorRow(label: digitsTitle) {
+            InspectorIntegerField(
+                title: digitsTitle, value: Binding(get: { digits }, set: { setDigits($0) }),
+                range: numberStyle.range)
+                .disabled(!allNumeric || !commonDigitUnit)
         }
         InspectorRow(label: String(localized: "Comment")) {
             TextField(
@@ -168,21 +162,26 @@ struct ColumnSection: View {
         }
     }
 
-    private func formatKind() -> String {
-        guard let column = first else { return "automatic" }
-        switch column.format {
-        case .decimal: return "decimal"
-        case .scientific: return "scientific"
-        default: return "automatic"
+    private var allNumeric: Bool {
+        guard let table, !columns.isEmpty else { return false }
+        return columns.allSatisfy { index in
+            if case .number = table.columns[safe: index]?.values { return true }
+            return false
         }
     }
 
-    private func digits() -> Int {
-        guard let column = first else { return 6 }
-        switch column.format {
-        case .automatic(let n): return n
-        case .decimal(let n), .scientific(let n): return n
-        default: return 6
+    private var numberStyle: TableNumberStyle {
+        first.map { TableNumberStyle(format: $0.format) } ?? .automatic
+    }
+
+    private var digits: Int {
+        first.map { TableNumberStyle.digits(for: $0.format) } ?? 6
+    }
+
+    private var commonDigitUnit: Bool {
+        guard let table else { return false }
+        return columns.allSatisfy {
+            TableNumberStyle(format: table.columns[$0].format).countsPlaces == numberStyle.countsPlaces
         }
     }
 
@@ -223,36 +222,18 @@ struct ColumnSection: View {
         }
     }
 
-    private func setFormatKind(_ kind: String) {
+    private func setFormatKind(_ style: TableNumberStyle) {
         each(String(localized: "Set Format")) { state, index in
-            let current =
-                state.tables[tableID]?.columns[safe: index]?.format
-                ?? .automatic(significant: 6)
-            let n: Int
-            switch current {
-            case .automatic(let s): n = s
-            case .decimal(let p), .scientific(let p): n = p
-            default: n = 6
-            }
-            let format: ColumnFormat =
-                kind == "decimal"
-                ? .decimal(places: n)
-                : kind == "scientific" ? .scientific(places: n) : .automatic(significant: n)
+            guard let current = state.tables[tableID]?.columns[safe: index]?.format else { return }
+            let format = style.format(digits: TableNumberStyle.digits(for: current))
             try state.setColumnFormat(table: tableID, column: index, format: format)
         }
     }
 
     private func setDigits(_ n: Int) {
         each(String(localized: "Set Digits")) { state, index in
-            let current =
-                state.tables[tableID]?.columns[safe: index]?.format
-                ?? .automatic(significant: 6)
-            let format: ColumnFormat
-            switch current {
-            case .decimal: format = .decimal(places: n)
-            case .scientific: format = .scientific(places: n)
-            default: format = .automatic(significant: n)
-            }
+            guard let current = state.tables[tableID]?.columns[safe: index]?.format else { return }
+            let format = TableNumberStyle(format: current).format(digits: n)
             try state.setColumnFormat(table: tableID, column: index, format: format)
         }
     }

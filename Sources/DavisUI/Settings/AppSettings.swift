@@ -108,12 +108,8 @@ public final class AppSettings {
     }
 
     public var resolvedColumnFormat: ColumnFormat {
-        let n = min(15, max(1, defaultNumberDigits))
-        switch defaultNumberFormatKind {
-        case "decimal": return .decimal(places: min(n, 12))
-        case "scientific": return .scientific(places: min(n, 12))
-        default: return .automatic(significant: n)
-        }
+        let style = TableNumberStyle(rawValue: defaultNumberFormatKind) ?? .automatic
+        return style.format(digits: defaultNumberDigits)
     }
 
     public var parsedMissingTokens: [String] {

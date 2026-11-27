@@ -49,8 +49,12 @@ public enum TextExporter {
             return String(format: "%.\(max(significant, 1))g", value)
         case .decimal(let places):
             return String(format: "%.\(max(places, 0))f", value)
+        case .automaticDecimal(let places):
+            return ColumnFormat.automaticDecimalText(value, places: places)
         case .scientific(let places):
             return String(format: "%.\(max(places, 0))e", value)
+        case .significant(let digits):
+            return String(format: "%.*g", min(15, max(1, digits)), value)
         case .date(let pattern):
             let formatter = DateFormatter()
             formatter.dateFormat = pattern

@@ -141,16 +141,17 @@ private struct TablesSettingsPane: View {
                         String(localized: "Number format"),
                         selection: $settings.defaultNumberFormatKind
                     ) {
-                        Text(String(localized: "Automatic")).tag("automatic")
-                        Text(String(localized: "Decimal")).tag("decimal")
-                        Text(String(localized: "Scientific")).tag("scientific")
+                        ForEach(TableNumberStyle.allCases, id: \.rawValue) { style in
+                            Text(style.title).tag(style.rawValue)
+                        }
                     }
                     .labelsHidden()
                     .pickerStyle(.menu)
                     .controlSize(.small)
 
-                    Stepper(value: $settings.defaultNumberDigits, in: 1...15) {
-                        Text(String(localized: "\(settings.defaultNumberDigits) digits"))
+                    let style = TableNumberStyle(rawValue: settings.defaultNumberFormatKind) ?? .automatic
+                    Stepper(value: $settings.defaultNumberDigits, in: style.range) {
+                        Text("\(settings.defaultNumberDigits) \(style.digitsTitle)")
                             .font(DS.Fonts.data)
                     }
                     .controlSize(.small)

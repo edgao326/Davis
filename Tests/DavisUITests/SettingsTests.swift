@@ -64,7 +64,7 @@ struct SettingsTests {
         let table = try #require(state.tables[id])
         #expect(table.rowCount == 12)
         #expect(table.columns.count == 4)
-        #expect(table.columns.first?.format == .scientific(places: 3))
+        #expect(table.columns.first?.format == .scientific(places: 2))
 
         let session = ProjectSession(state: state)
         #expect(session.undoLimit == 42)

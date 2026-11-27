@@ -20,10 +20,14 @@ public enum CellFormatter {
         switch format {
         case .automatic(let significant):
             return automatic(value, significant: significant)
+        case .automaticDecimal(let places):
+            return ColumnFormat.automaticDecimalText(value, places: places)
         case .decimal(let places):
             return String(format: "%.\(places)f", value)
         case .scientific(let places):
             return scientific(value, places: places, trim: false)
+        case .significant(let digits):
+            return String(format: "%.*g", min(15, max(1, digits)), value)
         case .text:
             return shortest(value)
         case .date(let pattern):

@@ -2,6 +2,14 @@ import DavisCore
 import Foundation
 
 extension SnapshotScenes {
+    static func emptyTableDocument() -> DavisDocument {
+        let document = DavisDocument(request: .empty)
+        if let id = document.project.state.tables.keys.first {
+            document.workspace.open(.table(id), state: document.project.state)
+        }
+        return document
+    }
+
     static func editedTwoPanesDocument() -> DavisDocument {
         let document = twoPanesDocument()
         if case .table(let id)? = document.workspace.activeItem {

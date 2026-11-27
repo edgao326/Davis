@@ -34,6 +34,7 @@ public final class GridContainerView: NSView {
 
     /// The cell currently being edited in place, if any.
     public private(set) var editingCell: GridPoint?
+    var onEditingChanged: (Bool) -> Void = { _ in }
     /// The single borderless editing field.
     let editField = NSTextField()
 
@@ -185,6 +186,7 @@ public final class GridContainerView: NSView {
         body.addSubview(editField)
         window?.makeFirstResponder(editField)
         editField.currentEditor()?.selectAll(nil)
+        onEditingChanged(true)
     }
 
     /// Commits or cancels the open editor.
@@ -219,6 +221,7 @@ public final class GridContainerView: NSView {
         editField.isHidden = true
         editField.removeFromSuperview()
         window?.makeFirstResponder(body)
+        onEditingChanged(false)
     }
 
     /// One shake on rejection (UI §7: "the field shakes once").

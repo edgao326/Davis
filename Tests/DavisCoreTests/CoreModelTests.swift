@@ -3,6 +3,14 @@ import Testing
 
 @testable import DavisCore
 
+@Test func columnEntriesDistinguishBlankAndPopulatedValues() {
+    #expect(!ColumnValues.number([.nan, .nan]).hasEntries())
+    #expect(!ColumnValues.text(["", ""]).hasEntries())
+    #expect(ColumnValues.number([0, .nan]).hasEntries())
+    #expect(ColumnValues.date([0, .nan]).hasEntries())
+    #expect(ColumnValues.text(["", "abc"]).hasEntries(from: 1))
+    #expect(!ColumnValues.date([0, .nan]).hasEntries(from: 1))
+}
 @Test func projectJSONRoundTripsEveryModelType() throws {
     var p = ProjectState()
     let folder = try p.addFolder(name: "Data")

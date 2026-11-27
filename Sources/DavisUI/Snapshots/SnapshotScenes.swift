@@ -7,7 +7,7 @@ import SwiftUI
 public enum SnapshotScenes {
     public static let names = [
         "shell-empty", "shell-two-panes", "shell-min-size", "palette",
-        "grid-basic", "table-s03", "table-metadata", "table-formula", "table-formula-error",
+        "grid-basic", "table-empty", "table-s03", "table-metadata", "table-formula", "table-formula-error",
         "import-sheet", "import-sheet-european",
         "matrix", "note", "results-panel", "settings-general", "settings-tables",
         "settings-figures", "settings-fitting",
@@ -51,6 +51,8 @@ public enum SnapshotScenes {
             )
         case "grid-basic":
             return (AnyView(ProjectWindow(document: gridDocument())), defaultSize)
+        case "table-empty":
+            return (AnyView(ProjectWindow(document: emptyTableDocument())), defaultSize)
         case "table-s03":
             return (AnyView(ProjectWindow(document: s03Document())), defaultSize)
         case "table-metadata":

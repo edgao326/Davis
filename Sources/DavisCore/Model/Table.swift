@@ -88,6 +88,15 @@ public enum ColumnValues: Equatable {
         }
     }
 
+    public func hasEntries(from row: Int = 0) -> Bool {
+        switch self {
+        case .number(let values), .date(let values):
+            return values.dropFirst(row).contains { !$0.isNaN }
+        case .text(let values):
+            return values.dropFirst(row).contains { !$0.isEmpty }
+        }
+    }
+
     public static func empty(kind: ColumnKind, count: Int) -> ColumnValues {
         switch kind {
         case .number: return .number([Double](repeating: .nan, count: count))

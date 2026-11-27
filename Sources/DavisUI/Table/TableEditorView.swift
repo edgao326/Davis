@@ -16,6 +16,11 @@ public struct TableEditorView: View {
     @State private var matchCase = false
     @State private var showReplace = false
     @State private var matchIndex = 0
+    @State private var isEditing = false
+
+    private var isEmpty: Bool {
+        !(project.state.tables[tableID]?.columns.contains { $0.values.hasEntries() } ?? false)
+    }
 
     public init(tableID: UUID, workspace: WorkspaceModel, project: ProjectModel) {
         self.tableID = tableID
@@ -46,7 +51,18 @@ public struct TableEditorView: View {
             }
             GridEditorView(adapter: adapter, revision: project.revision) { grid in
                 adapter.grid = grid
+                grid.onEditingChanged = { isEditing = $0 }
                 installActions()
+            }
+            .overlay {
+                if isEmpty && !isEditing {
+                    Text(String(localized: "Enter or paste data, or import a CSV"))
+                        .font(DS.Fonts.body)
+                        .foregroundStyle(DS.secondaryLabel)
+                        .padding(DS.Space.s)
+                        .background(DS.textBackground)
+                        .allowsHitTesting(false)
+                }
             }
         }
         .onChange(of: findQuery) {

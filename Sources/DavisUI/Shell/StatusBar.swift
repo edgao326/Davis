@@ -7,6 +7,11 @@ import SwiftUI
 public struct StatusBar: View {
     @Bindable var workspace: WorkspaceModel
     let project: ProjectModel
+    @State private var visibleMetrics = Set(SelectionMetric.allCases)
+
+    private var metrics: [SelectionMetric] {
+        SelectionMetric.allCases.filter { visibleMetrics.contains($0) }
+    }
 
     public var body: some View {
         let _ = project.revision
@@ -21,19 +26,30 @@ public struct StatusBar: View {
                 .foregroundStyle(DS.tertiaryLabel)
                 .lineLimit(1)
             Spacer()
-            Button {
-                copyStats()
-            } label: {
-                Text(rightText)
-                    .font(DS.Fonts.status)
-                    .foregroundStyle(DS.secondaryLabel)
-                    .lineLimit(1)
+            if case .figure = workspace.activeItem, !workspace.cursorCoords.isEmpty {
+                statusText(workspace.cursorCoords)
+            } else if let stats = currentStatistics {
+                Button {
+                    copyStats(stats)
+                } label: {
+                    statusText(stats.summary(showing: metrics))
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: "Click to copy statistics; Control-click to choose metrics"))
+                .contextMenu {
+                    Button(String(localized: "Copy Statistics")) { copyStats(stats) }
+                    Divider()
+                    ForEach(SelectionMetric.allCases, id: \.self) { metric in
+                        Toggle(metric.title, isOn: Binding(
+                            get: { visibleMetrics.contains(metric) },
+                            set: { show in
+                                if show { visibleMetrics.insert(metric) }
+                                else { visibleMetrics.remove(metric) }
+                            }))
+                        .disabled(metrics.count == 1 && metrics.contains(metric))
+                    }
+                }
             }
-            .buttonStyle(.plain)
-            .help(
-                workspace.selectionStats == nil
-                    ? ""
-                    : String(localized: "Copy the statistics"))
         }
         .padding(.horizontal, DS.Space.l)
         .frame(height: DS.Size.statusBar)
@@ -51,22 +67,30 @@ public struct StatusBar: View {
         return "\(name) · \(sizeDescription(node))"
     }
 
-    private var rightText: String {
-        if case .figure = workspace.activeItem, !workspace.cursorCoords.isEmpty {
-            return workspace.cursorCoords
+    var currentStatistics: SelectionStatistics? {
+        switch workspace.activeItem {
+        case .table(let id):
+            guard let selection = workspace.tableStatisticsSelections[id],
+                let table = project.state.tables[id]
+            else { return nil }
+            return TableGridAdapter.statistics(of: selection, in: table)
+        case .matrix:
+            return workspace.selectionStats
+        default:
+            return nil
         }
-        if let stats = workspace.selectionStats { return stats.summary }
-        guard let node = workspace.selection ?? workspace.activeItem,
-            case .table(let id) = node,
-            let table = project.state.tables[id]
-        else { return "" }
-        return TableStats.summary(of: table)
     }
 
-    private func copyStats() {
-        guard let stats = workspace.selectionStats else { return }
+    private func statusText(_ text: String) -> some View {
+        Text(text)
+            .font(DS.Fonts.status)
+            .foregroundStyle(DS.secondaryLabel)
+            .lineLimit(1)
+    }
+
+    private func copyStats(_ stats: SelectionStatistics) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(stats.copyText, forType: .string)
+        NSPasteboard.general.setString(stats.copyText(showing: metrics), forType: .string)
     }
 
     private func sizeDescription(_ node: NodeRef) -> String {
@@ -95,35 +119,5 @@ public struct StatusBar: View {
                 ? String(localized: "1 item")
                 : String(localized: "\(count) items")
         }
-    }
-}
-
-/// Column statistics for the status bar's right slot (§14.2).
-public enum TableStats {
-    /// "n 9   mean 5.189   sd 2.079   min 2   max 8.3   sum 46.7" over the
-    /// first Y column with values.
-    public static func summary(of table: DavisCore.Table) -> String {
-        guard
-            let column = table.columns.first(where: { $0.role == .y })
-                ?? table.columns.first,
-            case .number(let values) = column.values
-        else { return "" }
-        let clean = values.filter { !$0.isNaN }
-        guard !clean.isEmpty else { return "" }
-        let n = clean.count
-        let sum = clean.reduce(0, +)
-        let mean = sum / Double(n)
-        let variance =
-            n > 1
-            ? clean.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(n - 1)
-            : 0
-        let sd = variance.squareRoot()
-        let low = clean.min() ?? 0
-        let high = clean.max() ?? 0
-        func fmt(_ value: Double) -> String {
-            String(format: "%.4g", value)
-        }
-        return "n \(n)   mean \(fmt(mean))   sd \(fmt(sd))"
-            + "   min \(fmt(low))   max \(fmt(high))   sum \(fmt(sum))"
     }
 }

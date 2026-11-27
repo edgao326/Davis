@@ -201,9 +201,11 @@ public struct TableEditorView: View {
         }
         workspace.tableActions = actions
         workspace.tableSelection = adapter.grid?.selection
+        workspace.tableStatisticsSelections[tableID] = adapter.grid?.selection
     }
 
     private func uninstallActions() {
+        workspace.tableStatisticsSelections[tableID] = nil
         if workspace.activeItem != .table(tableID) { return }
         workspace.tableActions = nil
         workspace.tableSelection = nil

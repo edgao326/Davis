@@ -32,6 +32,7 @@ public final class WorkspaceModel {
     /// The status bar's right slot: statistics over the editor's cell
     /// selection; clicking copies them (UI §7).
     public var selectionStats: SelectionStatistics?
+    var tableStatisticsSelections: [UUID: GridSelection] = [:]
     /// The grid selection of the focused table editor (drives command
     /// availability and the inspector's Column section).
     public var tableSelection: GridSelection?

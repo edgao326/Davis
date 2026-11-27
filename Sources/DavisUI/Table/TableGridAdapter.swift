@@ -174,18 +174,23 @@ public final class TableGridAdapter: GridAdapter {
     public func gridSelectionChanged(_ g: GridContainerView) {
         guard let workspace else { return }
         workspace.tableSelection = g.selection
-        workspace.selectionStats = statistics(of: g.selection)
+        workspace.tableStatisticsSelections[tableID] = g.selection
     }
 
     /// Selection statistics for the status bar's right slot (UI §7): numeric,
     /// unmasked, non-empty cells only.
     public func statistics(of selection: GridSelection) -> SelectionStatistics? {
         guard let table else { return nil }
+        return Self.statistics(of: selection, in: table)
+    }
+
+    static func statistics(of selection: GridSelection, in table: Table) -> SelectionStatistics? {
+        let rows = selection.rowSet(limit: table.rowCount)
         var values: [Double] = []
         for column in selection.columnSet(limit: table.columns.count) {
             let c = table.columns[column]
             guard case .number(let numbers) = c.values else { continue }
-            for row in selection.rowSet(limit: table.rowCount) {
+            for row in rows {
                 guard row < numbers.count, !c.masked.contains(row),
                     !numbers[row].isNaN
                 else { continue }

@@ -139,6 +139,33 @@ import Testing
         #expect(stats?.sum == 1)
     }
 
+    @Test func statusStatisticsFollowTheSelectedRangeAndCurrentValues() throws {
+        let model = ProjectModel()
+        let workspace = WorkspaceModel()
+        var table: UUID!
+        _ = model.perform("New Table") { state in
+            table = try state.addTable(name: "Table1", rows: 3, columns: 2)
+            try state.setValues(table: table, column: 0, values: [1, .nan, 8])
+            state.tables[table]?.columns[1].values = .text(["a", "b", "c"])
+        }
+        workspace.open(.table(table), state: model.state)
+        let status = StatusBar(workspace: workspace, project: model)
+        #expect(status.currentStatistics == nil)
+        workspace.tableStatisticsSelections[table] = .cells(
+            anchor: GridPoint(row: 0, column: 0), active: GridPoint(row: 1, column: 1))
+        let stats = try #require(status.currentStatistics)
+        #expect(stats.n == 1)
+        #expect(stats.sum == 1)
+        #expect(stats.summary(showing: [.count, .sum]) == "Count 1   Sum 1")
+        #expect(stats.copyText(showing: [.count, .sum]) == "1\t1")
+
+        _ = model.perform("Edit Cell") { state in
+            try state.setValues(table: table, column: 0, values: [1, 2, 8])
+        }
+        #expect(status.currentStatistics?.n == 2)
+        #expect(status.currentStatistics?.sum == 3)
+    }
+
     @Test func copyTextOfSelectedColumns() {
         let (model, table) = modelWithTable()
         let text = makeAdapter(model, table).copyText(of: .columns([0], active: 0))

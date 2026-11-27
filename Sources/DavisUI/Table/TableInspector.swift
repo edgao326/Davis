@@ -245,7 +245,7 @@ struct ColumnSection: View {
     }
 }
 
-/// Table: Name · Label · Rows · Columns · Show comments (UI §7).
+/// Table properties (UI §7).
 struct TableSection: View {
     let table: DavisCore.Table
     let project: ProjectModel
@@ -283,9 +283,9 @@ struct TableSection: View {
                     get: { table.columns.count },
                     set: { setColumns(min(max($0, 0), 1000)) }), range: 0...1000)
         }
-        InspectorRow(label: String(localized: "Comments")) {
+        InspectorRow(label: String(localized: "Show comment row")) {
             Toggle(
-                String(localized: "Show column comments"),
+                String(localized: "Show comment row"),
                 isOn: Binding(
                     get: { table.showComments },
                     set: { setComments($0) })
@@ -330,7 +330,7 @@ struct TableSection: View {
     }
 
     private func setComments(_ show: Bool) {
-        _ = project.perform(String(localized: "Show Column Comments")) { state in
+        _ = project.perform(String(localized: "Show comment row")) { state in
             var t = try state.tableOrThrow(table.id)
             t.showComments = show
             state.tables[table.id] = t

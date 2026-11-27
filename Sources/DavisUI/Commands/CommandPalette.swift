@@ -52,8 +52,9 @@ public struct CommandPalette: View {
                     presented = false
                     return .handled
                 }
-                .onMoveCommand { direction in
-                    move(direction == .up ? -1 : 1)
+                .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+                    move(press.key == .upArrow ? -1 : 1)
+                    return .handled
                 }
             }
             .padding(DS.Space.l)
@@ -62,15 +63,15 @@ public struct CommandPalette: View {
             }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(grouped(), id: \.0) { group, entries in
+                    ForEach(grouped(), id: \.0) { group, indexedEntries in
                         Text(group)
                             .font(DS.Fonts.section)
                             .foregroundStyle(DS.secondaryLabel)
                             .padding(.horizontal, DS.Space.l)
                             .padding(.top, DS.Space.s)
                             .padding(.bottom, DS.Space.xxs)
-                        ForEach(entries) { entry in
-                            row(entry)
+                        ForEach(indexedEntries, id: \.entry.id) { index, entry in
+                            row(entry, at: index)
                         }
                     }
                 }
@@ -109,14 +110,13 @@ public struct CommandPalette: View {
         Array(allEntries().prefix(8))
     }
 
-    private func grouped() -> [(String, [Entry])] {
-        let all = entries()
-        var result: [(String, [Entry])] = []
-        for entry in all {
+    private func grouped() -> [(String, [(index: Int, entry: Entry)])] {
+        var result: [(String, [(index: Int, entry: Entry)])] = []
+        for (index, entry) in entries().enumerated() {
             if let last = result.indices.last, result[last].0 == entry.group {
-                result[last].1.append(entry)
+                result[last].1.append((index, entry))
             } else {
-                result.append((entry.group, [entry]))
+                result.append((entry.group, [(index, entry)]))
             }
         }
         return result
@@ -192,8 +192,7 @@ public struct CommandPalette: View {
         }
     }
 
-    private func row(_ entry: Entry) -> some View {
-        let isSelected = entries().firstIndex(where: { $0.id == entry.id }) == selected
+    private func row(_ entry: Entry, at index: Int) -> some View {
         return HStack(spacing: DS.Space.m) {
             // The icon slot is fixed width whether or not a symbol exists.
             Group {
@@ -225,8 +224,11 @@ public struct CommandPalette: View {
         .padding(.horizontal, DS.Space.l)
         .frame(height: 34)
         .contentShape(Rectangle())
-        .background(isSelected ? DS.sidebarSelection : Color.clear)
+        .background(index == selected ? DS.sidebarSelection : Color.clear)
         .foregroundStyle(entry.disabled == nil ? DS.label : DS.secondaryLabel)
+        .onHover { isInside in
+            if isInside { selected = index }
+        }
         .onTapGesture {
             if entry.disabled == nil {
                 entry.action()

@@ -90,6 +90,21 @@ import Testing
         #expect(Self.number(model.state.tables[table]!, 0, 0).isNaN)
     }
 
+    @Test func destructiveResizeDetectsDataAndIsOneUndoStep() throws {
+        let (model, table) = modelWithTable()
+        let original = try #require(model.state.tables[table])
+        #expect(TableResize.rows(2).discardsData(from: original))
+        #expect(!TableResize.rows(3).discardsData(from: original))
+        #expect(!TableResize.columns(1).discardsData(from: original))
+        #expect(TableResize.columns(0).discardsData(from: original))
+        try model.perform("Resize Table") { state in
+            try TableResize.rows(0).apply(to: &state, table: table)
+        }.get()
+        #expect(model.state.tables[table]?.rowCount == 0)
+        model.undo()
+        #expect(model.state.tables[table] == original)
+    }
+
     @Test func statisticsOnS03ColumnY() {
         let model = ProjectModel()
         var table: UUID!

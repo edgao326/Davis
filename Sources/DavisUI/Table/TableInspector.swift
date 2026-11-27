@@ -268,8 +268,25 @@ struct ColumnSection: View {
 struct TableSection: View {
     let table: DavisCore.Table
     let project: ProjectModel
+    @State private var resizeConfirmation: TableResize?
 
     var body: some View {
+        Group { fields }
+            .alert(
+                String(localized: "Remove non-empty cells?"),
+                isPresented: Binding(
+                    get: { resizeConfirmation != nil },
+                    set: { if !$0 { resizeConfirmation = nil } }),
+                presenting: resizeConfirmation
+            ) { resize in
+                Button(String(localized: "Cancel"), role: .cancel) {}
+                Button(String(localized: "Resize Table"), role: .destructive) { apply(resize) }
+            } message: { _ in
+                Text(String(localized: "Resizing will delete data from the table. You can undo this with Command-Z."))
+            }
+    }
+
+    @ViewBuilder private var fields: some View {
         InspectorRow(label: String(localized: "Name")) {
             TextField(
                 String(localized: "Table name"),
@@ -294,14 +311,14 @@ struct TableSection: View {
                 title: String(localized: "Rows"),
                 value: Binding(
                     get: { table.rowCount },
-                    set: { setRows(min(max($0, 0), 10_000_000)) }), range: 0...10_000_000)
+                    set: { request(.rows(min(max($0, 0), 10_000_000))) }), range: 0...10_000_000)
         }
         InspectorRow(label: String(localized: "Columns")) {
             InspectorIntegerField(
                 title: String(localized: "Columns"),
                 value: Binding(
                     get: { table.columns.count },
-                    set: { setColumns(min(max($0, 0), 1000)) }), range: 0...1000)
+                    set: { request(.columns(min(max($0, 0), 1000))) }), range: 0...1000)
         }
         InspectorRow(label: String(localized: "Show comment row")) {
             Toggle(
@@ -329,23 +346,17 @@ struct TableSection: View {
         }
     }
 
-    private func setRows(_ rows: Int) {
-        _ = project.perform(String(localized: "Resize Table")) { state in
-            try state.setRowCount(table: table.id, rows: rows)
+    private func request(_ resize: TableResize) {
+        if resize.discardsData(from: table) {
+            resizeConfirmation = resize
+        } else {
+            apply(resize)
         }
     }
 
-    private func setColumns(_ count: Int) {
+    private func apply(_ resize: TableResize) {
         _ = project.perform(String(localized: "Resize Table")) { state in
-            var t = try state.tableOrThrow(table.id)
-            while t.columns.count < count {
-                _ = try state.addColumn(table: table.id)
-                t = try state.tableOrThrow(table.id)
-            }
-            while t.columns.count > count {
-                try state.removeColumns(table: table.id, columns: [t.columns.count - 1])
-                t = try state.tableOrThrow(table.id)
-            }
+            try resize.apply(to: &state, table: table.id)
         }
     }
 

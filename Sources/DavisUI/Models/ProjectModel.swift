@@ -87,6 +87,11 @@ public final class ProjectModel {
 
     public var canUndo: Bool { session.canUndo }
     public var canRedo: Bool { session.canRedo }
-    public func undo() { undoManager?.undo() }
-    public func redo() { undoManager?.redo() }
+    public func undo() {
+        if let undoManager { undoManager.undo() } else { session.undo() }
+    }
+
+    public func redo() {
+        if let undoManager { undoManager.redo() } else { session.redo() }
+    }
 }

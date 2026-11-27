@@ -215,9 +215,9 @@ extension ProjectState {
     public mutating func setRowCount(table id: UUID, rows: Int) throws {
         var table = try tableOrThrow(id)
         guard rows >= 0 else { throw EditError("The row count cannot be negative.") }
-        while table.rowCount > rows {
-            try removeRows(table: id, rows: (table.rowCount - 1)..<table.rowCount)
-            table = try tableOrThrow(id)
+        if table.rowCount > rows {
+            try removeRows(table: id, rows: rows..<table.rowCount)
+            return
         }
         if rows > table.rowCount { grow(&table, to: rows) }
         tables[id] = table

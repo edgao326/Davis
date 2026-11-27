@@ -34,6 +34,7 @@ fi
 sed -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD__/$BUILD/g" \
     Support/Info.plist.template > "$APP/Contents/Info.plist"
 
+xattr -cr "$APP"
 codesign --force --deep --sign - "$APP" 2>/dev/null || true
 
 echo "Bundled $APP"

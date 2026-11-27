@@ -12,4 +12,6 @@ python3 Scripts/manual_html.py "$SRC" "$HTML"
 trap 'rm -f "$HTML"' EXIT
 "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer \
     --print-to-pdf="$PWD/$OUT" "file://$PWD/$HTML" 2>/dev/null
+# Chrome marks what it writes as downloaded; a quarantined PDF in the app will not open.
+xattr -c "$OUT"
 echo "Wrote $OUT ($(du -h "$OUT" | cut -f1))"

@@ -105,7 +105,12 @@ extension CommandDefinitions {
                     ctx.activeItem != nil ? .enabled : noTab
                 },
                 run: { ctx in
-                    ctx.workspace.closeActiveTab()
+                    guard let active = ctx.activeItem else { return }
+                    MainActor.assumeIsolated {
+                        TabClosing.request(
+                            active, pane: ctx.workspace.focusedPane, project: ctx.project,
+                            workspace: ctx.workspace, window: ctx.window)
+                    }
                 }))
         r.register(
             AppCommand(

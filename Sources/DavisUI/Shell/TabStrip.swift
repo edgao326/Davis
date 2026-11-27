@@ -8,6 +8,7 @@ public struct TabStrip: View {
     let pane: Int
     let project: ProjectModel
     let onNew: () -> Void
+    let onClose: (NodeRef, Int) -> Void
 
     @State private var hovered: NodeRef?
 
@@ -43,9 +44,16 @@ public struct TabStrip: View {
             Text(project.state.itemName(tab) ?? "—")
                 .font(DS.Fonts.body)
                 .lineLimit(1)
+            if project.hasUnsavedChanges(in: tab) {
+                Circle()
+                    .fill(DS.secondaryLabel)
+                    .frame(width: DS.Space.xs, height: DS.Space.xs)
+                    .help(String(localized: "Unsaved Changes"))
+                    .accessibilityLabel(String(localized: "Unsaved Changes"))
+            }
             if hovered == tab || isActive {
                 Button {
-                    workspace.closeTab(tab, pane: pane)
+                    onClose(tab, pane)
                 } label: {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .medium))
@@ -69,7 +77,7 @@ public struct TabStrip: View {
         .onTapGesture { workspace.activateTab(tab, pane: pane) }
         .contextMenu {
             Button(String(localized: "Close Tab")) {
-                workspace.closeTab(tab, pane: pane)
+                onClose(tab, pane)
             }
             if workspace.splitVisible {
                 Button(String(localized: "Move to Other Pane")) {

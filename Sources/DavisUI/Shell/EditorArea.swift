@@ -9,6 +9,7 @@ public struct EditorArea: View {
     let project: ProjectModel
     let onNew: () -> Void
     let onImport: () -> Void
+    let onClose: (NodeRef, Int) -> Void
 
     public var body: some View {
         HStack(spacing: 0) {
@@ -26,7 +27,7 @@ public struct EditorArea: View {
 
     private func paneView(_ pane: Int) -> some View {
         VStack(spacing: 0) {
-            TabStrip(workspace: workspace, pane: pane, project: project, onNew: onNew)
+            TabStrip(workspace: workspace, pane: pane, project: project, onNew: onNew, onClose: onClose)
             Group {
                 if let node = workspace.panes[pane].activeTab {
                     EditorRegistry.editor(for: node, project: project, workspace: workspace)

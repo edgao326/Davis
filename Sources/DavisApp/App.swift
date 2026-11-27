@@ -14,6 +14,9 @@ struct DavisAppMain: App {
     var body: some Scene {
         DocumentGroup(newDocument: { DavisDocument() }) { file in
             ProjectWindow(document: file.document)
+                .onChange(of: file.fileURL) { _, url in
+                    if url != nil { file.document.acknowledgeSave() }
+                }
                 .onAppear {
                     wireAppWindows()
                 }

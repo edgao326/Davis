@@ -8,6 +8,8 @@ import Foundation
 public final class ProjectModel {
     public let session: ProjectSession
     public private(set) var revision = 0
+    private var savedState: ProjectState
+    var onChange: (() -> Void)?
 
     /// The window's UndoManager; set by `ProjectWindow` from the environment.
     public var undoManager: UndoManager? {
@@ -20,12 +22,30 @@ public final class ProjectModel {
 
     public init(state: ProjectState = ProjectState()) {
         session = ProjectSession(state: state)
+        savedState = state
         session.onChange = { [weak self] _ in
-            self?.revision = self?.session.revision ?? 0
+            guard let self else { return }
+            self.revision = self.session.revision
+            self.onChange?()
         }
     }
 
     public var state: ProjectState { session.state }
+
+    func markSaved(_ state: ProjectState) {
+        savedState = state
+    }
+
+    func hasUnsavedChanges(in node: NodeRef) -> Bool {
+        _ = revision
+        switch node {
+        case .table(let id): return state.tables[id] != savedState.tables[id]
+        case .matrix(let id): return state.matrices[id] != savedState.matrices[id]
+        case .figure(let id): return state.figures[id] != savedState.figures[id]
+        case .note(let id): return state.notes[id] != savedState.notes[id]
+        case .folder: return false
+        }
+    }
 
     @discardableResult
     public func perform(

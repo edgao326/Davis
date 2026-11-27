@@ -69,6 +69,23 @@ struct SelftestFlag {
     #expect(document.project.state.tables.values.first?.name == "Table1")
 }
 
+@Test func tabIndicatorsFollowTheSavedSnapshotRatherThanLaterEdits() throws {
+    var state = ProjectState()
+    let first = try state.addTable(name: "First")
+    let second = try state.addTable(name: "Second")
+    let document = DavisDocument(state: state, workspace: WorkspaceState())
+    let project = document.project
+    #expect(!project.hasUnsavedChanges(in: .table(first)))
+    _ = project.perform("Edit") { try $0.setCell(table: first, column: 0, row: 0, text: "1") }
+    #expect(project.hasUnsavedChanges(in: .table(first)))
+    #expect(!project.hasUnsavedChanges(in: .table(second)))
+    _ = try document.snapshot(contentType: .davisProject)
+    _ = project.perform("Edit") { try $0.setCell(table: second, column: 0, row: 0, text: "2") }
+    document.acknowledgeSave()
+    #expect(!project.hasUnsavedChanges(in: .table(first)))
+    #expect(project.hasUnsavedChanges(in: .table(second)))
+}
+
 @Test func eventLogAppendsWhenEnabled() {
     let defaults = UserDefaults.standard
     defaults.set(true, forKey: "DebugEventLog")

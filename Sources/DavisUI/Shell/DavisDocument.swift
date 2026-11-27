@@ -19,6 +19,7 @@ public final class DavisDocument: ReferenceFileDocument {
     public let workspace: WorkspaceModel
     /// The window showing this document; commands act on it.
     public weak var window: NSWindow?
+    private var lastSnapshot: ProjectState?
     /// Set when opened via Welcome ▸ Import Data… so `ProjectWindow` opens the import sheet.
     public var pendingImportSheet: Bool = false
     /// Set when opened via File ▸ Open… on CSV/TSV/TXT/DAT files with no open window.
@@ -41,6 +42,7 @@ public final class DavisDocument: ReferenceFileDocument {
                 let model = WorkspaceModel(state: loaded.workspace)
                 model.pruneTabs(state: loaded.state)
                 workspace = model
+                observeProject()
                 return
             }
         case .tutorial(let id):
@@ -53,6 +55,7 @@ public final class DavisDocument: ReferenceFileDocument {
                 let model = WorkspaceModel(state: loaded.workspace)
                 model.pruneTabs(state: loaded.state)
                 workspace = model
+                observeProject()
                 return
             }
         case .legacyProject(let url):
@@ -65,6 +68,7 @@ public final class DavisDocument: ReferenceFileDocument {
                     model.open(.table(firstTbl), state: loadedState)
                 }
                 workspace = model
+                observeProject()
                 return
             }
         case .importData:
@@ -78,6 +82,7 @@ public final class DavisDocument: ReferenceFileDocument {
         _ = try? state.addTable(name: "Table1")
         project = ProjectModel(state: state)
         workspace = WorkspaceModel()
+        observeProject()
     }
 
     private static func loadSamplePackage(id: String) -> (state: ProjectState, workspace: WorkspaceState)? {
@@ -94,6 +99,21 @@ public final class DavisDocument: ReferenceFileDocument {
         let model = WorkspaceModel(state: workspace)
         model.pruneTabs(state: state)
         self.workspace = model
+        observeProject()
+    }
+
+    private func observeProject() {
+        project.onChange = { [weak self] in
+            guard let self else { return }
+            self.objectWillChange.send()
+            (self.window?.windowController?.document as? NSDocument)?.updateChangeCount(.changeDone)
+        }
+    }
+
+    public func acknowledgeSave() {
+        guard let lastSnapshot else { return }
+        project.markSaved(lastSnapshot)
+        self.lastSnapshot = nil
     }
 
     public typealias Snapshot = [String: Data]
@@ -155,7 +175,10 @@ public final class DavisDocument: ReferenceFileDocument {
     }
 
     public func snapshot(contentType: UTType) throws -> Snapshot {
-        (try? ProjectCodec.encode(project.state, workspace: workspace.workspaceState())) ?? [:]
+        let state = project.state
+        let files = try ProjectCodec.encode(state, workspace: workspace.workspaceState())
+        lastSnapshot = state
+        return files
     }
 
     /// Builds the `.davis` directory wrapper from snapshot files. Factored

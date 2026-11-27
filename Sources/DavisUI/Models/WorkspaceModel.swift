@@ -173,7 +173,7 @@ public final class WorkspaceModel {
 
     /// Closes a tab. The item itself stays in the sidebar.
     public func closeTab(_ node: NodeRef, pane: Int) {
-        guard panes[pane].tabs.contains(node) else { return }
+        guard panes.indices.contains(pane), panes[pane].tabs.contains(node) else { return }
         panes[pane].tabs.removeAll { $0 == node }
         if panes[pane].activeTab == node {
             panes[pane].activeTab = panes[pane].tabs.last

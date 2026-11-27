@@ -39,7 +39,7 @@ public enum SnapshotScenes {
         case "shell-empty":
             return (AnyView(ProjectWindow(document: DavisDocument())), defaultSize)
         case "shell-two-panes":
-            return (AnyView(ProjectWindow(document: twoPanesDocument())), defaultSize)
+            return (AnyView(ProjectWindow(document: editedTwoPanesDocument())), defaultSize)
         case "shell-min-size":
             return (AnyView(ProjectWindow(document: minSizeDocument())), minSize)
         case "palette":

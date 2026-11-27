@@ -199,20 +199,27 @@ public struct ProjectWindow: View {
                     CommandRegistry.standard.menuItems("File")
                         .filter { $0.submenus == ["New"] }, id: \.id
                 ) { command in
-                    menuButton(command)
+                    menuButton(command, title: command.paletteTitle)
+                }
+                if let command = CommandRegistry.standard.command("plot.gallery") {
+                    menuButton(command, title: String(localized: "New Plot…"), symbol: "chart.xyaxis.line")
                 }
             } label: {
-                Label(String(localized: "New"), systemImage: "plus")
+                Label(String(localized: "Create"), systemImage: "plus")
             }
-            .help(String(localized: "New Item"))
+            .help(String(localized: "Create a new project item"))
+        }
+        ToolbarItem(placement: .primaryAction) {
             Button {
                 run("file.importData")
             } label: {
                 Label(
                     String(localized: "Import"),
-                    systemImage: "square.and.arrow.down")
+                    systemImage: "arrow.down.document")
             }
             .help(String(localized: "Import Data…"))
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
             Button {
                 workspace.plotGalleryPresented.toggle()
             } label: {
@@ -236,9 +243,9 @@ public struct ProjectWindow: View {
                 workspace.inspectorVisible = true
                 workspace.inspectorTab = "Analysis"
             } label: {
-                Label(String(localized: "Analyze"), systemImage: "function")
+                Label(String(localized: "Analyze"), systemImage: "waveform.path")
             }
-            .help(String(localized: "Analyze"))
+            .help(String(localized: "Open analysis tools for fitting and processing data"))
             .disabled(activeFigureIs3D)
         }
         if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D == nil {
@@ -261,7 +268,7 @@ public struct ProjectWindow: View {
             .help(String(localized: "Figure Tools"))
           }
         }
-        ToolbarItemGroup(placement: .primaryAction) {
+        ToolbarItem(placement: .primaryAction) {
             Menu {
                 ForEach(
                     CommandRegistry.standard.menuItems("File")
@@ -275,6 +282,8 @@ public struct ProjectWindow: View {
                     systemImage: "square.and.arrow.up")
             }
             .help(String(localized: "Export…"))
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
             Button {
                 palettePresented = true
             } label: {
@@ -299,15 +308,15 @@ public struct ProjectWindow: View {
         return project.state.figures[id]?.plot3D != nil
     }
 
-    private func menuButton(_ command: AppCommand) -> some View {
+    private func menuButton(_ command: AppCommand, title: String? = nil, symbol: String? = nil) -> some View {
         let availability = command.isEnabled(context)
         return Button {
             run(command.id)
         } label: {
-            Label(command.title, systemImage: command.symbol ?? "circle")
+            Label(title ?? command.title, systemImage: symbol ?? command.symbol ?? "circle")
         }
         .disabled(!availability.isEnabled)
-        .help(disabledReason(availability) ?? "")
+        .help(disabledReason(availability) ?? title ?? command.title)
     }
 
     private var activeTableForPlot: DavisCore.Table? {

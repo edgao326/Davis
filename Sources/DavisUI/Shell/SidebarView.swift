@@ -116,7 +116,9 @@ public struct SidebarView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             footer
         }
-        .background(DS.controlBackground)
+        .background {
+            DS.textBackground.ignoresSafeArea(edges: .top)
+        }
         .onChange(of: workspace.filter) { _, filter in
             if !filter.isEmpty { collapsedGroups.removeAll() }
         }

@@ -1,12 +1,61 @@
+import AppKit
 import CoreGraphics
 import DavisCore
 import DavisPlot
 import DavisUI
 import Foundation
+import class SwiftUI.NSHostingView
 import Testing
 
 @Suite("FigureToolsTests")
 struct FigureToolsTests {
+    @MainActor
+    @Test func switchingFigureTabsReplacesTheNativeCanvasAndScene() throws {
+        StandInEditors.register()
+        var state = ProjectState()
+        let tableID = try state.addTable(name: "Data", rows: 2, columns: 2)
+        state.tables[tableID]?.columns[0].role = .x
+        state.tables[tableID]?.columns[0].values = .number([1, 2])
+        state.tables[tableID]?.columns[1].role = .y
+        state.tables[tableID]?.columns[1].values = .number([3, 4])
+        let blank = NodeRef.figure(try state.addFigure(name: "Blank"))
+        let project = ProjectModel(state: state)
+        let workspace = WorkspaceModel()
+        workspace.open(.table(tableID), state: state)
+        workspace.openInSplit(blank, state: state)
+        let host = NSHostingView(rootView: EditorRegistry.editor(
+            for: blank, project: project, workspace: workspace))
+        host.frame = CGRect(x: 0, y: 0, width: 500, height: 400)
+        host.layoutSubtreeIfNeeded()
+        let blankCanvas = try #require(figureCanvas(in: host))
+        #expect(blankCanvas.figureID == blank.id)
+
+        workspace.activateTab(.table(tableID), pane: 0)
+        CommandDefinitions.createPlotFromActiveTable(
+            kind: .line, context: CommandContext(project: project, workspace: workspace, window: nil))
+        let line = try #require(workspace.activeItem)
+        let layer = try #require(project.state.figures[line.id]?.layers.first)
+        let series = try #require(layer.series.first)
+        host.rootView = EditorRegistry.editor(for: line, project: project, workspace: workspace)
+        host.layoutSubtreeIfNeeded()
+        let lineCanvas = try #require(figureCanvas(in: host))
+        #expect(lineCanvas.figureID == line.id)
+        #expect(lineCanvas.scene.items.contains { $0.element == .series(layer: layer.id, id: series.id) })
+
+        workspace.activateTab(blank, pane: 1)
+        host.rootView = EditorRegistry.editor(for: blank, project: project, workspace: workspace)
+        host.layoutSubtreeIfNeeded()
+        let returnedCanvas = try #require(figureCanvas(in: host))
+        #expect(returnedCanvas.figureID == blank.id)
+        #expect(returnedCanvas.scene.layers.first?.layerID != layer.id)
+    }
+
+    @MainActor
+    private func figureCanvas(in view: NSView) -> FigureCanvasNSView? {
+        if let canvas = view as? FigureCanvasNSView { return canvas }
+        return view.subviews.lazy.compactMap { figureCanvas(in: $0) }.first
+    }
+
     private final class MockContext: CanvasToolContext {
         let figureID: UUID
         var state: ProjectState

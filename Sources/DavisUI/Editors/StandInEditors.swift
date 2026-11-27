@@ -54,7 +54,8 @@ public enum StandInEditors {
                 make: { node, project, workspace in
                     AnyView(
                         FigureEditorView(
-                            figureID: node.id, workspace: workspace, project: project))
+                            figureID: node.id, workspace: workspace, project: project)
+                            .id(node.id))
                 },
                 inspector: { tab, node, project, workspace in
                     if tab == "Data" {

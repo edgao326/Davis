@@ -155,22 +155,26 @@ extension SceneBuilder {
         let tickAxis = Axis()
         let resolved = AxisTicks.resolve(
             axis: tickAxis, min: zMin, max: zMax,
-            fontSize: max(7, figure.baseFontSize - 1), fontFamily: figure.fontFamily)
+            fontSize: max(7, figure.baseFontSize - 1), fontFamily: figure.fontFamily, allowsOffset: false)
         let zMap = ScaleMap(
             domainMin: zMin, domainMax: zMax, rangeMin: barRect.minY, rangeMax: barRect.maxY)
         var ticksPath = ScenePath()
-        for (val, label) in zip(resolved.major, resolved.labels) {
+        for val in resolved.major {
             guard val >= zMin - 1e-9, val <= zMax + 1e-9, let py = zMap.toPlot(val) else { continue }
             ticksPath.move(to: CGPoint(x: barRect.maxX, y: py))
             ticksPath.line(to: CGPoint(x: barRect.maxX + 3, y: py))
+        }
+        let alignment = TextAlignment(horizontal: .leading, vertical: .middle)
+        for (py, label) in resolved.labelsThatFit(map: zMap, horizontal: false, alignment: alignment, angle: 0, include: {
+            $0 >= zMin - 1e-9 && $0 <= zMax + 1e-9
+        }) {
             items.append(
                 SceneItem(
                     element: .colorBar(layer: layerID, series: series.id),
                     shape: .text(
                         label,
                         anchor: CGPoint(x: barRect.maxX + 5, y: py),
-                        alignment: TextAlignment(horizontal: .leading, vertical: .middle),
-                        angle: 0)))
+                        alignment: alignment, angle: 0)))
         }
         if !ticksPath.isEmpty {
             items.append(

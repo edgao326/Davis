@@ -7,6 +7,71 @@ import Testing
 
 @Suite("PlotFoundationsTests")
 struct PlotFoundationsTests {
+    private func tickLabels(
+        in scene: Scene, on position: AxisPosition
+    ) -> [(text: String, bounds: CGRect)] {
+        scene.items.compactMap { item in
+            guard case .tickLabels(_, let axis) = item.element, axis == position,
+                case .text(let block, let anchor, let alignment, let angle) = item.shape
+            else { return nil }
+            return (block.plainText, TextMeasurer.boundingBox(block, anchor: anchor, alignment: alignment, angle: angle))
+        }
+    }
+
+    @Test func tinyLinearRangeKeepsDistinctNonOverlappingLabels() {
+        var figure = Figure(id: UUID(), name: "Tiny range")
+        figure.layers[0].bottom.autoRange = false
+        figure.layers[0].bottom.min = 1
+        figure.layers[0].bottom.max = 1 + 1e-14
+        for inverted in [false, true] {
+            figure.layers[0].bottom.inverted = inverted
+            let scene = SceneBuilder.build(figure, data: ProjectState())
+            let labels = tickLabels(in: scene, on: .bottom).sorted { $0.bounds.minX < $1.bounds.minX }
+            #expect(labels.count >= 2)
+            #expect(Set(labels.map(\.text)).count == labels.count)
+            for (first, next) in zip(labels, labels.dropFirst()) {
+                #expect(first.bounds.maxX <= next.bounds.minX)
+            }
+            #expect(scene.items.contains {
+                guard case .axisTitle(_, .bottom) = $0.element, case .text(let title, _, _, _) = $0.shape else {
+                    return false
+                }
+                return title.plainText.contains("+ 1")
+            })
+        }
+    }
+
+    @Test func manyLogDecadesFitInTheVerticalAxis() throws {
+        var state = ProjectState()
+        let id = try state.addTable(name: "Decades", rows: 2, columns: 1)
+        state.tables[id]?.columns[0].values = .number([1e-300, 1e300])
+        let column = try #require(state.tables[id]?.columns.first?.id)
+        var figure = Figure(id: UUID(), name: "Extreme log range")
+        figure.layers[0].left.scale = .log10
+        figure.layers[0].series = [
+            Series(id: UUID(), label: "Decades", kind: .scatter,
+                source: .columns(table: id, x: nil, y: column, xError: nil, yError: nil, extra: []))
+        ]
+        for rotation in [0.0, 45.0] {
+            figure.layers[0].left.labelRotation = rotation
+            let scene = SceneBuilder.build(figure, data: state)
+            let layer = try #require(scene.layers.first)
+            #expect(layer.left.domainMin <= 1e-300)
+            #expect(layer.left.domainMax >= 1e300)
+            let labels = tickLabels(in: scene, on: .left).sorted { $0.bounds.minY < $1.bounds.minY }
+            #expect(labels.count >= 2 && labels.count < 50)
+            #expect(Set(labels.map(\.text)).count == labels.count)
+            let tickPath = scene.items.compactMap { item -> ScenePath? in
+                guard case .axis(_, .left) = item.element, case .path(let path) = item.shape else { return nil }
+                return path
+            }.first
+            #expect(tickPath?.commands.count == 2 + 2 * labels.count)
+            for (first, next) in zip(labels, labels.dropFirst()) {
+                #expect(first.bounds.maxY <= next.bounds.minY)
+            }
+        }
+    }
+
     @Test func explicitTicksFallBackAndTinyRangesStayBounded() {
         var axis = Axis()
         func resolve(_ max: Double) -> ResolvedAxisTicks {

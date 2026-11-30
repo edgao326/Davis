@@ -1,3 +1,4 @@
+import CoreGraphics
 import DavisCore
 import DavisNumerics
 import Foundation
@@ -19,6 +20,35 @@ public struct ResolvedAxisTicks: Equatable {
         self.labels = labels
         self.titleSuffix = titleSuffix
     }
+
+    func labelsThatFit(
+        map: ScaleMap, horizontal: Bool, alignment: TextAlignment, angle: Double,
+        include: (Double) -> Bool = { _ in true }
+    ) -> [(coordinate: CGFloat, block: TextBlock)] {
+        let candidates = zip(major, labels).compactMap { value, block
+            -> (coordinate: CGFloat, block: TextBlock, low: CGFloat, high: CGFloat)? in
+            guard include(value), !block.isEmpty, let coordinate = map.toPlot(value), angle.isFinite else { return nil }
+            let anchor = horizontal ? CGPoint(x: coordinate, y: 0) : CGPoint(x: 0, y: coordinate)
+            let box = TextMeasurer.boundingBox(block, anchor: anchor, alignment: alignment, angle: angle)
+            return (coordinate, block, horizontal ? box.minX : box.minY, horizontal ? box.maxX : box.maxY)
+        }
+        guard let first = candidates.first, let last = candidates.last else { return [] }
+        let increasing = first.coordinate <= last.coordinate
+        for step in 1...candidates.count {
+            var low = first.low
+            var high = first.high
+            var kept = [(first.coordinate, first.block)]
+            for index in stride(from: step, to: candidates.count, by: step) {
+                let candidate = candidates[index]
+                guard increasing ? candidate.low >= high : candidate.high <= low else { break }
+                kept.append((candidate.coordinate, candidate.block))
+                low = candidate.low
+                high = candidate.high
+            }
+            if kept.count == (candidates.count - 1) / step + 1 { return kept }
+        }
+        return []
+    }
 }
 
 /// Computes major/minor ticks and formats tick labels per part-3 M1 and UI §9.
@@ -33,7 +63,8 @@ public enum AxisTicks {
 
     public static func resolve(
         axis: Axis, min: Double, max: Double,
-        fontSize: Double, fontFamily: String, data: DataProvider? = nil
+        fontSize: Double, fontFamily: String, data: DataProvider? = nil,
+        allowsOffset: Bool = true
     ) -> ResolvedAxisTicks {
         guard min.isFinite, max.isFinite, max > min else {
             return ResolvedAxisTicks(major: [], minor: [], labels: [])
@@ -79,7 +110,7 @@ public enum AxisTicks {
 
         let (labels, suffix) = formatLabels(
             major: major, step: step, axis: axis,
-            fontSize: fontSize, fontFamily: fontFamily, data: data)
+            fontSize: fontSize, fontFamily: fontFamily, data: data, allowsOffset: allowsOffset)
         return ResolvedAxisTicks(major: major, minor: minor, labels: labels, titleSuffix: suffix)
     }
 
@@ -122,7 +153,7 @@ public enum AxisTicks {
 
     private static func formatLabels(
         major: [Double], step: Double, axis: Axis,
-        fontSize: Double, fontFamily: String, data: DataProvider?
+        fontSize: Double, fontFamily: String, data: DataProvider?, allowsOffset: Bool
     ) -> ([TextBlock], String?) {
         func block(_ markup: String) -> TextBlock {
             LabelMarkup.parse(
@@ -131,12 +162,15 @@ public enum AxisTicks {
 
         switch axis.labelFormat {
         case .automatic:
-            if axis.scale == .log10 {
+            if axis.scale == .log10, step == 0 {
                 let labels = major.map { v -> TextBlock in
                     guard let exp = Int(exactly: round(log10(v))) else { return block("") }
                     return block("10^{\(signedInt(exp))}")
                 }
                 return (labels, nil)
+            }
+            if allowsOffset, let offset = offsetLabels(major, step: step) {
+                return (offset.labels.map(block), offset.suffix)
             }
             let largest = major.map { abs($0) }.max() ?? 0
             if largest > 0 && (largest >= 1e6 || largest < 1e-3) {
@@ -196,6 +230,24 @@ public enum AxisTicks {
             }
             return (labels, nil)
         }
+    }
+
+    private static func offsetLabels(_ major: [Double], step: Double) -> (labels: [String], suffix: String)? {
+        guard let origin = major.first, let last = major.last else { return nil }
+        let span = last - origin
+        guard span > 0, span < abs(origin) * 1e-8,
+            let exp = Int(exactly: floor(log10(span)))
+        else { return nil }
+        let scale = pow(10.0, Double(exp))
+        guard scale > 0 else { return nil }
+        let offsets = major.map { ($0 - origin) / scale }
+        let places = decimals(for: (step > 0 ? step : span) / scale)
+        let rounded = offsets.map { formatShortest($0, maxDecimals: places) }
+        let labels = Set(rounded).count == rounded.count ? rounded : offsets.map { String($0) }
+        let sign = origin < 0 ? minus : "+"
+        let magnitude = String(abs(origin)).replacingOccurrences(of: "-", with: minus)
+        let intercept = magnitude.hasSuffix(".0") ? String(magnitude.dropLast(2)) : magnitude
+        return (labels, "(×10^{\(signedInt(exp))} \(sign) \(intercept))")
     }
 
     private static func wrappedIndex(_ value: Double, count: Int) -> Int {

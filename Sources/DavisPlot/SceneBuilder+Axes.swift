@@ -115,6 +115,13 @@ extension SceneBuilder {
         let sign: CGFloat = position == .bottom ? -1 : 1
         let stroke = StrokeStyle(
             color: axis.color, width: axis.lineWidth, lineJoin: .miter, lineCap: .square)
+        let vAlign: TextAlignment.Vertical = position == .bottom ? .top : .bottom
+        let alignment = TextAlignment(horizontal: .center, vertical: vAlign)
+        let angle = axis.labelRotation * .pi / 180
+        let labels = axis.labelsVisible
+            ? ticks.labelsThatFit(map: map, horizontal: true, alignment: alignment, angle: angle)
+            : []
+        let thinLogTicks = shouldThinLogTicks(axis: axis, ticks: ticks, labelCount: labels.count)
 
         // Spine + ticks in one crisp path.
         var path = ScenePath()
@@ -124,14 +131,14 @@ extension SceneBuilder {
         let (outMajor, inMajor) = tickExtents(direction: axis.tickDirection, length: majorLen)
         let (outMinor, inMinor) = tickExtents(direction: axis.tickDirection, length: minorLen)
 
-        for v in ticks.major {
-            guard let x = map.toPlot(v) else { continue }
+        let majorPoints = thinLogTicks ? labels.map(\.coordinate) : ticks.major.compactMap(map.toPlot)
+        for x in majorPoints {
             if outMajor > 0 || inMajor > 0 {
                 path.move(to: CGPoint(x: x, y: y - sign * inMajor))
                 path.line(to: CGPoint(x: x, y: y + sign * outMajor))
             }
         }
-        for v in ticks.minor {
+        for v in thinLogTicks ? [] : ticks.minor {
             guard let x = map.toPlot(v) else { continue }
             if outMinor > 0 || inMinor > 0 {
                 path.move(to: CGPoint(x: x, y: y - sign * inMinor))
@@ -148,9 +155,7 @@ extension SceneBuilder {
         var maxLabelHeight: CGFloat = 0
         if drawLabels {
             let labelY = y + sign * (outMajor + FigureLayout.tickToLabelGap)
-            let vAlign: TextAlignment.Vertical = position == .bottom ? .top : .bottom
-            for (v, block) in zip(ticks.major, ticks.labels) {
-                guard let x = map.toPlot(v), !block.isEmpty else { continue }
+            for (x, block) in labels {
                 maxLabelHeight = max(maxLabelHeight, CGFloat(TextMeasurer.measure(block).height))
                 items.append(
                     SceneItem(
@@ -158,8 +163,7 @@ extension SceneBuilder {
                         shape: .text(
                             block,
                             anchor: CGPoint(x: x, y: labelY),
-                            alignment: TextAlignment(horizontal: .center, vertical: vAlign),
-                            angle: axis.labelRotation * .pi / 180)))
+                            alignment: alignment, angle: angle)))
             }
         }
 
@@ -194,6 +198,13 @@ extension SceneBuilder {
         let sign: CGFloat = position == .left ? -1 : 1
         let stroke = StrokeStyle(
             color: axis.color, width: axis.lineWidth, lineJoin: .miter, lineCap: .square)
+        let hAlign: TextAlignment.Horizontal = position == .left ? .trailing : .leading
+        let alignment = TextAlignment(horizontal: hAlign, vertical: .middle)
+        let angle = axis.labelRotation * .pi / 180
+        let labels = axis.labelsVisible
+            ? ticks.labelsThatFit(map: map, horizontal: false, alignment: alignment, angle: angle)
+            : []
+        let thinLogTicks = shouldThinLogTicks(axis: axis, ticks: ticks, labelCount: labels.count)
 
         var path = ScenePath()
         path.move(to: CGPoint(x: x, y: plot.minY))
@@ -202,14 +213,14 @@ extension SceneBuilder {
         let (outMajor, inMajor) = tickExtents(direction: axis.tickDirection, length: majorLen)
         let (outMinor, inMinor) = tickExtents(direction: axis.tickDirection, length: minorLen)
 
-        for v in ticks.major {
-            guard let y = map.toPlot(v) else { continue }
+        let majorPoints = thinLogTicks ? labels.map(\.coordinate) : ticks.major.compactMap(map.toPlot)
+        for y in majorPoints {
             if outMajor > 0 || inMajor > 0 {
                 path.move(to: CGPoint(x: x - sign * inMajor, y: y))
                 path.line(to: CGPoint(x: x + sign * outMajor, y: y))
             }
         }
-        for v in ticks.minor {
+        for v in thinLogTicks ? [] : ticks.minor {
             guard let y = map.toPlot(v) else { continue }
             if outMinor > 0 || inMinor > 0 {
                 path.move(to: CGPoint(x: x - sign * inMinor, y: y))
@@ -225,9 +236,7 @@ extension SceneBuilder {
         var maxLabelWidth: CGFloat = 0
         if drawLabels {
             let labelX = x + sign * (outMajor + FigureLayout.tickToLabelGap)
-            let hAlign: TextAlignment.Horizontal = position == .left ? .trailing : .leading
-            for (v, block) in zip(ticks.major, ticks.labels) {
-                guard let y = map.toPlot(v), !block.isEmpty else { continue }
+            for (y, block) in labels {
                 maxLabelWidth = max(maxLabelWidth, CGFloat(TextMeasurer.measure(block).width))
                 items.append(
                     SceneItem(
@@ -235,8 +244,7 @@ extension SceneBuilder {
                         shape: .text(
                             block,
                             anchor: CGPoint(x: labelX, y: y),
-                            alignment: TextAlignment(horizontal: hAlign, vertical: .middle),
-                            angle: axis.labelRotation * .pi / 180)))
+                            alignment: alignment, angle: angle)))
             }
         }
 
@@ -258,6 +266,11 @@ extension SceneBuilder {
                         alignment: TextAlignment(horizontal: .center, vertical: .bottom),
                         angle: angle)))
         }
+    }
+
+    private static func shouldThinLogTicks(axis: Axis, ticks: ResolvedAxisTicks, labelCount: Int) -> Bool {
+        guard axis.scale == .log10, case .automatic = axis.labelFormat else { return false }
+        return labelCount > 0 && labelCount < ticks.major.count
     }
 
     private static func tickExtents(

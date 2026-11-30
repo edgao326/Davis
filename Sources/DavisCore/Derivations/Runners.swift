@@ -35,6 +35,8 @@ extension DerivationEngine {
             try runCorrelate(&state, &d, s)
         case .convolve(let s):
             try runConvolve(&state, &d, s)
+        case .frequencyCount(let s):
+            try runFrequencyCount(&state, &d, s)
         }
     }
 

@@ -14,8 +14,10 @@ public enum CommandDefinitions {
         viewCommands(into: registry)
         tableCommands(into: registry)
         matrixCommands(into: registry)
+        matrixRowCommands(into: registry)
         plotAndFigureCommands(into: registry)
         analysisCommands(into: registry)
+        signalCommands(into: registry)
         windowHelpCommands(into: registry)
     }
 

@@ -36,6 +36,8 @@ public final class WorkspaceModel {
     /// The grid selection of the focused table editor (drives command
     /// availability and the inspector's Column section).
     public var tableSelection: GridSelection?
+    /// The grid selection of the focused matrix editor.
+    public var matrixSelection: GridSelection?
     /// Actions the focused table editor installed (copy, paste, sheets, …).
     public var tableActions: TableActions?
     /// A sheet a command asked the focused table editor to show.

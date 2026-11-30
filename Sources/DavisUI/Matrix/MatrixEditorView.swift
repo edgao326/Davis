@@ -136,11 +136,13 @@ public struct MatrixEditorView: View {
             grid.beginEdit(at: cell)
         }
         workspace.tableActions = actions
+        workspace.matrixSelection = adapter.grid?.selection
     }
 
     private func uninstallActions() {
         if workspace.activeItem != .matrix(matrixID) { return }
         workspace.tableActions = nil
+        workspace.matrixSelection = nil
         workspace.selectionStats = nil
     }
 }

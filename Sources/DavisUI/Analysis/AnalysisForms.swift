@@ -31,6 +31,8 @@ struct AnalysisMiddleForm: View {
             convolveForm(conv)
         case .statistics(let stats):
             statisticsForm(stats)
+        case .frequencyCount(let spec):
+            FrequencyCountForm(draft: draft, spec: spec, state: state)
         case .columnFormula, .matrixFormula:
             EmptyView()
         }

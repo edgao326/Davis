@@ -280,6 +280,11 @@ Select one or more numeric columns and choose **Table ▸ Statistics ▸ Column 
 quartiles, median, maximum and sum, skipping empty and masked cells. The result is a live card
 in the Results panel that updates when the data changes.
 
+To see how a column is distributed, select it and choose **Analysis ▸ Frequency Count**. The
+live output table lists each bin's start (Bins), its count (Quantity), the running total (Sum) and
+the running percentage (Percent). Bins are automatic; clear **Automatic** in the Analysis tab to
+set the begin, end and bin width.
+
 For a quick look, the status bar always shows count, sum, mean, standard deviation, minimum and
 maximum of the selected cells.
 
@@ -385,6 +390,8 @@ surfaces.
 - **Transpose**, **Mirror Horizontally**, **Mirror Vertically** and **Invert** change the matrix;
   **Determinant** puts its determinant in the Results panel.
 - The **Image** tab above the grid shows the matrix as a heatmap.
+- **Insert Rows**, **Delete Rows**, **Insert Columns**, **Delete Columns** and **Clear** act on
+  the selected rows, columns or cells; they are also in the grid's right-click menu.
 - **Convert to Table** turns it into columns.
 
 To plot a matrix, open it and choose a matrix type from the Plot gallery (Heatmap, Contour) or
@@ -613,6 +620,8 @@ peak's centre, width and area with errors.
 | **Analysis ▸ Smooth…** | Savitzky–Golay (keeps peak heights), moving average, or FFT smoothing |
 | **Analysis ▸ FFT Filter…** | Low-pass, high-pass, band-pass or band-block, with an option to keep the DC offset |
 | **Analysis ▸ FFT…** | Frequency spectrum: frequency, real, imaginary, amplitude and phase columns; any length |
+| **Analysis ▸ Correlate** / **Autocorrelate** | Cross-correlation of two selected columns, or of one with itself, by lag |
+| **Analysis ▸ Convolve** / **Deconvolve** | Combines the first selected column with the second as a response, or removes it |
 | **Analysis ▸ Interpolate…** | Linear, cubic spline or Akima, at evenly spaced points |
 | **Analysis ▸ Integrate…** | Running integral, with the total area on a result card |
 | **Analysis ▸ Differentiate** | Slope at each point |

@@ -2,7 +2,7 @@ import DavisNumerics
 import Foundation
 
 extension ProjectState {
-    private func matrixOrThrow(_ id: UUID) throws -> Matrix {
+    func matrixOrThrow(_ id: UUID) throws -> Matrix {
         guard let m = matrices[id] else { throw EditError("That matrix does not exist.") }
         guard Matrix.cellCount(rows: m.rows, columns: m.columns) == m.values.count else {
             throw EditError("Matrix data does not match its dimensions.")

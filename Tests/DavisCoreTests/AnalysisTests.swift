@@ -258,3 +258,49 @@ private func column(_ p: ProjectState, _ d: Derivation, _ index: Int) -> [Double
         #expect(dataX[i] == s.x[i])
     }
 }
+
+@Test func frequencyCountMatchesManualBins() throws {
+    var (p, t, xID, _) = stateWithTable(x: [0.5, 1.2, 1.7, 2.1, 2.9, 3.5, .nan, 3.9], y: Array(repeating: 0, count: 8))
+    let d = try run(&p, .frequencyCount(.init(table: t, column: xID, begin: 0, end: 4, binSize: 1)))
+    #expect(column(p, d, 0) == [0, 1, 2, 3])
+    #expect(column(p, d, 1) == [1, 2, 2, 2])
+    #expect(column(p, d, 2) == [1, 3, 5, 7])
+    let percent = column(p, d, 3)
+    #expect(percent.count == 4)
+    Goldens.expectClose(percent[0], 100.0 / 7.0, abs: 1e-12)
+    #expect(percent[3] == 100)
+    #expect(d.result?.statistics["n"] == 7)
+    #expect(d.result?.statistics["bins"] == 4)
+}
+
+@Test func frequencyCountSkipsMaskedRowsAndFollowsEdits() throws {
+    var (p, t, xID, _) = stateWithTable(x: [1, 2, 3, 4], y: [0, 0, 0, 0])
+    p.tables[t]?.columns[0].masked.insert(0)
+    let d = try run(&p, .frequencyCount(.init(table: t, column: xID, begin: 0, end: 5, binSize: 5)))
+    #expect(column(p, d, 1) == [3])
+    try p.setCell(table: t, column: 0, row: 3, text: "10")
+    DerivationEngine.update(&p)
+    #expect(column(p, d, 1) == [2])
+}
+
+@Test func frequencyCountAutomaticBinsCoverEveryValue() throws {
+    let values = (0..<200).map { Double($0 % 37) * 0.25 }
+    var (p, t, xID, _) = stateWithTable(x: values, y: values)
+    let d = try run(&p, .frequencyCount(.init(table: t, column: xID)))
+    let quantity = column(p, d, 1)
+    #expect(quantity.count > 1)
+    #expect(quantity.reduce(0, +) == 200)
+    #expect(column(p, d, 3).last == 100)
+}
+
+@Test func frequencyCountRejectsBadBins() throws {
+    var (p, t, xID, _) = stateWithTable(x: [1, 2], y: [0, 0])
+    let id = try p.addDerivation(
+        name: "f", spec: .frequencyCount(.init(table: t, column: xID, begin: 3, end: 1, binSize: 1)))
+    DerivationEngine.update(&p)
+    guard case .failed(let message)? = p.derivations[id]?.status else {
+        Issue.record("expected failure")
+        return
+    }
+    #expect(message.contains("bin width"))
+}

@@ -136,6 +136,8 @@ public enum DerivationEngine {
         case .convolve(let s):
             maybe(s.signal)
             maybe(s.response)
+        case .frequencyCount(let s):
+            maybe(s.column)
         case .columnFormula, .matrixFormula:
             break  // references resolve by name; found inputs already in `ids`
         }
@@ -243,6 +245,8 @@ public enum DerivationEngine {
         case .convolve(let s):
             column(s.signal, in: s.table)
             column(s.response, in: s.table)
+        case .frequencyCount(let s):
+            column(s.column, in: s.table)
         }
         return result
     }

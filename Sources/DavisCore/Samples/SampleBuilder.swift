@@ -271,6 +271,9 @@ public enum SampleBuilder {
             case .convolve(var s):
                 s.table = remap(s.table); s.signal = remap(s.signal); s.response = remap(s.response)
                 return .convolve(s)
+            case .frequencyCount(var s):
+                s.table = remap(s.table); s.column = remap(s.column)
+                return .frequencyCount(s)
             }
         }
 

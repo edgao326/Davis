@@ -46,6 +46,8 @@ extension ProjectState {
             return [("Lag", .number), ("Correlation", .number)]
         case .convolve:
             return [("Index", .number), ("Result", .number)]
+        case .frequencyCount:
+            return [("Bins", .number), ("Quantity", .number), ("Sum", .number), ("Percent", .number)]
         }
     }
 
@@ -169,6 +171,7 @@ extension ProjectState {
         case .differentiate(let s): tableID = s.input.table
         case .correlate(let s): tableID = s.table
         case .convolve(let s): tableID = s.table
+        case .frequencyCount(let s): tableID = s.table
         case .columnFormula, .matrixFormula: tableID = nil
         }
         return tableID.flatMap { tables[$0]?.rowCount } ?? 0
@@ -223,6 +226,7 @@ extension DerivationSpec {
         case .differentiate: return "differentiate"
         case .correlate: return "correlate"
         case .convolve: return "convolve"
+        case .frequencyCount: return "frequencyCount"
         }
     }
 }

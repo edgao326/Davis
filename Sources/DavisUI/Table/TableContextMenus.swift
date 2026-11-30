@@ -105,7 +105,14 @@ extension TableGridAdapter {
         menu.addItem(
             submenu(
                 String(localized: "Statistics"),
-                ["table.statisticsColumns", "table.statisticsRows"]))
+                ["table.statisticsColumns", "table.statisticsRows", "analysis.frequencyCount"]))
+        menu.addItem(
+            submenu(
+                String(localized: "Signal"),
+                [
+                    "analysis.correlate", "analysis.autocorrelate",
+                    "analysis.convolve", "analysis.deconvolve",
+                ]))
         return menu
     }
 

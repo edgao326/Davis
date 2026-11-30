@@ -134,6 +134,11 @@ Every menu command is also available from the command palette (**⌘K**).
 | Determinant | Matrix | — |
 | Show as Image | Matrix | — |
 | Convert to Table | Matrix | — |
+| Insert Rows | Matrix | — |
+| Delete Rows | Matrix | — |
+| Insert Columns | Matrix | — |
+| Delete Columns | Matrix | — |
+| Clear | Matrix | — |
 
 ## Plot
 
@@ -194,6 +199,11 @@ To use a secondary scale, select a series and choose **Top** or **Right** under
 | Differentiate | Analysis | — |
 | Vertical | Analysis ▸ Translate | — |
 | Horizontal | Analysis ▸ Translate | — |
+| Frequency Count | Analysis | — |
+| Correlate | Analysis | — |
+| Autocorrelate | Analysis | — |
+| Convolve | Analysis | — |
+| Deconvolve | Analysis | — |
 
 ## Window
 

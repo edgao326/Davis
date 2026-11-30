@@ -13,6 +13,7 @@ public enum DerivationSpec: Codable, Equatable {
     case differentiate(DifferentiateSpec)
     case correlate(CorrelateSpec)
     case convolve(ConvolveSpec)
+    case frequencyCount(FrequencyCountSpec)
 }
 
 public struct ColumnFormulaSpec: Codable, Equatable {
@@ -299,4 +300,28 @@ public struct ConvolveSpec: Codable, Equatable {
         self.response = response
         self.operation = operation
     }
+}
+
+/// SciDAVis "Frequency Count": bins one column and lists, per bin, its start,
+/// the count, the running total and the running percentage. All three bin
+/// fields `nil` means automatic bins (`Statistics.automaticBins`).
+public struct FrequencyCountSpec: Codable, Equatable {
+    public var table: UUID
+    public var column: UUID
+    public var begin: Double?
+    public var end: Double?
+    public var binSize: Double?
+
+    public init(
+        table: UUID, column: UUID, begin: Double? = nil, end: Double? = nil,
+        binSize: Double? = nil
+    ) {
+        self.table = table
+        self.column = column
+        self.begin = begin
+        self.end = end
+        self.binSize = binSize
+    }
+
+    public var isAutomatic: Bool { begin == nil && end == nil && binSize == nil }
 }

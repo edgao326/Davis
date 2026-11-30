@@ -134,6 +134,7 @@ public final class MatrixGridAdapter: GridAdapter {
     }
 
     public func gridSelectionChanged(_ g: GridContainerView) {
+        workspace.matrixSelection = g.selection
         scheduleStatistics(for: g.selection)
     }
 

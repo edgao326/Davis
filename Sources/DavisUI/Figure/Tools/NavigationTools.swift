@@ -4,6 +4,17 @@ import DavisCore
 import DavisPlot
 import Foundation
 
+private func navigationAxes(_ layer: Layer, _ geometry: LayerGeometry) -> [(AxisPosition, ScaleMap)] {
+    var axes: [(AxisPosition, ScaleMap)] = [(.bottom, geometry.bottomMap), (.left, geometry.leftMap)]
+    if layer.top.visible || layer.series.contains(where: { $0.visible && $0.xAxis == .top }) {
+        axes.append((.top, geometry.topMap))
+    }
+    if layer.right.visible || layer.series.contains(where: { $0.visible && $0.yAxis == .right }) {
+        axes.append((.right, geometry.rightMap))
+    }
+    return axes
+}
+
 /// Zoom tool: drag a rubber-band rectangle inside a layer to zoom its axes (UI §8.3).
 public final class ZoomTool: CanvasTool {
     public weak var context: CanvasToolContext?
@@ -45,28 +56,24 @@ public final class ZoomTool: CanvasTool {
             context?.invalidateOverlay()
         }
         guard let ctx = context, let start = startPoint, let lid = activeLayerID,
-            let geom = ctx.scene.layers.first(where: { $0.layerID == lid })
+            let geom = ctx.scene.layers.first(where: { $0.layerID == lid }),
+            let layer = ctx.figure?.layers.first(where: { $0.id == lid })
         else { return }
         let rect = CGRect(
             x: min(start.x, e.point.x), y: min(start.y, e.point.y),
             width: abs(e.point.x - start.x), height: abs(e.point.y - start.y))
         guard rect.width >= 4, rect.height >= 4 else { return }
 
-        let x0 = geom.bottomMap.toData(rect.minX)
-        let x1 = geom.bottomMap.toData(rect.maxX)
-        let y0 = geom.leftMap.toData(rect.minY)
-        let y1 = geom.leftMap.toData(rect.maxY)
-
         ctx.performEdit(String(localized: "Zoom"), coalesceKey: nil) { state in
-            try state.updateAxis(figure: ctx.figureID, layer: lid, position: .bottom) { axis in
-                axis.autoRange = false
-                axis.min = min(x0, x1)
-                axis.max = max(x0, x1)
-            }
-            try state.updateAxis(figure: ctx.figureID, layer: lid, position: .left) { axis in
-                axis.autoRange = false
-                axis.min = min(y0, y1)
-                axis.max = max(y0, y1)
+            for (edge, map) in navigationAxes(layer, geom) {
+                let horizontal = edge == .bottom || edge == .top
+                let first = map.toData(horizontal ? rect.minX : rect.minY)
+                let last = map.toData(horizontal ? rect.maxX : rect.maxY)
+                try state.updateAxis(figure: ctx.figureID, layer: lid, edge: edge) {
+                    $0.autoRange = false
+                    $0.min = min(first, last)
+                    $0.max = max(first, last)
+                }
             }
         }
     }
@@ -104,9 +111,7 @@ public final class PanTool: CanvasTool {
     public weak var context: CanvasToolContext?
     private var activeLayerID: UUID?
     private var startMouse: CGPoint?
-    private var startX: (Double, Double)?
-    private var startY: (Double, Double)?
-    private var plotRect: CGRect = .zero
+    private var initialAxes: [(AxisPosition, ScaleMap)] = []
     private var coalesceKey = ""
 
     public init(context: CanvasToolContext? = nil) {
@@ -121,32 +126,28 @@ public final class PanTool: CanvasTool {
 
     public func mouseDown(_ e: CanvasEvent) {
         guard let ctx = context,
-            let geom = ctx.scene.layers.first(where: { $0.plotRect.contains(e.point) })
+            let geom = ctx.scene.layers.first(where: { $0.plotRect.contains(e.point) }),
+            let layer = ctx.figure?.layers.first(where: { $0.id == geom.layerID })
         else { return }
         activeLayerID = geom.layerID
         startMouse = e.point
-        startX = (geom.bottomMap.domainMin, geom.bottomMap.domainMax)
-        startY = (geom.leftMap.domainMin, geom.leftMap.domainMax)
-        plotRect = geom.plotRect
+        initialAxes = navigationAxes(layer, geom)
         coalesceKey = "pan-\(UUID().uuidString)"
     }
 
     public func mouseDragged(_ e: CanvasEvent) {
-        guard let ctx = context, let lid = activeLayerID, let start = startMouse,
-            let sx = startX, let sy = startY
-        else { return }
-        let shiftX = -Double((e.point.x - start.x) / max(1, plotRect.width)) * (sx.1 - sx.0)
-        let shiftY = -Double((e.point.y - start.y) / max(1, plotRect.height)) * (sy.1 - sy.0)
+        guard let ctx = context, let lid = activeLayerID, let start = startMouse else { return }
         ctx.performEdit(String(localized: "Pan"), coalesceKey: coalesceKey) { state in
-            try state.updateAxis(figure: ctx.figureID, layer: lid, position: .bottom) { axis in
-                axis.autoRange = false
-                axis.min = sx.0 + shiftX
-                axis.max = sx.1 + shiftX
-            }
-            try state.updateAxis(figure: ctx.figureID, layer: lid, position: .left) { axis in
-                axis.autoRange = false
-                axis.min = sy.0 + shiftY
-                axis.max = sy.1 + shiftY
+            for (edge, map) in initialAxes {
+                let horizontal = edge == .bottom || edge == .top
+                let delta = horizontal ? e.point.x - start.x : e.point.y - start.y
+                let first = map.toData(map.rangeMin - delta)
+                let last = map.toData(map.rangeMax - delta)
+                try state.updateAxis(figure: ctx.figureID, layer: lid, edge: edge) {
+                    $0.autoRange = false
+                    $0.min = min(first, last)
+                    $0.max = max(first, last)
+                }
             }
         }
     }

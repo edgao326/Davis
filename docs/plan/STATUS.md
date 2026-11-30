@@ -58,6 +58,7 @@ Updated by whoever is implementing. Keep it short and factual.
 | Post-1.0 | Histogram bin controls | done | (this round) | Format ▸ Series switches histograms between automatic bins and fixed bounds and width. Invalid manual configurations fall back to automatic bins. Build, 15 focused tests, light/dark snapshots, and native fixed-bin editing verified. |
 | Post-1.0 | Axis ticks and labels | done | (this round) | Format ▸ Axes sets tick direction and spacing, label visibility, format, precision, and rotation. Build, 14 focused tests, light/dark snapshots, and native spacing and rotation edits verified. |
 | Post-1.0 | 2D function curves | done | (this round) | Plot ▸ Function creates Cartesian, parametric or polar figures; the Data tab adds and edits curves in a layer. Build, 13 focused tests, light/dark snapshots, and native create, edit and overlay verified. |
+| Post-1.0 | Top and right axis assignment | done | (this round) | Format ▸ Series assigns horizontal and vertical axes and shows secondary axes on assignment. Undo restores assignment and visibility; point dragging, zoom and pan use the assigned scales. |
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 

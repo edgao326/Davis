@@ -184,7 +184,7 @@ struct FigureSeriesInspectorSection: View {
     }
 
     var body: some View {
-        if let (_, series) = activeSeriesPair {
+        if let (layer, series) = activeSeriesPair {
             FigureInspectorGroup(title: String(localized: "Series")) {
                 LabeledRow(String(localized: "Label")) {
                     TextField(
@@ -204,6 +204,7 @@ struct FigureSeriesInspectorSection: View {
                     .controlSize(.small)
             }
 
+            seriesAxisSettings(layer: layer, series: series)
             histogramSettings(for: series)
             FigureInspectorGroup(title: String(localized: "Line")) {
                 Toggle(

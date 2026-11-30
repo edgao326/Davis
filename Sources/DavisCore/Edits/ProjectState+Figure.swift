@@ -99,6 +99,25 @@ extension ProjectState {
         throw EditError("That series does not exist.")
     }
 
+    public mutating func assignSeriesAxes(
+        figure id: UUID, layer layerID: UUID, series seriesID: UUID,
+        x: HorizontalAxis, y: VerticalAxis
+    ) throws {
+        var figure = try figureOrThrow(id)
+        let index = try layerIndex(figure, layerID)
+        var layer = figure.layers[index]
+        guard let seriesIndex = layer.series.firstIndex(where: { $0.id == seriesID }) else {
+            throw EditError("That series does not exist.")
+        }
+        layer.series[seriesIndex].xAxis = x
+        layer.series[seriesIndex].yAxis = y
+        if x == .top { layer.top.visible = true }
+        if y == .right { layer.right.visible = true }
+        figure.layers[index] = layer
+        figure.revision += 1
+        figures[id] = figure
+    }
+
     public mutating func updateAxis(
         figure id: UUID, layer layerID: UUID,
         position: HorizontalAxis, _ update: (inout Axis) -> Void

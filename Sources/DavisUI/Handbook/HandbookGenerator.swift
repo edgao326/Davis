@@ -39,6 +39,11 @@ public enum HandbookGenerator {
                 let key = cmd.shortcutText ?? "—"
                 lines.append("| \(cmd.title) | \(path) | \(key) |")
             }
+            if top == "Figure" {
+                lines.append("")
+                lines.append("To use a secondary scale, select a series and choose **Top** or **Right** under")
+                lines.append("**Format ▸ Series ▸ Axis Assignment**. These controls are in the inspector, not the Figure menu.")
+            }
             lines.append("")
         }
         return lines.joined(separator: "\n")

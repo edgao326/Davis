@@ -166,6 +166,9 @@ Every menu command is also available from the command palette (**⌘K**).
 | Arrange Layers 2 × 2 | Figure | — |
 | Add Linear Fit | Figure | — |
 
+To use a secondary scale, select a series and choose **Top** or **Right** under
+**Format ▸ Series ▸ Axis Assignment**. These controls are in the inspector, not the Figure menu.
+
 ## Analysis
 
 | Command | Path | Shortcut |

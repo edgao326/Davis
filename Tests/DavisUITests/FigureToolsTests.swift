@@ -272,6 +272,52 @@ struct FigureToolsTests {
         #expect(ctx.state.tables[tid]?.columns[1].masked.contains(1) == true)
     }
 
+    @Test func secondaryAxisAssignmentMovesAndNavigatesPointsOnTheirOwnScales() throws {
+        let (ctx, fid, lid, tid) = try makeFixture()
+        let sid = try #require(ctx.figure?.layers.first?.series.first?.id)
+        let model = ProjectModel(state: ctx.state)
+        _ = model.perform("Assign Series Axes") {
+            try $0.assignSeriesAxes(figure: fid, layer: lid, series: sid, x: .top, y: .right)
+        }
+        let assigned = try #require(model.state.figures[fid]?.layers.first)
+        #expect(assigned.top.visible && assigned.right.visible)
+        #expect(assigned.series.first?.xAxis == .top && assigned.series.first?.yAxis == .right)
+        ctx.state = model.state
+        ctx.scene = SceneBuilder.build(try #require(ctx.figure), data: ctx.state)
+        model.undo()
+        let restored = try #require(model.state.figures[fid]?.layers.first)
+        #expect(!restored.top.visible && !restored.right.visible)
+        #expect(restored.series.first?.xAxis == .bottom && restored.series.first?.yAxis == .left)
+
+        let geometry = try #require(ctx.scene.layers.first)
+        let point = try CGPoint(x: #require(geometry.topMap.toPlot(2)), y: #require(geometry.rightMap.toPlot(4)))
+        let target = try CGPoint(x: #require(geometry.topMap.toPlot(2.5)), y: #require(geometry.rightMap.toPlot(5)))
+        let pointer = PointerTool(context: ctx)
+        pointer.mouseDown(CanvasEvent(point: point, option: true))
+        pointer.mouseDragged(CanvasEvent(point: target, option: true))
+        pointer.mouseUp(CanvasEvent(point: target, option: true))
+        #expect(ctx.state.tables[tid]?.columns[0].values == .number([1, 2.5, 3, 4, 5]))
+        #expect(ctx.state.tables[tid]?.columns[1].values == .number([2, 5, 6, 8, 10]))
+
+        let zoom = ZoomTool(context: ctx)
+        zoom.mouseDown(CanvasEvent(point: point))
+        zoom.mouseUp(CanvasEvent(point: target))
+        let zoomed = try #require(ctx.figure?.layers.first)
+        #expect(!zoomed.top.autoRange && abs(zoomed.top.max - 2.5) < 1e-6)
+        #expect(!zoomed.right.autoRange && abs(zoomed.right.max - 5) < 1e-6)
+
+        let plot = try #require(ctx.scene.layers.first).plotRect
+        let pan = PanTool(context: ctx)
+        let start = CGPoint(x: plot.midX, y: plot.midY)
+        let end = CGPoint(x: start.x + plot.width / 10, y: start.y + plot.height / 10)
+        pan.mouseDown(CanvasEvent(point: start))
+        pan.mouseDragged(CanvasEvent(point: end))
+        pan.mouseUp(CanvasEvent(point: end))
+        let panned = try #require(ctx.figure?.layers.first)
+        #expect(abs(panned.top.max - 2.45) < 1e-6)
+        #expect(abs(panned.right.max - 4.9) < 1e-6)
+    }
+
     @Test func textAndArrowToolsAddAnnotationsAndBreadcrumbsReflectSelection() throws {
         let (ctx, fid, lid, _) = try makeFixture()
         let geom = try #require(ctx.scene.layers.first)

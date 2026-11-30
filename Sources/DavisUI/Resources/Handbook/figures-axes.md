@@ -13,6 +13,8 @@ Click an axis on the figure to edit it in the **Axes** section of the inspector.
   Show, hide or rotate labels, or choose decimal, scientific, date and time, month,
   weekday, or text-column labels. Text labels map tick value 0 to the first row.
 - **Grid**: Show major or minor grid lines.
-- **Second axis**: Put a series on the right axis to compare two quantities.
+- **Axis Assignment**: Select a series and open **Format ▸ Series**. Choose **Top** for
+  its horizontal axis or **Right** for its vertical axis. Assigning an upper or right axis
+  shows that axis; set its title and range in **Format ▸ Axes**.
 
 [Open the Two Y Axes sample](davis://sample/two-y-axes) [Open the Time Series sample](davis://sample/time-series)

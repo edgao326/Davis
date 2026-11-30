@@ -143,6 +143,20 @@ extension SnapshotScenes {
     }
 
     static func figureDetailScene(_ name: String) -> (AnyView, CGSize)? {
+        if name == "figure-axis-assignment" {
+            let doc = figureTwoAxesDocument()
+            if case .figure(let fid) = doc.workspace.activeItem,
+                let layer = doc.project.state.figures[fid]?.layers.first, let series = layer.series.last
+            {
+                _ = doc.project.perform("Assign Series Axes") { state in
+                    try state.assignSeriesAxes(figure: fid, layer: layer.id, series: series.id, x: .top, y: .right)
+                    try state.updateAxis(figure: fid, layer: layer.id, position: .top) { $0.title = "Time (s)" }
+                }
+                doc.workspace.figureSelection = .series(layer: layer.id, id: series.id)
+                doc.workspace.inspectorVisible = true
+            }
+            return (AnyView(ProjectWindow(document: doc)), defaultSize)
+        }
         if name == "figure-function-sheet" {
             let series = PlotFactory.functionSeries(
                 .parametric(x: "cos(t)", y: "sin(t)", from: 0, to: 2 * .pi, points: 200),

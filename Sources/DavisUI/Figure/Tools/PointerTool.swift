@@ -14,7 +14,7 @@ public final class PointerTool: CanvasTool {
         case legend(layerID: UUID, startNormalized: CGPoint, startMouse: CGPoint, plot: CGRect)
         case annotation(layerID: UUID, annID: UUID, startMouse: CGPoint)
         case axisPan(layerID: UUID, position: AxisPosition, startMin: Double, startMax: Double, startMouse: CGPoint, plot: CGRect)
-        case movePoint(layerID: UUID, seriesID: UUID, row: Int, tableID: UUID, xColID: UUID?, yColID: UUID, plot: CGRect)
+        case movePoint(layerID: UUID, seriesID: UUID, row: Int, tableID: UUID, xColID: UUID?, yColID: UUID)
     }
 
     private var drag: DragMode = .none
@@ -78,11 +78,11 @@ public final class PointerTool: CanvasTool {
             if let layer = figure.layers.first(where: { $0.id == lid }),
                 let series = layer.series.first(where: { $0.id == sid }),
                 case .columns(let tid, let xid, let yid, _, _, _) = series.source,
-                let geom = ctx.scene.layers.first(where: { $0.layerID == lid })
+                ctx.scene.layers.contains(where: { $0.layerID == lid })
             {
                 drag = .movePoint(
                     layerID: lid, seriesID: sid, row: row,
-                    tableID: tid, xColID: xid, yColID: yid, plot: geom.plotRect)
+                    tableID: tid, xColID: xid, yColID: yid)
             }
 
         default:
@@ -131,10 +131,12 @@ public final class PointerTool: CanvasTool {
                 }
             }
 
-        case .movePoint(let lid, _, let row, let tid, let xid, let yid, _):
-            guard let geom = ctx.scene.layers.first(where: { $0.layerID == lid }) else { return }
-            let newX = geom.bottomMap.toData(e.point.x)
-            let newY = geom.leftMap.toData(e.point.y)
+        case .movePoint(let lid, let sid, let row, let tid, let xid, let yid):
+            guard let geom = ctx.scene.layers.first(where: { $0.layerID == lid }),
+                let layer = ctx.figure?.layers.first(where: { $0.id == lid }),
+                let series = layer.series.first(where: { $0.id == sid }) else { return }
+            let newX = (series.xAxis == .top ? geom.topMap : geom.bottomMap).toData(e.point.x)
+            let newY = (series.yAxis == .right ? geom.rightMap : geom.leftMap).toData(e.point.y)
             ctx.performEdit(String(localized: "Move Point"), coalesceKey: dragCoalesceID) { state in
                 guard let table = state.tables[tid] else { return }
                 if let yIdx = table.columns.firstIndex(where: { $0.id == yid }) {

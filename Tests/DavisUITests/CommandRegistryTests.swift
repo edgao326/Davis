@@ -9,6 +9,28 @@ private let registry = CommandRegistry.standard
     #expect(Set(ids).count == ids.count)
 }
 
+@MainActor
+@Test func closedProjectReleasesCommandContextAndRestoresPreviousProject() {
+    let previous = DavisDocument(request: .empty)
+    CommandRunner.registerContext(for: previous) {
+        CommandContext(project: previous.project, workspace: previous.workspace, window: nil)
+    }
+    defer { CommandRunner.unregisterContext(for: previous) }
+
+    weak var released: DavisDocument?
+    do {
+        let latest = DavisDocument(request: .empty)
+        released = latest
+        CommandRunner.registerContext(for: latest) {
+            CommandContext(project: latest.project, workspace: latest.workspace, window: nil)
+        }
+        #expect(CommandRunner.contextProvider()?.project === latest.project)
+        CommandRunner.unregisterContext(for: latest)
+    }
+    #expect(released == nil)
+    #expect(CommandRunner.contextProvider()?.project === previous.project)
+}
+
 /// Every title and shortcut §16 lists for this part exists in the registry
 /// (later-part menus/commands must be absent).
 @Test func thisPartCommandsAreRegistered() {

@@ -45,7 +45,21 @@ public final class CommandRegistry {
 
 /// Convenience alias used by views that hold a context.
 public enum CommandRunner {
-    public static var contextProvider: () -> CommandContext? = { nil }
+    private static var contexts: [(owner: ObjectIdentifier, makeContext: () -> CommandContext)] = []
+
+    static func registerContext(for document: DavisDocument, makeContext: @escaping () -> CommandContext) {
+        unregisterContext(for: document)
+        contexts.append((ObjectIdentifier(document), makeContext))
+    }
+
+    static func unregisterContext(for document: DavisDocument) {
+        let owner = ObjectIdentifier(document)
+        contexts.removeAll { $0.owner == owner }
+    }
+
+    public static func contextProvider() -> CommandContext? {
+        contexts.last?.makeContext()
+    }
 
     @discardableResult
     public static func run(_ id: String) -> Bool {

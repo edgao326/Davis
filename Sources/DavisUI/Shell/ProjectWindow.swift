@@ -140,7 +140,7 @@ public struct ProjectWindow: View {
         .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
         .focusedSceneValue(\.commandContext, context)
         .onAppear {
-            CommandRunner.contextProvider = { context }
+            CommandRunner.registerContext(for: document) { context }
             if !document.pendingImportURLs.isEmpty {
                 let urls = document.pendingImportURLs
                 document.pendingImportURLs = []
@@ -154,6 +154,7 @@ public struct ProjectWindow: View {
                 }
             }
         }
+        .onDisappear { CommandRunner.unregisterContext(for: document) }
         .onChange(of: project.revision) { _, _ in
             tutorialRunner?.evaluate(
                 state: project.state,

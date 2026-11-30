@@ -13,6 +13,23 @@ public struct BoxStatistics: Equatable {
     public var mean: Double
     public var outliers: [Double]
 
+    static func columns(for series: Series, data: DataProvider) -> [(position: Double, values: [Double])] {
+        guard case .columns(let tid, _, let yid, _, _, let extra) = series.source,
+            let table = data.table(tid)
+        else { return [] }
+        let range = series.rows ?? (0..<table.rowCount)
+        return ([yid] + extra).enumerated().compactMap { index, id in
+            guard let column = table.columns.first(where: { $0.id == id }) else { return nil }
+            var values: [Double] = []
+            for row in range where row >= 0 && row < table.rowCount && !column.masked.contains(row) {
+                if let value = SeriesGeometry.numericValue(column, row: row), value.isFinite {
+                    values.append(value)
+                }
+            }
+            return values.isEmpty ? nil : (Double(index + 1), values)
+        }
+    }
+
     public static func compute(_ values: [Double]) -> BoxStatistics? {
         let usable = values.filter { $0.isFinite }
         guard !usable.isEmpty else { return nil }
@@ -83,24 +100,13 @@ extension SceneBuilder {
         xMap: ScaleMap, yMap: ScaleMap, plot: CGRect, theme: FigureTheme,
         into items: inout [SceneItem]
     ) {
-        guard case .columns(let tid, _, let yid, _, _, let extra) = series.source,
-            let table = data.table(tid)
-        else { return }
-        let colIDs = [yid] + extra
-        let range = series.rows ?? (0..<table.rowCount)
         let fillColor = (series.style.fill.visible ? series.style.fill.color : series.style.line.color)
             .withAlpha(series.style.fill.opacity)
         let strokeColor = series.style.line.color
         let stroke = StrokeStyle(color: strokeColor, width: series.style.line.width)
 
-        for (colIndex, colID) in colIDs.enumerated() {
-            guard let col = table.columns.first(where: { $0.id == colID }) else { continue }
-            var vals: [Double] = []
-            for r in range where r >= 0 && r < table.rowCount && !col.masked.contains(r) {
-                if let v = SeriesGeometry.numericValue(col, row: r), v.isFinite { vals.append(v) }
-            }
-            guard let stats = BoxStatistics.compute(vals) else { continue }
-            let xCenter = Double(colIndex + 1)
+        for (xCenter, values) in BoxStatistics.columns(for: series, data: data) {
+            guard let stats = BoxStatistics.compute(values) else { continue }
             guard let cx = xMap.toPlot(xCenter),
                 let pxL = xMap.toPlot(xCenter - 0.25),
                 let pxR = xMap.toPlot(xCenter + 0.25),

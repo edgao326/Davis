@@ -58,10 +58,7 @@ public enum FigureLayout {
                 height: layer.frame.height * pageSize.height)
             frames.append(f)
 
-            let bRange = resolveRange(axis: layer.bottom, layer: layer, horizontal: .bottom, data: data)
-            let lRange = resolveRange(axis: layer.left, layer: layer, vertical: .left, data: data)
-            let tRange = resolveRange(axis: layer.top, layer: layer, horizontal: .top, data: data)
-            let rRange = resolveRange(axis: layer.right, layer: layer, vertical: .right, data: data)
+            let (bRange, lRange, tRange, rRange) = resolveRanges(layer: layer, data: data)
             ranges.append((bRange, lRange, tRange, rRange))
 
             let bTicks = AxisTicks.resolve(

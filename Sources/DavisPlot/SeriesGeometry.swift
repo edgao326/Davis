@@ -29,6 +29,7 @@ public enum SeriesGeometry {
                 let yCol = table.columns.first(where: { $0.id == yid })
             else { return [] }
             let xCol = xid.flatMap { id in table.columns.first(where: { $0.id == id }) }
+            guard xid == nil || xCol != nil else { return [] }
             let xErrCol = xErrID.flatMap { id in table.columns.first(where: { $0.id == id }) }
             let yErrCol = yErrID.flatMap { id in table.columns.first(where: { $0.id == id }) }
             let range = series.rows ?? (0..<table.rowCount)
@@ -53,8 +54,8 @@ public enum SeriesGeometry {
                 } else {
                     x = Double(r + 1)
                 }
-                let xe = numericValue(xErrCol, row: r).flatMap { $0.isFinite ? abs($0) : nil }
-                let ye = numericValue(yErrCol, row: r).flatMap { $0.isFinite ? abs($0) : nil }
+                let xe = errorValue(xErrCol, row: r)
+                let ye = errorValue(yErrCol, row: r)
                 result.append(XYPoint(row: r, x: x, y: y, xErr: xe, yErr: ye))
             }
             return result
@@ -69,6 +70,13 @@ public enum SeriesGeometry {
         case .matrix:
             return []
         }
+    }
+
+    private static func errorValue(_ col: Column?, row: Int) -> Double? {
+        guard let col, !col.masked.contains(row),
+            let value = numericValue(col, row: row), value.isFinite
+        else { return nil }
+        return abs(value)
     }
 
     public static func polylinePath(

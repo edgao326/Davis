@@ -1,4 +1,5 @@
 import DavisCore
+import DavisPlot
 import SwiftUI
 
 private enum TickLabelKind: CaseIterable {
@@ -45,6 +46,30 @@ struct AxisTickInspector: View {
     let axis: DavisCore.Axis
     let tables: [DavisCore.Table]
     let edit: (String, String?, (inout DavisCore.Axis) -> Void) -> Void
+    @State private var majorStepText = ""
+    @FocusState private var majorStepFocused: Bool
+
+    init(axis: DavisCore.Axis, project: ProjectModel, figureID: UUID, layerID: UUID, edge: AxisPosition) {
+        self.axis = axis
+        tables = Array(project.state.tables.values)
+        edit = { title, coalesce, update in
+            _ = project.perform(title, coalesce: coalesce) { state in
+                try state.updateAxis(figure: figureID, layer: layerID, edge: edge, update)
+            }
+        }
+    }
+
+    private var majorStepFormat: FloatingPointFormatStyle<Double> {
+        .number.precision(.significantDigits(1...12))
+    }
+
+    func commitMajorStep(_ text: String) {
+        guard let value = try? majorStepFormat.parseStrategy.parse(text),
+            value.isFinite, value >= 0 else { return }
+        let step = value > 0 ? value : nil
+        guard axis.majorStep != step else { return }
+        edit(String(localized: "Change Major Tick Step"), nil) { $0.majorStep = step }
+    }
 
     private var textColumns: [(name: String, format: AxisLabelFormat)] {
         tables.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }.flatMap { table in
@@ -80,19 +105,20 @@ struct AxisTickInspector: View {
     private var spacingControls: some View {
         Group {
             LabeledRow(String(localized: "Major step")) {
-                TextField(
-                    String(localized: "Major step"),
-                    value: Binding(
-                        get: { axis.majorStep ?? 0 },
-                        set: { value in
-                            guard value.isFinite, value >= 0 else { return }
-                            edit(String(localized: "Change Major Tick Step"), nil) {
-                                $0.majorStep = value > 0 ? value : nil
-                            }
-                        }),
-                    format: .number.precision(.significantDigits(1...12)))
+                TextField(String(localized: "Major step"), text: $majorStepText)
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()
+                    .focused($majorStepFocused)
+                    .onSubmit { majorStepFocused = false }
+                    .onChange(of: axis.majorStep, initial: true) {
+                        if !majorStepFocused { majorStepText = (axis.majorStep ?? 0).formatted(majorStepFormat) }
+                    }
+                    .onChange(of: majorStepFocused) { wasFocused, isFocused in
+                        guard wasFocused, !isFocused else { return }
+                        let storedText = (axis.majorStep ?? 0).formatted(majorStepFormat)
+                        if majorStepText != storedText { commitMajorStep(majorStepText) }
+                        majorStepText = storedText
+                    }
             }
             .help(String(localized: "Enter 0 for automatic spacing."))
             LabeledRow(String(localized: "Minor ticks")) {

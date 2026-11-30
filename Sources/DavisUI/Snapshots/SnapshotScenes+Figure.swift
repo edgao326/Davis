@@ -143,6 +143,19 @@ extension SnapshotScenes {
     }
 
     static func figureDetailScene(_ name: String) -> (AnyView, CGSize)? {
+        if name == "figure-added-layer" {
+            let doc = figureInspectorDocument(scope: .figure)
+            if case .figure(let fid) = doc.workspace.activeItem,
+                var series = doc.project.state.figures[fid]?.layers.first?.series.first
+            {
+                series.id = UUID()
+                _ = doc.project.perform("Add Layer") { state in
+                    let lid = try state.addLayer(figure: fid)
+                    try state.addSeries(figure: fid, layer: lid, series: series)
+                }
+            }
+            return (AnyView(ProjectWindow(document: doc)), defaultSize)
+        }
         if name == "figure-axis-assignment" {
             let doc = figureTwoAxesDocument()
             if case .figure(let fid) = doc.workspace.activeItem,

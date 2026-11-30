@@ -7,6 +7,70 @@ import Testing
 
 @Suite("FigureInspectorTests")
 struct FigureInspectorTests {
+    @Test func majorTickStepCommitIsOneUndoableAxisEdit() throws {
+        var state = ProjectState()
+        let figureID = try state.addFigure(name: "Tick steps")
+        let layerID = try #require(state.figures[figureID]?.layers.first?.id)
+        try state.updateAxis(figure: figureID, layer: layerID, position: .bottom) {
+            $0.autoRange = false
+            $0.max = 12
+            $0.majorStep = 3
+        }
+        let model = ProjectModel(state: state)
+
+        func inspector() throws -> AxisTickInspector {
+            let axis = try #require(model.state.figures[figureID]?.layers.first?.bottom)
+            return AxisTickInspector(axis: axis, project: model, figureID: figureID, layerID: layerID, edge: .bottom)
+        }
+
+        func majorTicks() throws -> [Double] {
+            let axis = try inspector().axis
+            return AxisTicks.resolve(axis: axis, min: axis.min, max: axis.max, fontSize: 10, fontFamily: "Helvetica Neue").major
+        }
+
+        try inspector().commitMajorStep("4")
+        #expect(try majorTicks() == [0, 4, 8, 12])
+        try inspector().commitMajorStep("4")
+        try inspector().commitMajorStep("-1")
+        model.undo()
+        #expect(try inspector().axis.majorStep == 3)
+        #expect(try majorTicks() == [0, 3, 6, 9, 12])
+        #expect(!model.canUndo)
+        model.redo()
+        #expect(try inspector().axis.majorStep == 4)
+        try inspector().commitMajorStep("0")
+        #expect(try inspector().axis.majorStep == nil)
+    }
+
+    @Test func addingSeriesToNewLayerUsesSeparateAxes() throws {
+        let doc = SnapshotScenes.figureS03Document(includeQuadraticFit: false)
+        guard case .figure(let figureID) = doc.workspace.activeItem else { throw EditError("Missing figure.") }
+        let original = try #require(doc.project.state.figures[figureID])
+        let first = try #require(original.layers.first)
+        let context = CommandContext(project: doc.project, workspace: doc.workspace, window: nil)
+        _ = CommandRegistry.run("figure.addLayer", registry: .standard, context: context)
+        let second = try #require(doc.project.state.figures[figureID]?.layers.last)
+        #expect(second.id != first.id)
+        var series = try #require(first.series.first)
+        series.id = UUID()
+        try doc.project.perform("Add Series") { state in
+            try state.addSeries(figure: figureID, layer: second.id, series: series)
+        }.get()
+        let figure = try #require(doc.project.state.figures[figureID])
+        let scene = SceneBuilder.build(figure, data: doc.project.state)
+        let left = try #require(scene.layers.first)
+        let right = try #require(scene.layers.last)
+        #expect(left.frameRect.maxX < right.frameRect.minX)
+        #expect(!left.plotRect.intersects(right.plotRect))
+        for layer in [first.id, second.id] {
+            #expect(scene.items.contains { $0.element == .tickLabels(layer: layer, position: .bottom) })
+            #expect(scene.items.contains { $0.element == .tickLabels(layer: layer, position: .left) })
+        }
+        doc.project.undo()
+        doc.project.undo()
+        #expect(doc.project.state.figures[figureID] == original)
+    }
+
     @Test func functionCurveDraftValidatesAndPreservesAllSourceKinds() throws {
         let sources: [FunctionSource] = [
             .cartesian(expression: "1/x", from: -1, to: 1, points: 3),

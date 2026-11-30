@@ -145,8 +145,6 @@ struct AnalysisUITests {
 
     @Test func linearFitOnSelectedScatterPointKeepsErrorBarsAndUsesThatLayerAndAxes() throws {
         let (project, workspace, _, _, fid) = try makeGaussModel()
-        let initial = try #require(project.state.figures[fid])
-        let firstLayer = try #require(initial.layers.first)
         var scatterID = UUID()
         let setup = project.perform("Add weighted scatter") { state in
             let tid = try state.addTable(name: "Weights", rows: 5, columns: 4)
@@ -169,6 +167,7 @@ struct AnalysisUITests {
             try state.addSeries(figure: fid, layer: lid, series: scatter)
         }
         try setup.get()
+        let firstLayer = try #require(project.state.figures[fid]?.layers.first)
         let target = try #require(project.state.figures[fid]?.layers.last)
         let scatter = try #require(target.series.first)
         workspace.figureSelection = .point(layer: target.id, series: scatterID, row: 1)

@@ -203,10 +203,7 @@ public struct FigureInspector: View {
             HStack(spacing: DS.Space.xs) {
                 Button(String(localized: "Add Layer")) {
                     _ = project.perform(String(localized: "Add Layer")) { state in
-                        guard var f = state.figures[figureID] else { return }
-                        f.layers.append(Layer(id: UUID()))
-                        f.revision &+= 1
-                        state.figures[figureID] = f
+                        try state.addLayer(figure: figureID)
                     }
                 }
                 .controlSize(.small)

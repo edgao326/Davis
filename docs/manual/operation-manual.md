@@ -499,7 +499,8 @@ do not replace these explicit column selections. **Show in Table** opens the sou
   **Top** for its horizontal axis and **Left** or **Right** for its vertical axis.
   Assigning a series to **Top** or **Right** shows that axis. Set its title and range
   in **Format ▸ Axes**. The Two Y Axes sample shows how separate axes can compare units.
-- **Figure ▸ Add Layer** adds a plot layer to the figure; **Figure ▸ Arrange Layers 2 × 2** lays
+- **Figure ▸ Add Layer** puts the second layer beside the first, each with its own axes.
+  **Figure ▸ Arrange Layers 2 × 2** lays
   out four layers in a grid. **Arrange** in the **Layers** section of the Figure scope has the
   other arrangements: 2 Stacked, 2 Side by Side, 2 × 2 and One per Series. **Remove Layer**
   deletes the selected layer.

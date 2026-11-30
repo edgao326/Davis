@@ -16,7 +16,27 @@ extension ProjectState {
     @discardableResult
     public mutating func addLayer(figure id: UUID) throws -> UUID {
         var f = try figureOrThrow(id)
-        let layer = Layer(id: UUID(), theme: f.themeName.map { FigureTheme.named($0) })
+        var layer = Layer(id: UUID(), theme: f.themeName.map { FigureTheme.named($0) })
+        if let index = f.layers.indices.max(by: {
+            let first = f.layers[$0].frame
+            let second = f.layers[$1].frame
+            return first.width * first.height < second.width * second.height
+        }) {
+            var frame = f.layers[index].frame
+            if frame.width >= frame.height {
+                let gap = frame.width * 0.04
+                frame.width = (frame.width - gap) / 2
+                layer.frame = frame
+                layer.frame.x += frame.width + gap
+                f.layers[index].frame = frame
+            } else {
+                let gap = frame.height * 0.04
+                frame.height = (frame.height - gap) / 2
+                layer.frame = frame
+                frame.y += frame.height + gap
+                f.layers[index].frame = frame
+            }
+        }
         f.layers.append(layer)
         f.revision += 1
         figures[id] = f

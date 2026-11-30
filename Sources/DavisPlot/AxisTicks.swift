@@ -23,6 +23,7 @@ public struct ResolvedAxisTicks: Equatable {
 
 /// Computes major/minor ticks and formats tick labels per part-3 M1 and UI §9.
 public enum AxisTicks {
+    private static let minorLimit = 2_000
     private static let minus = "\u{2212}"
     private static let months = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -34,7 +35,7 @@ public enum AxisTicks {
         axis: Axis, min: Double, max: Double,
         fontSize: Double, fontFamily: String, data: DataProvider? = nil
     ) -> ResolvedAxisTicks {
-        guard max > min else {
+        guard min.isFinite, max.isFinite, max > min else {
             return ResolvedAxisTicks(major: [], minor: [], labels: [])
         }
 
@@ -60,9 +61,13 @@ public enum AxisTicks {
             minor = set.minor
             step = set.step
         case .linear:
-            if let explicit = axis.majorStep, explicit > 0 {
+            if let explicit = axis.majorStep,
+                let ticks = Ticks.stepped(min: min, max: max, step: explicit),
+                ticks.isEmpty || (axis.minorCount ?? automaticMinorCount(for: explicit))
+                    <= minorLimit / (ticks.count + 1)
+            {
                 step = explicit
-                major = steppedTicks(min: min, max: max, step: explicit)
+                major = ticks
             } else {
                 let set = Ticks.linear(min: min, max: max, target: 5)
                 major = set.major
@@ -87,31 +92,30 @@ public enum AxisTicks {
         return 4
     }
 
-    private static func steppedTicks(min: Double, max: Double, step: Double) -> [Double] {
-        let first = Int(ceil(min / step - 1e-9))
-        let last = Int(floor(max / step + 1e-9))
-        guard first <= last, last - first < 500 else { return [] }
-        return (first...last).map { Double($0) * step }
-    }
-
     private static func linearMinorTicks(
         min: Double, max: Double, major: [Double], step: Double, count: Int
     ) -> [Double] {
-        guard count > 0, step > 0, !major.isEmpty else { return [] }
+        guard step > 0, let firstMajor = major.first else { return [] }
+        let count = Swift.min(count, minorLimit / (major.count + 1))
+        guard count > 0 else { return [] }
         let sub = step / Double(count + 1)
-        let firstMajor = major.first ?? min
-        let start = firstMajor - step
-        let end = (major.last ?? max) + step
+        guard sub > 0 else { return [] }
+        let tolerance = Swift.min(1e-12, step * 1e-9)
         var result: [Double] = []
-        var base = start
-        while base <= end + 1e-12 {
+        var base = firstMajor - step
+        for _ in 0...major.count {
+            let next = base + step
             for k in 1...count {
                 let v = base + Double(k) * sub
-                if v > min + 1e-12 && v < max - 1e-12 {
+                if v > min + tolerance, v < max - tolerance, v > base, v < next,
+                    result.last.map({ v > $0 }) ?? true
+                {
                     result.append(v)
                 }
             }
-            base += step
+            if !base.isFinite { base = firstMajor }
+            else if next > base { base = next }
+            else { break }
         }
         return result
     }
@@ -129,15 +133,17 @@ public enum AxisTicks {
         case .automatic:
             if axis.scale == .log10 {
                 let labels = major.map { v -> TextBlock in
-                    let exp = Int(round(log10(v)))
+                    guard let exp = Int(exactly: round(log10(v))) else { return block("") }
                     return block("10^{\(signedInt(exp))}")
                 }
                 return (labels, nil)
             }
             let largest = major.map { abs($0) }.max() ?? 0
             if largest > 0 && (largest >= 1e6 || largest < 1e-3) {
-                let exp = Int(floor(log10(largest) + 1e-12))
-                let scale = pow(10.0, Double(exp))
+                guard let exp = Int(exactly: floor(log10(largest) + 1e-12)) else {
+                    return (major.map { block(String($0)) }, nil)
+                }
+                let scale = max(Double.leastNonzeroMagnitude, pow(10.0, Double(exp)))
                 let scaledStep = step / scale
                 let dec = decimals(for: scaledStep)
                 let labels = major.map { v in
@@ -150,12 +156,12 @@ public enum AxisTicks {
             return (labels, nil)
 
         case .decimal(let n):
-            let places = max(0, n)
+            let places = min(324, max(0, n))
             let labels = major.map { v in block(formatFixed(v, decimals: places)) }
             return (labels, nil)
 
         case .scientific(let n):
-            let places = max(0, n)
+            let places = min(324, max(0, n))
             let labels = major.map { v in block(formatScientific(v, decimals: places)) }
             return (labels, nil)
 
@@ -165,25 +171,20 @@ public enum AxisTicks {
 
         case .month:
             let labels = major.map { v -> TextBlock in
-                let idx = (Int(round(v)) - 1) % 12
-                let wrapped = idx < 0 ? idx + 12 : idx
-                return block(months[wrapped])
+                return block(months[wrappedIndex(v, count: months.count)])
             }
             return (labels, nil)
 
         case .weekday:
             let labels = major.map { v -> TextBlock in
-                let idx = (Int(round(v)) - 1) % 7
-                let wrapped = idx < 0 ? idx + 7 : idx
-                return block(weekdays[wrapped])
+                return block(weekdays[wrappedIndex(v, count: weekdays.count)])
             }
             return (labels, nil)
 
         case .text(let tableID, let columnID):
             let col = data?.table(tableID)?.columns.first(where: { $0.id == columnID })
             let labels = major.map { v -> TextBlock in
-                let row = Int(round(v))
-                guard let col, row >= 0 else { return block("") }
+                guard let row = Int(exactly: round(v)), let col, row >= 0 else { return block("") }
                 switch col.values {
                 case .text(let arr) where row < arr.count:
                     return block(arr[row])
@@ -197,9 +198,14 @@ public enum AxisTicks {
         }
     }
 
+    private static func wrappedIndex(_ value: Double, count: Int) -> Int {
+        let remainder = Int(exactly: value.rounded().truncatingRemainder(dividingBy: Double(count))) ?? 0
+        return (remainder - 1 + 2 * count) % count
+    }
+
     private static func decimals(for step: Double) -> Int {
         guard step > 0, step.isFinite else { return 0 }
-        return max(0, -Int(floor(log10(step) + 1e-9)))
+        return Int(exactly: max(0, -floor(log10(step) + 1e-9))) ?? 0
     }
 
     private static func formatFixed(_ value: Double, decimals: Int) -> String {
@@ -225,7 +231,7 @@ public enum AxisTicks {
         if abs(value) < 1e-15 { return "0" }
         let neg = value < 0
         let a = abs(value)
-        let exp = Int(floor(log10(a)))
+        guard let exp = Int(exactly: floor(log10(a))) else { return String(value) }
         let mantissa = a / pow(10.0, Double(exp))
         let mText = String(format: "%.\(decimals)f", mantissa)
         let sign = neg ? minus : ""

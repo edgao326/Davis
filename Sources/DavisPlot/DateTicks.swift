@@ -2,6 +2,8 @@ import Foundation
 
 /// Calendar-aligned UTC tick generator for date axes (part-3 M1).
 public enum DateTicks {
+    private static let timestampLimit = 1e12
+
     public struct Result: Equatable {
         public var major: [Double]
         public var pattern: String
@@ -37,6 +39,9 @@ public enum DateTicks {
     ]
 
     public static func generate(min: Double, max: Double, maxTicks: Int = 7) -> Result {
+        guard abs(min) <= timestampLimit, abs(max) <= timestampLimit, maxTicks > 0 else {
+            return Result(major: [], pattern: "yyyy-MM-dd")
+        }
         guard max > min else {
             return Result(major: [min], pattern: "yyyy-MM-dd")
         }
@@ -59,10 +64,11 @@ public enum DateTicks {
             }
         }
         let fallback = buildTicks(unit: .year(100), min: min, max: max, cal: cal)
-        return Result(major: fallback, pattern: "yyyy")
+        return Result(major: Array(fallback.prefix(maxTicks)), pattern: "yyyy")
     }
 
     public static func format(_ timestamp: Double, pattern: String) -> String {
+        guard abs(timestamp) <= timestampLimit else { return "" }
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.timeZone = TimeZone(secondsFromGMT: 0)
@@ -118,7 +124,7 @@ public enum DateTicks {
         var year = cal.component(.year, from: start)
         var month = ((cal.component(.month, from: start) - 1) / step) * step + 1
         var result: [Double] = []
-        while result.count < 50 {
+        for _ in 0..<51 where result.count < 50 {
             var comps = DateComponents()
             comps.year = year
             comps.month = month
@@ -141,9 +147,10 @@ public enum DateTicks {
     ) -> [Double] {
         let start = Date(timeIntervalSince1970: min)
         let startYear = cal.component(.year, from: start)
-        var year = Int(floor(Double(startYear) / Double(step))) * step
+        let remainder = startYear % step
+        var year = startYear - remainder - (remainder < 0 ? step : 0)
         var result: [Double] = []
-        while result.count < 50 {
+        for _ in 0..<51 where result.count < 50 {
             var comps = DateComponents()
             comps.year = year
             comps.month = 1

@@ -7,6 +7,46 @@ import Testing
 
 @Suite("PlotFoundationsTests")
 struct PlotFoundationsTests {
+    @Test func explicitTicksFallBackAndTinyRangesStayBounded() {
+        var axis = Axis()
+        func resolve(_ max: Double) -> ResolvedAxisTicks {
+            AxisTicks.resolve(axis: axis, min: 0, max: max, fontSize: 10, fontFamily: "Helvetica Neue")
+        }
+        let automatic = resolve(1)
+        axis.majorStep = 1e-20
+        #expect(resolve(1) == automatic)
+        let tiny = resolve(1e-20)
+        #expect(tiny.major == [0, 1e-20])
+        #expect(!tiny.minor.isEmpty && tiny.minor.allSatisfy { $0 > 0 && $0 < 1e-20 })
+        axis.minorCount = .max
+        #expect(resolve(1).minor.count <= 2_000)
+        #expect(resolve(.infinity).major.isEmpty)
+    }
+
+    @Test func extremeLogAutoRangeBuildsFiniteScene() throws {
+        var figure = Figure(id: UUID(), name: "Large values")
+        figure.layers[0].left.scale = .log10
+        figure.layers[0].series = [
+            Series(id: UUID(), label: "Large values", kind: .line,
+                source: .function(.cartesian(expression: "x", from: 1e307, to: 1.2e308, points: 2)))
+        ]
+        let scene = SceneBuilder.build(figure, data: ProjectState())
+        let layer = try #require(scene.layers.first)
+        #expect(layer.left.domainMin > 0 && layer.left.domainMin <= 1e307)
+        #expect(layer.left.domainMax.isFinite && layer.left.domainMax >= 1.2e308)
+    }
+
+    @Test func extremeTickLabelsAndDatesStaySafe() {
+        var axis = Axis()
+        for format in [AxisLabelFormat.month, .weekday] {
+            axis.labelFormat = format
+            let ticks = AxisTicks.resolve(axis: axis, min: 1e307, max: 1e308, fontSize: 10, fontFamily: "Helvetica Neue")
+            #expect(!ticks.major.isEmpty && ticks.labels.allSatisfy { !$0.plainText.isEmpty })
+        }
+        #expect(DateTicks.generate(min: 1e307, max: 1e308).major.isEmpty)
+        #expect(DateTicks.format(.infinity, pattern: "yyyy").isEmpty)
+    }
+
     @Test func labelMarkupParsesAllSyntax() {
         let sup = LabelMarkup.parse("x^{2}", fontSize: 10)
         #expect(sup.runs.count == 2)

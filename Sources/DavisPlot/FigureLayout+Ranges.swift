@@ -194,10 +194,12 @@ extension FigureLayout {
             return axis.scale == .log10 ? (1, 100) : (axis.min, axis.max)
         }
         if axis.scale == .log10 {
-            let lowDec = floor(log10(max(lo, 1e-300)))
-            let highDec = ceil(log10(max(hi, 1e-300)))
+            let lowDec = floor(log10(lo))
+            let highDec = ceil(log10(hi))
             let adjustedHigh = highDec <= lowDec ? lowDec + 1 : highDec
-            return (pow(10.0, lowDec), pow(10.0, adjustedHigh))
+            let lower = min(lo, max(Double.leastNonzeroMagnitude, pow(10.0, lowDec)))
+            let upper = max(hi, min(Double.greatestFiniteMagnitude, pow(10.0, adjustedHigh)))
+            return (lower < upper ? lower : lower.nextDown, upper)
         }
         return Ticks.niceRange(min: lo, max: hi)
     }

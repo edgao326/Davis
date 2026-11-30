@@ -421,7 +421,9 @@ When the selected columns look like a decay curve, the gallery also offers
 | Matrices | Heatmap, Contour |
 | 3D (**Plot ▸ 3D**) | Matrix Surface, Function Surface…, XYZ Scatter, XYZ Line, XYZ Bars |
 
-Histograms choose a bin width automatically. Box plots show quartiles, whiskers, the mean and
+Histograms choose a bin width automatically. For fixed bins, select a histogram and go to
+**Format ▸ Series ▸ Histogram Bins**. Turn off **Automatic bins**, enter the start, end and
+positive bin width, then click **Apply Bins**. Box plots show quartiles, whiskers, the mean and
 outliers. **Plot ▸ Plot Gallery…** opens the full gallery.
 
 ### 8.3 Selecting and editing on the canvas

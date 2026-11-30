@@ -39,6 +39,26 @@ struct BarsStatsVectorsPieTests {
         #expect(abs(stats.mean - Statistics.summary(values).mean) < 1e-12)
     }
 
+    @Test func invalidManualHistogramBoundsFallBackToAutomaticBins() throws {
+        var state = ProjectState()
+        let tid = try state.addTable(name: "Data", rows: 4, columns: 1)
+        try state.setColumnRole(table: tid, column: 0, role: .y)
+        state.tables[tid]?.columns[0].values = .number([1, 2, 3, 4])
+        let table = try #require(state.tables[tid])
+        var series = try #require(PlotFactory.series(kind: .histogram, table: table, columns: [table.columns[0].id]).first)
+        let automatic = HistogramGeometry.bins(for: series, data: state)
+        series.style.histogram.automatic = false
+        series.style.histogram.begin = 0
+        series.style.histogram.end = 10
+        series.style.histogram.binSize = 0.000001
+        #expect(HistogramGeometry.bins(for: series, data: state) == automatic)
+        series.style.histogram.binSize = 4
+        let manual = HistogramGeometry.bins(for: series, data: state)
+        #expect(manual.map(\.left) == [0, 4, 8])
+        #expect(manual.map(\.right) == [4, 8, 10])
+        #expect(manual.map(\.count) == [3, 1, 0])
+    }
+
     @Test func modernHistogramHasPageColoredBinDividers() throws {
         var state = ProjectState()
         let tid = try state.addTable(name: "Data", rows: 4, columns: 2)

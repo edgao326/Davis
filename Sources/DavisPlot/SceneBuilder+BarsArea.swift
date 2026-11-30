@@ -32,7 +32,7 @@ public enum HistogramGeometry {
         guard !values.isEmpty else { return [] }
         let opt = series.style.histogram
         let params: (begin: Double, end: Double, binSize: Double)
-        if opt.automatic || opt.binSize <= 0 || opt.end <= opt.begin {
+        if opt.automatic || !opt.hasValidManualRange {
             params = Statistics.automaticBins(values)
         } else {
             params = (opt.begin, opt.end, opt.binSize)

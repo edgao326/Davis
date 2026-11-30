@@ -55,6 +55,7 @@ Updated by whoever is implementing. Keep it short and factual.
 | Post-1.0 | Figure zoom and fit overlays | done | (this round) | Clip zoomed 2D figures to their editor viewport; keep the native toolbar background visible and enable the View zoom commands for 2D figures. Add Linear Fit uses the selected series' data and axes, weighting by Y error bars without changing the original series. Regression tests cover 2D page zoom and a weighted scatter in a second layer; checked fitted and zoomed figures in light and dark. |
 
 | Post-1.0 | Figure data series picker | done | (this round) | The figure Data tab adds and edits table-backed series with explicit X/Y and uncertainty columns for the selected layer. Existing gallery series still follow column roles. Build, 44 focused tests, light/dark picker snapshots, and native add with both error columns and undo verified. |
+| Post-1.0 | Histogram bin controls | done | (this round) | Format ▸ Series switches histograms between automatic bins and fixed bounds and width. Invalid manual configurations fall back to automatic bins. Build, 15 focused tests, light/dark snapshots, and native fixed-bin editing verified. |
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 

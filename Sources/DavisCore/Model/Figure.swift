@@ -143,6 +143,8 @@ public struct HistogramOptions: Codable, Equatable {
     public var binSize = 1.0
     public var begin = 0.0
     public var end = 1.0
+
+    public init() {}
 }
 
 public struct BoxOptions: Codable, Equatable {

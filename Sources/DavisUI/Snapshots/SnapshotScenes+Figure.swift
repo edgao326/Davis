@@ -134,6 +134,24 @@ extension SnapshotScenes {
     }
 
     static func figureDetailScene(_ name: String) -> (AnyView, CGSize)? {
+        if name == "figure-histogram-bins" {
+            let doc = figureInspectorDocument(scope: .series)
+            if case .figure(let fid) = doc.workspace.activeItem,
+                let series = doc.project.state.figures[fid]?.layers.first?.series.first
+            {
+                _ = doc.project.perform("Histogram") { state in
+                    try state.updateSeries(figure: fid, series: series.id) {
+                        $0.kind = .histogram
+                        $0.style.fill.visible = true
+                        $0.style.histogram.automatic = false
+                        $0.style.histogram.begin = 0
+                        $0.style.histogram.end = 10
+                        $0.style.histogram.binSize = 2
+                    }
+                }
+            }
+            return (AnyView(ProjectWindow(document: doc)), defaultSize)
+        }
         guard name == "figure-series-data" else { return nil }
         let doc = figureS03Document(includeQuadraticFit: false)
         let tables = Array(doc.project.state.tables.values)

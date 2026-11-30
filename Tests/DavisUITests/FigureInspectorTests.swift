@@ -73,6 +73,25 @@ struct FigureInspectorTests {
         #expect(model.state.figures[fid]?.layers[0].series[0].style.line.width != 3.5)
     }
 
+    @Test func histogramInspectorAcceptsOnlySafeManualBins() throws {
+        var draft = HistogramBinsDraft(HistogramOptions())
+        draft.begin = -5
+        draft.end = 10
+        draft.width = 3
+        let chosen = try #require(draft.options)
+        #expect(!chosen.automatic)
+        #expect(chosen.begin == -5)
+        #expect(chosen.end == 10)
+        #expect(chosen.binSize == 3)
+        draft.width = .leastNonzeroMagnitude
+        #expect(draft.options == nil)
+        draft.width = .nan
+        #expect(draft.options == nil)
+        draft.width = 3
+        draft.end = draft.begin
+        #expect(draft.options == nil)
+    }
+
     @Test func galleryMappingSentenceMatchesPart1RoleCases() throws {
         var state = ProjectState()
         let tid = try state.addTable(name: "S03", rows: 3, columns: 4)

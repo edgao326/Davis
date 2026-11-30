@@ -175,7 +175,7 @@ struct FigureSeriesInspectorSection: View {
         return nil
     }
 
-    private func editSeries(_ title: String, coalesce: String? = nil, _ body: (inout Series) -> Void) {
+    func editSeries(_ title: String, coalesce: String? = nil, _ body: (inout Series) -> Void) {
         guard let (_, series) = activeSeriesPair else { return }
         _ = project.perform(title, coalesce: coalesce) { state in
             try state.updateSeries(figure: figureID, series: series.id, body)
@@ -203,6 +203,7 @@ struct FigureSeriesInspectorSection: View {
                     .controlSize(.small)
             }
 
+            histogramSettings(for: series)
             FigureInspectorGroup(title: String(localized: "Line")) {
                 Toggle(
                     String(localized: "Show line"),

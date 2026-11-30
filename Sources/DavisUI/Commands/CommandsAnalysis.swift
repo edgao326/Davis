@@ -6,6 +6,12 @@ extension CommandDefinitions {
         String(localized: "Select a series or a Y column."))
 
     static func analysisCommands(into registry: CommandRegistry) {
+        registry.register(
+            AppCommand(
+                id: "figure.addLinearFit", title: "Add Linear Fit", menuPath: ["Figure"],
+                isEnabled: { ctx in figureAnalysisSource(ctx) == nil ? needsSeriesOrY : .enabled },
+                run: { ctx in runQuickFit(model: .linear, context: ctx) }))
+
         let quickFits: [(String, String, FitModelSpec, KeyboardShortcut?, String?)] = [
             ("analysis.quickFit.linear", "Linear", .linear,
              KeyboardShortcut("l", modifiers: [.command, .shift]), "⇧⌘L"),
@@ -151,23 +157,49 @@ extension CommandDefinitions {
                 run: { ctx in ctx.workspace.activeTool = .translateHorizontal }))
     }
 
-    /// Resolves the input `DataRange` from the active figure's selected (or first)
-    /// series, or from the active table's selected (or first) Y column.
+    private struct FigureAnalysisSource {
+        let figureID: UUID
+        let layerID: UUID
+        let series: Series
+        let range: DataRange
+    }
+
+    private static func figureAnalysisSource(_ ctx: CommandContext) -> FigureAnalysisSource? {
+        guard case .figure(let fid) = ctx.activeItem, let figure = ctx.state.figures[fid],
+            figure.plot3D == nil
+        else { return nil }
+        let selection = ctx.workspace.figureSelection
+        let selected: (UUID, UUID)?
+        switch selection {
+        case .series(let layer, let id), .point(let layer, let id, _): selected = (layer, id)
+        default: selected = nil
+        }
+
+        func source(in layer: Layer, from series: Series) -> FigureAnalysisSource? {
+            guard case .columns(let tid, let xid, let yid, _, let yErr, _) = series.source else { return nil }
+            let r = ctx.workspace.figureRanges[fid]
+            let range = DataRange(
+                table: tid, x: xid, y: yid, yError: yErr, rows: series.rows, xMin: r?.minX, xMax: r?.maxX)
+            return FigureAnalysisSource(figureID: fid, layerID: layer.id, series: series, range: range)
+        }
+        if let (layerID, seriesID) = selected, let layer = figure.layers.first(where: { $0.id == layerID }),
+            let series = layer.series.first(where: { $0.id == seriesID })
+        {
+            return source(in: layer, from: series)
+        }
+        for layer in figure.layers {
+            for series in layer.series where series.visible {
+                if let source = source(in: layer, from: series) { return source }
+            }
+        }
+        return nil
+    }
+
+    /// Resolves the analysis input from the active figure or table.
     public static func resolveDataRange(_ ctx: CommandContext) -> DataRange? {
         switch ctx.workspace.activeItem {
-        case .figure(let fid):
-            guard let fig = ctx.project.state.figures[fid] else { return nil }
-            let series: Series? = {
-                if case .series(let lid, let sid) = ctx.workspace.figureSelection {
-                    return fig.layers.first(where: { $0.id == lid })?.series.first(where: { $0.id == sid })
-                }
-                return fig.layers.first?.series.first
-            }()
-            guard let s = series, case .columns(let tid, let xid, let yid, _, let yErr, _) = s.source else {
-                return nil
-            }
-            let r = ctx.workspace.figureRanges[fid]
-            return DataRange(table: tid, x: xid, y: yid, yError: yErr, xMin: r?.minX, xMax: r?.maxX)
+        case .figure:
+            return figureAnalysisSource(ctx)?.range
         case .table(let tid):
             guard let table = ctx.project.state.tables[tid] else { return nil }
             let sel = ctx.workspace.tableSelection?.selectedColumnIndices ?? []
@@ -185,27 +217,25 @@ extension CommandDefinitions {
     }
 
     public static func runQuickFit(model: FitModelSpec, context: CommandContext) {
-        guard let range = resolveDataRange(context) else { return }
-        let figID: UUID? = {
-            if case .figure(let id) = context.workspace.activeItem { return id }
-            return nil
-        }()
-        var fit = FitSpec(input: range, model: model)
-        fit.curve = .uniform(points: 100)
-        if range.yError != nil { fit.weighting = .yError }
-        let draft = AnalysisDraft(name: model.displayName, spec: .fit(fit), targetFigureID: figID)
+        guard let draft = makeFitDraft(model: model, context: context) else { return }
         draft.commit(into: context.project, workspace: context.workspace)
-        context.workspace.analysisDraft = draft
-        context.workspace.inspectorVisible = true
-        context.workspace.inspectorTab = "Analysis"
+        showAnalysis(draft, context: context)
     }
 
     private static func openAnalysisDraft(model: FitModelSpec, context: CommandContext) {
-        guard let range = resolveDataRange(context) else { return }
+        guard let draft = makeFitDraft(model: model, context: context) else { return }
+        showAnalysis(draft, context: context)
+    }
+
+    private static func makeFitDraft(model: FitModelSpec, context: CommandContext) -> AnalysisDraft? {
+        let source = figureAnalysisSource(context)
+        guard let range = source?.range ?? resolveDataRange(context) else { return nil }
         var fit = FitSpec(input: range, model: model)
         fit.curve = .uniform(points: 100)
         if range.yError != nil { fit.weighting = .yError }
-        openDraft(name: model.displayName, spec: .fit(fit), context: context)
+        return AnalysisDraft(
+            name: model.displayName, spec: .fit(fit), targetFigureID: source?.figureID, targetLayerID: source?.layerID,
+            xAxis: source?.series.xAxis ?? .bottom, yAxis: source?.series.yAxis ?? .left)
     }
 
     private static func openDraft(name: String, spec: DerivationSpec, context: CommandContext) {
@@ -214,6 +244,10 @@ extension CommandDefinitions {
             return nil
         }()
         let draft = AnalysisDraft(name: name, spec: spec, targetFigureID: figID)
+        showAnalysis(draft, context: context)
+    }
+
+    private static func showAnalysis(_ draft: AnalysisDraft, context: CommandContext) {
         context.workspace.analysisDraft = draft
         context.workspace.inspectorVisible = true
         context.workspace.inspectorTab = "Analysis"

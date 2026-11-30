@@ -32,6 +32,7 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
         self.selection = selection
         super.init(frame: .zero)
         wantsLayer = true
+        clipsToBounds = true
         tools[.pointer] = PointerTool(context: self)
         tools[.zoom] = ZoomTool(context: self)
         tools[.pan] = PanTool(context: self)
@@ -226,20 +227,9 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
         // Tool overlay (selection outline, zoom rect, data reader, range markers, draft line).
         var overlayItems = activeTool.overlay()
         if let preview = workspace.analysisPreview, preview.figureID == figureID,
-            !preview.points.isEmpty, let geom = scene.layers.first
+            let item = preview.overlay(in: scene)
         {
-            var path = ScenePath()
-            var started = false
-            for pt in preview.points {
-                guard let px = geom.bottomMap.toPlot(pt.0), let py = geom.leftMap.toPlot(pt.1) else {
-                    started = false; continue
-                }
-                let p = CGPoint(x: px, y: py)
-                if !started { path.move(to: p); started = true } else { path.line(to: p) }
-            }
-            overlayItems.append(SceneItem(
-                element: .figure, shape: .path(path),
-                stroke: StrokeStyle(color: FigureTheme.plain.ink, width: 1.25, dash: .dashed)))
+            overlayItems.append(item)
         }
         if !overlayItems.isEmpty {
             let overlayScene = DavisPlot.Scene(size: scene.size, items: overlayItems, layers: scene.layers)
@@ -265,6 +255,7 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
     }
 
     public override func mouseDown(with event: NSEvent) {
+        workspace.focusFigure(figureID)
         window?.makeFirstResponder(self)
         activeTool.mouseDown(makeEvent(event))
         workspace.figureSelection = selection.element
@@ -340,6 +331,7 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
     }
 
     public override func menu(for event: NSEvent) -> NSMenu? {
+        workspace.focusFigure(figureID)
         let pagePt = viewToPage(convert(event.locationInWindow, from: nil))
         let hit = DavisPlot.hitTest(scene, at: pagePt) ?? .figure
         selection.select(hit)

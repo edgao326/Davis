@@ -143,6 +143,71 @@ struct AnalysisUITests {
         #expect((project.state.figures[fid]?.layers[0].series.count ?? 0) == 2)
     }
 
+    @Test func linearFitOnSelectedScatterPointKeepsErrorBarsAndUsesThatLayerAndAxes() throws {
+        let (project, workspace, _, _, fid) = try makeGaussModel()
+        let initial = try #require(project.state.figures[fid])
+        let firstLayer = try #require(initial.layers.first)
+        var scatterID = UUID()
+        let setup = project.perform("Add weighted scatter") { state in
+            let tid = try state.addTable(name: "Weights", rows: 5, columns: 4)
+            try state.setValues(table: tid, column: 0, values: [0, 1, 2, 3, 4])
+            try state.setValues(table: tid, column: 1, values: [1, 3, 5, 100, 900])
+            try state.setValues(table: tid, column: 2, values: [0.1, 0.1, 0.1, 0.1, 0.1])
+            try state.setValues(table: tid, column: 3, values: [1, 1, 1, 1_000, 1])
+            let ids = try #require(state.tables[tid]).columns.map(\.id)
+            try state.addLayer(figure: fid)
+            let lid = try #require(state.figures[fid]?.layers.last).id
+            try state.updateAxis(figure: fid, layer: lid, edge: .top) { $0.visible = true }
+            try state.updateAxis(figure: fid, layer: lid, edge: .right) { $0.visible = true }
+            var scatter = Series(
+                id: UUID(), label: "Weighted data", kind: .scatter,
+                source: .columns(table: tid, x: ids[0], y: ids[1], xError: ids[2], yError: ids[3], extra: []))
+            scatterID = scatter.id
+            scatter.rows = 0..<4
+            scatter.xAxis = .top
+            scatter.yAxis = .right
+            try state.addSeries(figure: fid, layer: lid, series: scatter)
+        }
+        try setup.get()
+        let target = try #require(project.state.figures[fid]?.layers.last)
+        let scatter = try #require(target.series.first)
+        workspace.figureSelection = .point(layer: target.id, series: scatterID, row: 1)
+        let ctx = CommandContext(project: project, workspace: workspace, window: nil)
+
+        #expect(CommandRegistry.run("figure.addLinearFit", registry: .standard, context: ctx))
+        let draft = try #require(workspace.analysisDraft)
+        guard case .fit(let fit) = draft.spec else {
+            Issue.record("Expected a fit")
+            return
+        }
+        #expect(fit.model == .linear)
+        #expect(fit.weighting == .yError)
+        #expect(fit.input.rows == scatter.rows)
+        let result = try #require(draft.lastResult)
+        #expect(abs(result.parameters[0].value - 2) < 0.01)
+        #expect(abs(result.parameters[1].value - 1) < 0.01)
+        #expect(workspace.inspectorVisible && workspace.inspectorTab == "Analysis")
+
+        let figure = try #require(project.state.figures[fid])
+        #expect(figure.layers.first == firstLayer)
+        let layer = try #require(figure.layers.last)
+        #expect(layer.series.map(\.kind) == [.scatter, .line])
+        #expect(layer.series.first == scatter)
+        let line = try #require(layer.series.last)
+        #expect(line.xAxis == scatter.xAxis && line.yAxis == scatter.yAxis)
+        #expect(!line.style.symbol.visible)
+        let data = SeriesGeometry.extractXY(scatter, data: project.state).compactMap { $0 }
+        #expect(data.compactMap(\.xErr) == [0.1, 0.1, 0.1, 0.1])
+        #expect(data.compactMap(\.yErr) == [1, 1, 1, 1_000])
+        let scene = SceneBuilder.build(figure, data: project.state)
+        #expect(scene.items.contains { $0.element == .series(layer: target.id, id: line.id) })
+
+        let derivationID = try #require(draft.derivationID)
+        let derivation = try #require(project.state.derivations[derivationID])
+        AnalysisDraft.from(derivation: derivation, targetFigureID: fid).commit(into: project, workspace: workspace)
+        #expect(project.state.figures[fid]?.layers.map(\.series) == figure.layers.map(\.series))
+    }
+
     @Test func decayShortcutPlotsTheSelectedColumnsAndFitsWithLinkedErrors() throws {
         let sample = try #require(SampleBuilder.build(id: "exponential-decay"))
         var state = sample.state

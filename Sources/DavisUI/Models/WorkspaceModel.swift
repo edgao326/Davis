@@ -113,6 +113,13 @@ public final class WorkspaceModel {
         panes[focusedPane].activeTab
     }
 
+    func focusFigure(_ id: UUID) {
+        guard activeItem != .figure(id), splitVisible,
+            let pane = panes.firstIndex(where: { $0.activeTab == .figure(id) })
+        else { return }
+        focusedPane = pane
+    }
+
     /// The pane index the `node` is open in, if any.
     public func paneHolding(_ node: NodeRef) -> Int? {
         panes.indices.first { panes[$0].tabs.contains(node) }

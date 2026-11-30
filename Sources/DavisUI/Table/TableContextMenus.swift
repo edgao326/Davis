@@ -136,12 +136,14 @@ extension TableGridAdapter {
 
 /// One menu item → command hop (`NSMenuItem` needs an NSObject target).
 final class MenuAction: NSObject {
-    let id: String
+    private let perform: () -> Bool
 
-    init(id: String) { self.id = id }
+    init(id: String, perform: (() -> Bool)? = nil) {
+        self.perform = perform ?? { CommandRunner.run(id) }
+    }
 
     @objc func run(_ sender: NSMenuItem) {
-        _ = CommandRunner.run(id)
+        _ = perform()
     }
 }
 

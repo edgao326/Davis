@@ -7,7 +7,7 @@ import SwiftUI
 extension SnapshotScenes {
     /// `figure-s03`: S03 table + scatter with error bars + quadratic fit figure,
     /// matching the right pane of `docs/mockups/01-main-window.png` (part-3 M5).
-    public static func figureS03Document() -> DavisDocument {
+    public static func figureS03Document(includeQuadraticFit: Bool = true) -> DavisDocument {
         let s = ReferenceData.S03()
         var state = ProjectState()
         let tid = (try? state.addTable(name: "Table1", rows: s.x.count, columns: 4)) ?? UUID()
@@ -56,7 +56,7 @@ extension SnapshotScenes {
         if var fig = state.figures[fid] {
             fig.layers[0].bottom.title = "x (mm)"
             fig.layers[0].left.title = "Signal (a.u.)"
-            fig.layers[0].series = [scatter, curve]
+            fig.layers[0].series = includeQuadraticFit ? [scatter, curve] : [scatter]
             fig.revision &+= 1
             state.figures[fid] = fig
         }
@@ -77,6 +77,20 @@ extension SnapshotScenes {
         doc.workspace.selection = .figure(fid)
         doc.workspace.figureSelection = .series(layer: lid, id: scatterID)
         return doc
+    }
+
+    static func figureFitScene(_ name: String) -> (AnyView, CGSize)? {
+        guard name == "figure-linear-fit" || name == "figure-zoomed-linear-fit" else { return nil }
+        let doc = figureS03Document(includeQuadraticFit: false)
+        if case .figure(let fid) = doc.workspace.activeItem {
+            doc.workspace.splitVisible = false
+            doc.workspace.panes = [.init(tabs: [.figure(fid)], activeTab: .figure(fid))]
+            doc.workspace.focusedPane = 0
+        }
+        let ctx = CommandContext(project: doc.project, workspace: doc.workspace, window: nil)
+        _ = CommandRegistry.run("figure.addLinearFit", registry: .standard, context: ctx)
+        doc.workspace.figureSelection = .figure
+        return (AnyView(LinearFitSnapshot(document: doc, zoomed: name == "figure-zoomed-linear-fit")), minSize)
     }
 
     public static func figureInspectorDocument(scope: FigureInspectorScope) -> DavisDocument {
@@ -210,5 +224,18 @@ extension SnapshotScenes {
         let doc = DavisDocument(state: state, workspace: workspace)
         doc.workspace.selection = .figure(fid)
         return doc
+    }
+}
+
+private struct LinearFitSnapshot: View {
+    let document: DavisDocument
+    let zoomed: Bool
+
+    var body: some View {
+        ProjectWindow(document: document)
+            .onChange(of: document.workspace.figureActions != nil, initial: true) { _, ready in
+                guard zoomed, ready else { return }
+                for _ in 0..<4 { document.workspace.figureActions?.zoomIn() }
+            }
     }
 }

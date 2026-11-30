@@ -7,6 +7,7 @@ enum TabClosing {
         _ node: NodeRef, pane: Int, project: ProjectModel,
         workspace: WorkspaceModel, window: NSWindow?
     ) {
+        guard workspace.pane(at: pane)?.tabs.contains(node) == true else { return }
         guard project.hasUnsavedChanges(in: node) else {
             workspace.closeTab(node, pane: pane)
             return

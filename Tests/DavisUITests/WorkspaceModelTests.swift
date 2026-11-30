@@ -1,5 +1,6 @@
 import DavisCore
 import Foundation
+import class SwiftUI.NSHostingView
 import Testing
 
 @testable import DavisUI
@@ -64,6 +65,31 @@ private func makeState() throws -> (ProjectState, UUID, UUID, UUID) {
     #expect(!ws.splitVisible)
     #expect(ws.panes.count == 1)
     #expect(ws.panes[0].tabs == [.table(table), .matrix(matrix)])
+}
+
+@MainActor
+@Test func closingLastSplitTabLetsStaleTabStripRedraw() throws {
+    var state = ProjectState()
+    let table = NodeRef.table(try state.addTable(name: "Table"))
+    let figure = NodeRef.figure(try state.addFigure(name: "Figure"))
+    let project = ProjectModel(state: state)
+    let ws = WorkspaceModel()
+    ws.open(table, state: state)
+    ws.openInSplit(figure, state: state)
+    let strip = TabStrip(workspace: ws, pane: 1, project: project, onNew: {}, onClose: { _, _ in })
+    let host = NSHostingView(rootView: strip)
+    #expect(host.fittingSize.height == DS.Size.tabBar)
+
+    ws.closeTab(figure, pane: 1)
+    host.rootView = strip
+    #expect(host.fittingSize.height == 0)
+    #expect(!ws.splitVisible)
+    #expect(ws.activeItem == table)
+
+    ws.activateTab(figure, pane: 1)
+    ws.moveTab(figure, pane: 1, to: 0)
+    #expect(ws.focusedPane == 0)
+    #expect(ws.activeItem == table)
 }
 
 @Test func cycleTabsWraps() throws {

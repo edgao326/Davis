@@ -13,9 +13,15 @@ public struct TabStrip: View {
     @State private var hovered: NodeRef?
 
     public var body: some View {
+        if let currentPane = workspace.pane(at: pane) {
+            strip(for: currentPane)
+        }
+    }
+
+    private func strip(for currentPane: WorkspaceState.Pane) -> some View {
         HStack(spacing: 0) {
-            ForEach(workspace.panes[pane].tabs, id: \.id) { tab in
-                tabView(tab)
+            ForEach(currentPane.tabs, id: \.id) { tab in
+                tabView(tab, isActive: currentPane.activeTab == tab)
             }
             Button(action: onNew) {
                 Image(systemName: "plus")
@@ -34,8 +40,7 @@ public struct TabStrip: View {
         }
     }
 
-    private func tabView(_ tab: NodeRef) -> some View {
-        let isActive = workspace.panes[pane].activeTab == tab
+    private func tabView(_ tab: NodeRef, isActive: Bool) -> some View {
         let isFocusedPane = workspace.focusedPane == pane
         return HStack(spacing: DS.Space.xs) {
             Image(systemName: EditorRegistry.symbol(for: tab))
@@ -84,8 +89,9 @@ public struct TabStrip: View {
         }
         .dropDestination(for: String.self) { items, _ in
             guard let uuidString = items.first, let id = UUID(uuidString: uuidString),
-                let source = workspace.panes[pane].tabs.first(where: { $0.id == id }),
-                let target = workspace.panes[pane].tabs.firstIndex(of: tab)
+                let currentPane = workspace.pane(at: pane),
+                let source = currentPane.tabs.first(where: { $0.id == id }),
+                let target = currentPane.tabs.firstIndex(of: tab)
             else {
                 return false
             }

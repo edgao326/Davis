@@ -110,7 +110,12 @@ public final class WorkspaceModel {
 
     /// The active tab of the focused pane, if any.
     public var activeItem: NodeRef? {
-        panes[focusedPane].activeTab
+        pane(at: focusedPane)?.activeTab
+    }
+
+    func pane(at index: Int) -> WorkspaceState.Pane? {
+        guard panes.indices.contains(index) else { return nil }
+        return panes[index]
     }
 
     /// The pane index the `node` is open in, if any.
@@ -122,6 +127,7 @@ public final class WorkspaceModel {
     /// default): activates the existing tab or appends a new one.
     public func open(_ node: NodeRef, in pane: Int? = nil, state: ProjectState) {
         let target = pane ?? focusedPane
+        guard panes.indices.contains(target) else { return }
         selection = node
         focusedPane = target
         if let existing = panes[target].tabs.firstIndex(of: node) {
@@ -152,21 +158,23 @@ public final class WorkspaceModel {
     public func closeSplit() {
         guard splitVisible else { return }
         let closing = focusedPane == 0 ? 1 : 0
+        guard var survivingPane = pane(at: focusedPane), let closingPane = pane(at: closing) else { return }
         // Tabs of the closed pane move to the surviving one, preserving order.
-        for tab in panes[closing].tabs where !panes[focusedPane].tabs.contains(tab) {
-            panes[focusedPane].tabs.append(tab)
+        for tab in closingPane.tabs where !survivingPane.tabs.contains(tab) {
+            survivingPane.tabs.append(tab)
         }
-        panes = [panes[focusedPane]]
+        if survivingPane.activeTab == nil {
+            survivingPane.activeTab = survivingPane.tabs.last
+        }
         focusedPane = 0
-        if panes[0].activeTab == nil {
-            panes[0].activeTab = panes[0].tabs.last
-        }
+        panes = [survivingPane]
         splitVisible = false
     }
 
     public func activateTab(_ node: NodeRef, pane: Int) {
+        guard let currentPane = self.pane(at: pane) else { return }
         focusedPane = pane
-        if panes[pane].tabs.contains(node) {
+        if currentPane.tabs.contains(node) {
             panes[pane].activeTab = node
             selection = node
         }
@@ -186,14 +194,14 @@ public final class WorkspaceModel {
 
     /// The active tab of the focused pane — Close Tab (⌘W) uses this.
     public func closeActiveTab() {
-        if let active = panes[focusedPane].activeTab {
+        if let active = activeItem {
             closeTab(active, pane: focusedPane)
         }
     }
 
     /// Reorders a tab inside its pane (drag).
     public func moveTab(_ node: NodeRef, pane: Int, to index: Int) {
-        guard let from = panes[pane].tabs.firstIndex(of: node) else { return }
+        guard let from = self.pane(at: pane)?.tabs.firstIndex(of: node) else { return }
         let tab = panes[pane].tabs.remove(at: from)
         let target = min(max(index - (from < index ? 1 : 0), 0), panes[pane].tabs.count)
         panes[pane].tabs.insert(tab, at: target)
@@ -201,12 +209,14 @@ public final class WorkspaceModel {
 
     /// Moves a tab to the other pane ("Move to Other Pane" in the tab menu).
     public func moveToOtherPane(_ node: NodeRef, pane: Int) {
-        guard splitVisible, panes[pane].tabs.contains(node) else { return }
+        let other = pane == 0 ? 1 : 0
+        guard splitVisible, panes.indices.contains(other),
+            self.pane(at: pane)?.tabs.contains(node) == true
+        else { return }
         panes[pane].tabs.removeAll { $0 == node }
         if panes[pane].activeTab == node {
             panes[pane].activeTab = panes[pane].tabs.last
         }
-        let other = pane == 0 ? 1 : 0
         if !panes[other].tabs.contains(node) { panes[other].tabs.append(node) }
         panes[other].activeTab = node
         focusedPane = other
@@ -217,8 +227,7 @@ public final class WorkspaceModel {
     public func selectPreviousTab() { cycleTab(by: -1) }
 
     private func cycleTab(by offset: Int) {
-        let pane = panes[focusedPane]
-        guard !pane.tabs.isEmpty else { return }
+        guard let pane = pane(at: focusedPane), !pane.tabs.isEmpty else { return }
         let current = pane.activeTab.flatMap { pane.tabs.firstIndex(of: $0) } ?? 0
         let next = (current + offset + pane.tabs.count) % pane.tabs.count
         activateTab(pane.tabs[next], pane: focusedPane)

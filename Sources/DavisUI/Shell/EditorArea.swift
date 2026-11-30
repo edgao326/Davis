@@ -29,7 +29,7 @@ public struct EditorArea: View {
         VStack(spacing: 0) {
             TabStrip(workspace: workspace, pane: pane, project: project, onNew: onNew, onClose: onClose)
             Group {
-                if let node = workspace.panes[pane].activeTab {
+                if let node = workspace.pane(at: pane)?.activeTab {
                     EditorRegistry.editor(for: node, project: project, workspace: workspace)
                 } else {
                     emptyState
@@ -38,7 +38,9 @@ public struct EditorArea: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(DS.textBackground)
             .contentShape(Rectangle())
-            .onTapGesture { workspace.focusedPane = pane }
+            .onTapGesture {
+                if workspace.pane(at: pane) != nil { workspace.focusedPane = pane }
+            }
         }
     }
 

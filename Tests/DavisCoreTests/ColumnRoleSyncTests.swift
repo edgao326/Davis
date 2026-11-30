@@ -12,8 +12,14 @@ private func roleFixture() throws -> (ProjectState, table: UUID, figure: UUID, i
     let ids = table.columns.map(\.id)
     let f = try p.addFigure(name: "F")
     let layer = try p.figures[f]?.layers.first?.id ?? p.addLayer(figure: f)
-    for s in PlotFactory.series(kind: .scatter, table: table, columns: [ids[1], ids[2]]) {
+    let series = PlotFactory.series(kind: .scatter, table: table, columns: [ids[1], ids[2]])
+    for s in series {
         try p.addSeries(figure: f, layer: layer, series: s)
+    }
+    if let first = series.first {
+        let titles = PlotFactory.defaultAxisTitles(of: first, in: table)
+        try p.updateAxis(figure: f, layer: layer, position: .bottom) { $0.title = titles.bottom ?? "" }
+        try p.updateAxis(figure: f, layer: layer, position: .left) { $0.title = titles.left ?? "" }
     }
     return (p, t, f, ids)
 }
@@ -52,4 +58,15 @@ private func sources(_ p: ProjectState, _ f: UUID) -> [(y: UUID, yError: UUID?)]
     } else {
         Issue.record("Expected a column series")
     }
+    let table = try #require(p.tables[t])
+    #expect(p.figures[f]?.layers.first?.bottom.title == table.columns[1].axisTitle)
+    #expect(p.figures[f]?.layers.first?.left.title == table.columns[2].axisTitle)
+}
+
+@Test func roleChangeKeepsCustomAxisTitles() throws {
+    var (p, t, f, _) = try roleFixture()
+    let layer = try #require(p.figures[f]?.layers.first?.id)
+    try p.updateAxis(figure: f, layer: layer, position: .bottom) { $0.title = "Time (s)" }
+    try p.setColumnRole(table: t, column: 1, role: .x)
+    #expect(p.figures[f]?.layers.first?.bottom.title == "Time (s)")
 }

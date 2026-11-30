@@ -4,7 +4,8 @@ extension ProjectState {
     /// Keeps column series in step with a table's roles after a role or
     /// error-link change. A series whose Y column became an X or error column
     /// is removed; X and error columns that followed the old roles follow the
-    /// new ones, while explicitly chosen columns are kept.
+    /// new ones, while explicitly chosen columns are kept. Axis titles still
+    /// at their defaults follow the new first series.
     mutating func syncSeriesToRoles(table id: UUID, before old: Table) {
         guard let new = tables[id] else { return }
         for (figureID, var figure) in figures {
@@ -20,7 +21,23 @@ extension ProjectState {
                         changed = true
                     }
                 }
+                let oldFirst = figure.layers[li].series.first
                 figure.layers[li].series = kept
+                if let oldFirst, let newFirst = kept.first {
+                    let before = PlotFactory.defaultAxisTitles(of: oldFirst, in: old)
+                    let after = PlotFactory.defaultAxisTitles(of: newFirst, in: new)
+                    var layer = figure.layers[li]
+                    if let b = before.bottom, let a = after.bottom, layer.bottom.title == b {
+                        layer.bottom.title = a
+                    }
+                    if let b = before.left, let a = after.left, layer.left.title == b {
+                        layer.left.title = a
+                    }
+                    if layer != figure.layers[li] {
+                        figure.layers[li] = layer
+                        changed = true
+                    }
+                }
             }
             if changed {
                 figure.revision += 1

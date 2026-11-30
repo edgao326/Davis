@@ -13,7 +13,7 @@ public enum SnapshotScenes {
         "settings-figures", "settings-fitting",
         "figure-s03", "figure-linear-fit", "figure-zoomed-linear-fit",
         "figure-inspector-figure", "figure-inspector-axes",
-        "figure-inspector-series", "figure-inspector-text",
+        "figure-inspector-series", "figure-inspector-text", "figure-series-data",
         "plot-gallery", "figure-two-axes", "figure-panels",
         "analysis-gauss", "analysis-custom-fit",
         "analysis-multipeak", "analysis-fft-filter",
@@ -109,7 +109,7 @@ public enum SnapshotScenes {
         case "analysis-fft-filter": return (AnyView(analysisFFTFilterSnapshotView()), CGSize(width: 300, height: 620))
         case "results-fit-card": return (AnyView(resultsFitCardSnapshotView()), CGSize(width: 720, height: 220))
         default:
-            return figureFitScene(name) ?? plot3DScene(name) ?? part4Scene(name)
+            return figureDetailScene(name) ?? figureFitScene(name) ?? plot3DScene(name) ?? part4Scene(name)
         }
     }
 

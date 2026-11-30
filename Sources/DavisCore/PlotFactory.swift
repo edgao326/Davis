@@ -62,6 +62,19 @@ public enum PlotFactory {
         }
     }
 
+    public static func boundSeries(
+        kind: SeriesKind, table: Table, x: UUID?, y: Column, xError: UUID?, yError: UUID?,
+        index: Int, theme: FigureTheme
+    ) -> Series {
+        var series = Series(
+            id: UUID(), label: y.name, kind: kind,
+            source: .columns(table: table.id, x: x, y: y.id, xError: xError, yError: yError, extra: []))
+        series.explicitColumnBindings = true
+        applyStyle(kind: kind, to: &series, index: index, theme: theme,
+            role: y.role, hasErrorBars: xError != nil || yError != nil)
+        return series
+    }
+
     /// The sentence shown in the plot gallery footer, e.g.
     /// "Y: signal, noise · X: time" or "Y: signal · X: row number".
     public static func mappingDescription(table: Table, columns: [UUID]) -> String {

@@ -133,6 +133,13 @@ extension SnapshotScenes {
         .frame(width: 1080, height: 720)
     }
 
+    static func figureDetailScene(_ name: String) -> (AnyView, CGSize)? {
+        guard name == "figure-series-data" else { return nil }
+        let doc = figureS03Document(includeQuadraticFit: false)
+        let tables = Array(doc.project.state.tables.values)
+        return (AnyView(SeriesDataPicker(tables: tables, editing: nil, index: 1, theme: .plain) { _ in }), importSize)
+    }
+
     public static func plotGallerySnapshotView() -> PlotGalleryView {
         var state = ProjectState()
         let tid = (try? state.addTable(name: "Table1", rows: 5, columns: 4)) ?? UUID()

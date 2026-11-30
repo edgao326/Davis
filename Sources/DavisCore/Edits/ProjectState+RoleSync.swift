@@ -49,7 +49,8 @@ extension ProjectState {
     /// The series re-mapped to the new roles, or nil when it no longer has a
     /// plottable Y column.
     private static func synced(_ series: Series, table id: UUID, old: Table, new: Table) -> Series? {
-        guard case .columns(let tid, let x, let y, let xError, let yError, let extra) = series.source,
+        guard series.explicitColumnBindings != true,
+            case .columns(let tid, let x, let y, let xError, let yError, let extra) = series.source,
             tid == id,
             let oldIndex = old.columns.firstIndex(where: { $0.id == y }),
             let newIndex = new.columns.firstIndex(where: { $0.id == y })

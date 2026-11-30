@@ -473,8 +473,11 @@ The **Format** tab has four scopes at the top. Clicking on the canvas switches t
 ![Axes settings](images/figure-inspector-axes.png)
 ![Series settings](images/figure-inspector-series.png)
 
-The **Data** tab shows, for the selected series, its table, X, Y, X error and Y error columns
-and the rows used. **Show in Table** selects those columns in the table.
+The **Data** tab lists the series and their source columns. Choose the layer if the figure has
+more than one, then click **Add Series…** to choose a table, X and Y columns, optional numeric
+X and Y uncertainty columns, and a plot type. Use **Row number** if there is no X column.
+**Edit Data…** changes an existing series' columns without resetting its style. Table role changes
+do not replace these explicit column selections. **Show in Table** opens the source table in the split.
 
 ### 8.6 Two Y axes, layers and panels
 

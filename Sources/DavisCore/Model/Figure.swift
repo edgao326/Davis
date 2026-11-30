@@ -211,6 +211,7 @@ public struct Series: Codable, Equatable {
     public var yAxis = VerticalAxis.left
     public var visible = true
     public var rows: Range<Int>?
+    public var explicitColumnBindings: Bool?
     public var style = SeriesStyle()
 
     public init(id: UUID, label: String, kind: SeriesKind, source: SeriesSource) {

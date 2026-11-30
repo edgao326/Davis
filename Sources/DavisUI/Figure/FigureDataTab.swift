@@ -3,9 +3,17 @@ import SwiftUI
 
 /// Figure inspector **Data** tab: series column bindings, Show in Table, Add Series (UI §8.4, part-3 M6).
 public struct FigureDataTab: View {
+    private struct DataRequest: Identifiable {
+        let id = UUID()
+        let layerID: UUID
+        let series: Series?
+    }
+
     let figureID: UUID
     @Bindable var workspace: WorkspaceModel
     let project: ProjectModel
+    @State private var selectedLayerID: UUID?
+    @State private var request: DataRequest?
 
     public init(figureID: UUID, workspace: WorkspaceModel, project: ProjectModel) {
         self.figureID = figureID
@@ -15,10 +23,25 @@ public struct FigureDataTab: View {
 
     public var body: some View {
         let _ = project.revision
-        if let figure = project.state.figures[figureID], let layer = figure.layers.first {
+        if let figure = project.state.figures[figureID], let fallback = figure.layers.first {
+            let canvasLayer = CanvasSelection(element: workspace.figureSelection).layerID
+            let layer = figure.layers.first { $0.id == (selectedLayerID ?? canvasLayer) } ?? fallback
+            let tables = project.state.tables.values
+                .filter { !SeriesDataDraft.valueColumns($0).isEmpty }
+                .sorted { ($0.name, $0.id.uuidString) < ($1.name, $1.id.uuidString) }
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.Space.l) {
-                    FigureInspectorGroup(title: String(localized: "Series in Layer 1")) {
+                    FigureInspectorGroup(title: String(localized: "Data Series")) {
+                        if figure.layers.count > 1 {
+                            Picker(String(localized: "Layer"), selection: Binding(
+                                get: { layer.id }, set: { selectedLayerID = $0 }
+                            )) {
+                                ForEach(Array(figure.layers.enumerated()), id: \.element.id) { offset, target in
+                                    Text(String(localized: "Layer \(offset + 1)")).tag(target.id)
+                                }
+                            }
+                            .controlSize(.small)
+                        }
                         ForEach(layer.series, id: \.id) { series in
                             VStack(alignment: .leading, spacing: DS.Space.xs) {
                                 HStack {
@@ -35,29 +58,48 @@ public struct FigureDataTab: View {
                                 Text(sourceSummary(series.source))
                                     .font(DS.Fonts.status)
                                     .foregroundStyle(DS.secondaryLabel)
+                                if case .columns = series.source {
+                                    Button(String(localized: "Edit Data…")) {
+                                        request = DataRequest(layerID: layer.id, series: series)
+                                    }
+                                    .controlSize(.small)
+                                }
                             }
                             .padding(.vertical, DS.Space.xs)
                             Divider()
                         }
 
-                        Button(String(localized: "Add Series")) {
-                            addFirstAvailableSeries(to: layer.id)
+                        Button(String(localized: "Add Series…")) {
+                            request = DataRequest(layerID: layer.id, series: nil)
                         }
                         .controlSize(.small)
+                        .disabled(tables.isEmpty)
                     }
                 }
                 .padding(DS.Space.m)
+            }
+            .sheet(item: $request) { request in
+                SeriesDataPicker(
+                    tables: tables, editing: request.series, index: layer.series.count,
+                    theme: figure.themeName.map { FigureTheme.named($0) } ?? .plain
+                ) { series in
+                    save(series, request: request)
+                }
             }
         }
     }
 
     private func sourceSummary(_ source: SeriesSource) -> String {
         switch source {
-        case .columns(let tid, let xid, let yid, _, _, _):
+        case .columns(let tid, let xid, let yid, let xe, let ye, _):
             let tName = project.state.tables[tid]?.name ?? "Table"
             let xName = project.state.tables[tid]?.columns.first(where: { $0.id == xid })?.name ?? "row"
             let yName = project.state.tables[tid]?.columns.first(where: { $0.id == yid })?.name ?? "y"
-            return "\(tName): \(xName) → \(yName)"
+            let errors = [xe, ye].compactMap { id in
+                project.state.tables[tid]?.columns.first(where: { $0.id == id })?.name
+            }
+            let mapping = "\(tName): \(xName) → \(yName)"
+            return errors.isEmpty ? mapping : "\(mapping) · \(String(localized: "Errors")): \(errors.joined(separator: ", "))"
         case .function(let fn):
             switch fn {
             case .cartesian(let expr, _, _, _): return "f(x) = \(expr)"
@@ -69,16 +111,17 @@ public struct FigureDataTab: View {
         }
     }
 
-    private func addFirstAvailableSeries(to layerID: UUID) {
-        guard let table = project.state.tables.values.first,
-            let yCol = table.columns.first(where: { $0.role == .y }) ?? table.columns.first
-        else { return }
-        let xCol = table.columns.first(where: { $0.role == .x })
-        _ = project.perform(String(localized: "Add Series")) { state in
-            let s = Series(
-                id: UUID(), label: yCol.name, kind: .line,
-                source: .columns(table: table.id, x: xCol?.id, y: yCol.id, xError: nil, yError: nil, extra: []))
-            try state.addSeries(figure: figureID, layer: layerID, series: s)
+    private func save(_ series: Series, request: DataRequest) {
+        if case .success = project.perform(
+            request.series == nil ? String(localized: "Add Series") : String(localized: "Edit Series Data"), {
+            state in
+            if request.series == nil {
+                try state.addSeries(figure: figureID, layer: request.layerID, series: series)
+            } else {
+                try state.updateSeries(figure: figureID, series: series.id) { $0 = series }
+            }
+        }) {
+            workspace.figureSelection = .series(layer: request.layerID, id: series.id)
         }
     }
 }

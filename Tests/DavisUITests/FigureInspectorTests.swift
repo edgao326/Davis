@@ -1,12 +1,38 @@
 import DavisCore
 import DavisNumerics
 import DavisPlot
-import DavisUI
+@testable import DavisUI
 import Foundation
 import Testing
 
 @Suite("FigureInspectorTests")
 struct FigureInspectorTests {
+    @Test func seriesPickerBindsExplicitColumnsAndRoleChangesDoNotRewriteThem() throws {
+        var state = ProjectState()
+        let tableID = try state.addTable(name: "Run 2", rows: 3, columns: 4)
+        try state.setColumnRole(table: tableID, column: 0, role: .x)
+        try state.setColumnRole(table: tableID, column: 1, role: .y)
+        let table = try #require(state.tables[tableID])
+        let ids = table.columns.map(\.id)
+        var draft = SeriesDataDraft(table: table)
+        draft.kind = .scatter
+        draft.xError = ids[2]
+        draft.yError = ids[3]
+        let series = try #require(draft.makeSeries(table: table, editing: nil, index: 0, theme: .plain))
+        #expect(series.source == .columns(table: tableID, x: ids[0], y: ids[1], xError: ids[2], yError: ids[3], extra: []))
+        #expect(!series.style.line.visible)
+        #expect(series.style.errorBars.plus && series.style.errorBars.minus)
+
+        let figureID = try state.addFigure(name: "Comparison")
+        let layerID = try #require(state.figures[figureID]?.layers.first?.id)
+        try state.addSeries(figure: figureID, layer: layerID, series: series)
+        try state.setColumnRole(table: tableID, column: 1, role: .yError)
+        #expect(state.figures[figureID]?.layers.first?.series == [series])
+
+        draft.xError = UUID()
+        #expect(draft.makeSeries(table: table, editing: series, index: 0, theme: .plain) == nil)
+    }
+
     @Test func inspectorEditsUndoCleanly() throws {
         let model = ProjectModel()
         var fid = UUID()

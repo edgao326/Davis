@@ -26,6 +26,7 @@ struct SettingsTests {
         writer.defaultNumberDigits = 4
         writer.decimalSeparator = .comma
         writer.missingValueWords = "NA, missing, -"
+        writer.appearance = .dark
 
         let reader = AppSettings(defaults: defaults, syncCore: false)
         #expect(reader.showWelcomeAtLaunch == false)
@@ -37,6 +38,8 @@ struct SettingsTests {
         #expect(reader.defaultNumberDigits == 4)
         #expect(reader.decimalSeparator == .comma)
         #expect(reader.missingValueWords == "NA, missing, -")
+        #expect(reader.appearance == .dark)
+        writer.appearance = .system
         #expect(reader.resolvedColumnFormat == .decimal(places: 4))
         #expect(reader.parsedMissingTokens == ["NA", "missing", "-"])
     }

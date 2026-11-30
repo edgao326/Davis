@@ -40,6 +40,7 @@ extension ProjectState {
     public mutating func setColumnRole(table id: UUID, column: Int, role: ColumnRole) throws {
         var table = try tableOrThrow(id)
         try checkColumn(table, column)
+        let old = table
         let affectedID = table.columns[column].id
         if table.columns[column].role != role {
             table.columns[column].role = role
@@ -51,6 +52,7 @@ extension ProjectState {
             }
         }
         tables[id] = table
+        syncSeriesToRoles(table: id, before: old)
     }
 
     public mutating func setColumnErrorTarget(table id: UUID, column: Int, target: UUID?) throws {
@@ -61,8 +63,10 @@ extension ProjectState {
                 table.columns.contains(where: { $0.id == target && $0.role == role })
             else { throw EditError("Link the error column to a column with the matching axis role.") }
         }
+        let old = table
         table.columns[column].errorTarget = target
         tables[id] = table
+        syncSeriesToRoles(table: id, before: old)
     }
 
     public mutating func setColumnFormat(table id: UUID, column: Int, format: ColumnFormat) throws {

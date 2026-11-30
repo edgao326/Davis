@@ -63,6 +63,18 @@ private struct GeneralSettingsPane: View {
             .toggleStyle(.checkbox)
             .font(DS.Fonts.control)
 
+            settingsRow(String(localized: "Appearance")) {
+                Picker(String(localized: "Appearance"), selection: $settings.appearance) {
+                    ForEach(AppAppearance.allCases, id: \.self) { value in
+                        Text(value.title).tag(value)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .controlSize(.small)
+                .fixedSize()
+            }
+
             settingsRow(String(localized: "Undo levels")) {
                 Stepper(value: $settings.undoLevels, in: 10...1000, step: 10) {
                     Text("\(settings.undoLevels)")

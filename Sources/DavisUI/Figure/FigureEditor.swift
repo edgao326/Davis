@@ -78,6 +78,9 @@ public struct FigureEditorView: View {
             selection.select(workspace.figureSelection)
             if let canvasRef { installActions(canvasRef) }
         }
+        .onChange(of: workspace.activeItem) {
+            if let canvasRef { installActions(canvasRef) }
+        }
         .onChange(of: workspace.figureSelection) {
             if selection.element != workspace.figureSelection {
                 selection.select(workspace.figureSelection)
@@ -134,6 +137,7 @@ public struct FigureEditorView: View {
     }
 
     private func installActions(_ canvas: FigureCanvasNSView) {
+        guard workspace.activeItem == .figure(figureID) else { return }
         var actions = FigureActions()
         actions.zoomIn = { [weak canvas] in canvas?.zoomIn() }
         actions.zoomOut = { [weak canvas] in canvas?.zoomOut() }

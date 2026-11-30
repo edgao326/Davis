@@ -2,13 +2,47 @@ import AppKit
 import CoreGraphics
 import DavisCore
 import DavisPlot
-import DavisUI
 import Foundation
 import class SwiftUI.NSHostingView
 import Testing
 
+@testable import DavisUI
+
 @Suite("FigureToolsTests")
 struct FigureToolsTests {
+    @MainActor
+    @Test func viewZoomCommandsScaleAndRefitA2DFigure() throws {
+        var state = ProjectState()
+        let figureID = try state.addFigure(name: "Figure")
+        let tableID = try state.addTable(name: "Data", rows: 2, columns: 2)
+        let project = ProjectModel(state: state)
+        let workspace = WorkspaceModel()
+        let canvas = FigureCanvasNSView(
+            figureID: figureID, project: project, workspace: workspace, selection: CanvasSelection())
+        canvas.frame = CGRect(x: 0, y: 0, width: 500, height: 400)
+        var actions = FigureActions()
+        actions.zoomIn = { [weak canvas] in canvas?.zoomIn() }
+        actions.zoomOut = { [weak canvas] in canvas?.zoomOut() }
+        actions.zoomToFit = { [weak canvas] in canvas?.zoomToFit() }
+        workspace.figureActions = actions
+        let context = CommandContext(project: project, workspace: workspace, window: nil)
+        let registry = CommandRegistry.standard
+
+        workspace.open(.figure(figureID), state: state)
+        #expect(CommandRegistry.run("view.zoomIn", registry: registry, context: context))
+        let zoomedIn = try #require(canvas.manualZoom)
+        #expect(CommandRegistry.run("view.zoomOut", registry: registry, context: context))
+        #expect(try #require(canvas.manualZoom) < zoomedIn)
+        canvas.panOffset = CGPoint(x: 30, y: 20)
+        #expect(CommandRegistry.run("view.zoomFit", registry: registry, context: context))
+        #expect(canvas.manualZoom == nil)
+        #expect(canvas.panOffset == .zero)
+
+        workspace.open(.table(tableID), state: state)
+        #expect(!CommandRegistry.run("view.zoomIn", registry: registry, context: context))
+        #expect(canvas.manualZoom == nil)
+    }
+
     @MainActor
     @Test func switchingFigureTabsReplacesTheNativeCanvasAndScene() throws {
         StandInEditors.register()

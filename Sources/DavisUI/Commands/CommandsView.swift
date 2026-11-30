@@ -78,7 +78,7 @@ extension CommandDefinitions {
                     menuPath: ["View"], shortcut: spec.2, shortcutText: spec.3,
                     section: 2,
                     isEnabled: { ctx in
-                        guard case .figure(let id) = ctx.activeItem, ctx.state.figures[id]?.plot3D != nil
+                        guard case .figure(let id) = ctx.activeItem, ctx.state.figures[id] != nil
                         else { return needsFigure }
                         return .enabled
                     },

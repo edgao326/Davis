@@ -120,6 +120,7 @@ struct FigureAxesInspectorSection: View {
                     .controlSize(.small)
             }
 
+            AxisTickInspector(axis: ax, tables: Array(project.state.tables.values), edit: editAxis)
             FigureInspectorGroup(title: String(localized: "Grid")) {
                 Toggle(
                     String(localized: "Major gridlines"),

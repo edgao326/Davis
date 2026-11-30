@@ -8,7 +8,11 @@ Click an axis on the figure to edit it in the **Axes** section of the inspector.
 
 - **Scale**: Linear, Log10, Ln, or Reciprocal. Turn on **Inverted** to flip the direction.
 - **Range**: Leave **Automatic** on, or type a minimum and maximum.
-- **Ticks and labels**: Ticks in or out, date labels for date columns, and optional grid lines.
+- **Ticks and Labels**: Set the tick direction and, on linear non-date axes, the major step
+  and number of minor ticks between major ticks. Enter 0 for an automatic major step.
+  Show, hide or rotate labels, or choose decimal, scientific, date and time, month,
+  weekday, or text-column labels. Text labels map tick value 0 to the first row.
+- **Grid**: Show major or minor grid lines.
 - **Second axis**: Put a series on the right axis to compare two quantities.
 
 [Open the Two Y Axes sample](davis://sample/two-y-axes) [Open the Time Series sample](davis://sample/time-series)

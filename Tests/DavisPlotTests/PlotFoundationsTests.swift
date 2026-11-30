@@ -185,6 +185,52 @@ struct PlotFoundationsTests {
         #expect(t4.labels.allSatisfy { $0.runs.count == 2 && $0.runs[1].baselineShift > 0 })
     }
 
+    @Test func explicitTickSpacingAndLabelPrecision() {
+        var axis = Axis()
+        axis.majorStep = 2
+        axis.minorCount = 1
+        axis.labelFormat = .decimal(2)
+        let ticks = AxisTicks.resolve(axis: axis, min: 0, max: 6, fontSize: 10, fontFamily: "Helvetica Neue")
+        #expect(ticks.major == [0, 2, 4, 6])
+        #expect(ticks.minor == [1, 3, 5])
+        #expect(ticks.labels.map(\.plainText) == ["0.00", "2.00", "4.00", "6.00"])
+
+        axis.majorStep = nil
+        let automatic = AxisTicks.resolve(axis: axis, min: 0, max: 6, fontSize: 10, fontFamily: "Helvetica Neue")
+        axis.majorStep = 1e-300
+        let dense = AxisTicks.resolve(axis: axis, min: 0, max: 6, fontSize: 10, fontFamily: "Helvetica Neue")
+        #expect(dense == automatic)
+
+        let tiny = AxisTicks.resolve(axis: axis, min: 0, max: 3e-300, fontSize: 10, fontFamily: "Helvetica Neue")
+        #expect(tiny.major.count == 4)
+    }
+
+    @Test func axisRotationReservesSpaceAndHiddenTickLabelsKeepTheTitle() throws {
+        let state = ProjectState()
+        var figure = Figure(id: UUID(), name: "Figure")
+        let layer = try #require(figure.layers.first?.id)
+        figure.layers[0].bottom.title = "Distance"
+        figure.layers[0].bottom.labelFormat = .decimal(8)
+        let unrotated = SceneBuilder.build(figure, data: state)
+        figure.layers[0].bottom.labelRotation = 90
+        let rotated = SceneBuilder.build(figure, data: state)
+        let title = ElementRef.axisTitle(layer: layer, position: .bottom)
+        let tickLabels = ElementRef.tickLabels(layer: layer, position: .bottom)
+        let originalLabel = try #require(unrotated.items.first { $0.element == tickLabels })
+        let rotatedLabel = try #require(rotated.items.first { $0.element == tickLabels })
+        guard case .text(_, let originalAnchor, _, _) = originalLabel.shape,
+            case .text(_, let rotatedAnchor, _, _) = rotatedLabel.shape else {
+            Issue.record("Expected tick label text")
+            return
+        }
+        #expect(rotatedAnchor.y > originalAnchor.y)
+
+        figure.layers[0].bottom.labelsVisible = false
+        let hidden = SceneBuilder.build(figure, data: state)
+        #expect(hidden.items.contains { $0.element == title })
+        #expect(!hidden.items.contains { $0.element == tickLabels })
+    }
+
     @Test func dateTicksOneYearAndThreeHours() {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(secondsFromGMT: 0) ?? .current

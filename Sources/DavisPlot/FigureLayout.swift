@@ -145,12 +145,6 @@ public enum FigureLayout {
             case .in, .none: return 0
             }
         }
-        func maxWidth(_ labels: [TextBlock]) -> CGFloat {
-            labels.map { CGFloat(TextMeasurer.measure($0).width) }.max() ?? 0
-        }
-        func maxHeight(_ labels: [TextBlock]) -> CGFloat {
-            labels.map { CGFloat(TextMeasurer.measure($0).height) }.max() ?? 0
-        }
         func titleHeight(
             _ title: String, suffix: String?, font: FigureFont?, size: Double, bold: Bool = false
         ) -> CGFloat {
@@ -174,7 +168,7 @@ public enum FigureLayout {
         if layer.bottom.visible {
             bottom += outTick(layer.bottom)
             if layer.bottom.labelsVisible, !bTicks.labels.isEmpty {
-                bottom += tickToLabelGap + maxHeight(bTicks.labels)
+                bottom += tickToLabelGap + tickLabelExtent(bTicks.labels, axis: layer.bottom, position: .bottom)
             }
             let th = titleHeight(layer.bottom.title, suffix: bTicks.titleSuffix, font: layer.bottom.titleFont, size: titleFontSize)
             if th > 0 { bottom += labelToTitleGap + th }
@@ -185,7 +179,7 @@ public enum FigureLayout {
         if layer.left.visible {
             left += outTick(layer.left)
             if layer.left.labelsVisible, !lTicks.labels.isEmpty {
-                left += tickToLabelGap + maxWidth(lTicks.labels)
+                left += tickToLabelGap + tickLabelExtent(lTicks.labels, axis: layer.left, position: .left)
             }
             let th = titleHeight(layer.left.title, suffix: lTicks.titleSuffix, font: layer.left.titleFont, size: titleFontSize)
             if th > 0 { left += labelToTitleGap + th }
@@ -196,7 +190,7 @@ public enum FigureLayout {
         if layer.right.visible {
             right += outTick(layer.right)
             if layer.right.labelsVisible, !rTicks.labels.isEmpty {
-                right += tickToLabelGap + maxWidth(rTicks.labels)
+                right += tickToLabelGap + tickLabelExtent(rTicks.labels, axis: layer.right, position: .right)
             }
             let th = titleHeight(layer.right.title, suffix: rTicks.titleSuffix, font: layer.right.titleFont, size: titleFontSize)
             if th > 0 { right += labelToTitleGap + th }
@@ -210,7 +204,7 @@ public enum FigureLayout {
         if layer.top.visible {
             top += outTick(layer.top)
             if layer.top.labelsVisible, !tTicks.labels.isEmpty {
-                top += tickToLabelGap + maxHeight(tTicks.labels)
+                top += tickToLabelGap + tickLabelExtent(tTicks.labels, axis: layer.top, position: .top)
             }
             let th = titleHeight(layer.top.title, suffix: tTicks.titleSuffix, font: layer.top.titleFont, size: titleFontSize)
             if th > 0 { top += labelToTitleGap + th }
@@ -226,6 +220,28 @@ public enum FigureLayout {
             right = max(right, 52)
         }
         return Margins(left: left, right: right, bottom: bottom, top: top)
+    }
+
+    static func tickLabelExtent(_ labels: [TextBlock], axis: Axis, position: AxisPosition) -> CGFloat {
+        labels.filter { !$0.isEmpty }.map { block in
+            let bounds = TextMeasurer.boundingBox(
+                block, anchor: .zero, alignment: tickLabelAlignment(position), angle: axis.labelRotation * .pi / 180)
+            switch position {
+            case .bottom: return -bounds.minY
+            case .top: return bounds.maxY
+            case .left: return -bounds.minX
+            case .right: return bounds.maxX
+            }
+        }.max() ?? 0
+    }
+
+    static func tickLabelAlignment(_ position: AxisPosition) -> TextAlignment {
+        switch position {
+        case .bottom: return TextAlignment(horizontal: .center, vertical: .top)
+        case .top: return TextAlignment(horizontal: .center, vertical: .bottom)
+        case .left: return TextAlignment(horizontal: .trailing, vertical: .middle)
+        case .right: return TextAlignment(horizontal: .leading, vertical: .middle)
+        }
     }
 
     static func isPieOnly(_ layer: Layer) -> Bool {

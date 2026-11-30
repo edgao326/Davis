@@ -56,6 +56,7 @@ Updated by whoever is implementing. Keep it short and factual.
 
 | Post-1.0 | Figure data series picker | done | (this round) | The figure Data tab adds and edits table-backed series with explicit X/Y and uncertainty columns for the selected layer. Existing gallery series still follow column roles. Build, 44 focused tests, light/dark picker snapshots, and native add with both error columns and undo verified. |
 | Post-1.0 | Histogram bin controls | done | (this round) | Format ▸ Series switches histograms between automatic bins and fixed bounds and width. Invalid manual configurations fall back to automatic bins. Build, 15 focused tests, light/dark snapshots, and native fixed-bin editing verified. |
+| Post-1.0 | Axis ticks and labels | done | (this round) | Format ▸ Axes sets tick direction and spacing, label visibility, format, precision, and rotation. Build, 14 focused tests, light/dark snapshots, and native spacing and rotation edits verified. |
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 

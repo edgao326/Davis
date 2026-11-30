@@ -439,6 +439,12 @@ outliers. **Plot ▸ Plot Gallery…** opens the full gallery.
 - **View ▸ Zoom In** (⌘+), **Zoom Out** (⌘−) and **Zoom to Fit** (⌘0) change the view. Pinch to
   zoom on a trackpad.
 - **Figure ▸ Rescale to Show All** (⇧⌘R) resets the axes to show all data.
+- In **Format ▸ Axes ▸ Ticks and Labels**, set tick direction, label visibility, format,
+  or rotation. On linear axes without date labels, enter the major step (0 for automatic)
+  and choose how many minor ticks to draw between major ticks. Decimal and scientific
+  formats have a precision control; date labels accept a custom date pattern. To label
+  ticks with a text column, choose **From text column** and select the column: tick value
+  0 maps to the first row.
 
 ### 8.4 Figure tools
 

@@ -106,7 +106,16 @@ extension SnapshotScenes {
         {
             switch scope {
             case .figure: doc.workspace.figureSelection = .figure
-            case .axes: doc.workspace.figureSelection = .axis(layer: layer.id, position: .bottom)
+            case .axes:
+                _ = doc.project.perform("Tick settings") { state in
+                    try state.updateAxis(figure: fid, layer: layer.id, edge: .bottom) {
+                        $0.majorStep = 2
+                        $0.minorCount = 1
+                        $0.labelFormat = .decimal(2)
+                        $0.labelRotation = 15
+                    }
+                }
+                doc.workspace.figureSelection = .axis(layer: layer.id, position: .bottom)
             case .series:
                 if let sid = layer.series.first?.id {
                     doc.workspace.figureSelection = .series(layer: layer.id, id: sid)

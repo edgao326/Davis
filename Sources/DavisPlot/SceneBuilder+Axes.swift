@@ -27,7 +27,7 @@ extension SceneBuilder {
                 position: .bottom, y: plot.minY, plot: plot,
                 majorLen: majorLen, minorLen: minorLen,
                 titleFontSize: titleFontSize, figure: figure, layerID: layer.id,
-                drawLabels: layer.bottom.labelsVisible, into: &items)
+                drawTitle: true, into: &items)
         }
 
         // 3. Left axis.
@@ -37,7 +37,7 @@ extension SceneBuilder {
                 position: .left, x: plot.minX, plot: plot,
                 majorLen: majorLen, minorLen: minorLen,
                 titleFontSize: titleFontSize, figure: figure, layerID: layer.id,
-                drawLabels: layer.left.labelsVisible, into: &items)
+                drawTitle: true, into: &items)
         }
 
         // 4. Top axis (explicitly visible, or mirrored when frameStyle == .boxed).
@@ -47,14 +47,14 @@ extension SceneBuilder {
                 position: .top, y: plot.maxY, plot: plot,
                 majorLen: majorLen, minorLen: minorLen,
                 titleFontSize: titleFontSize, figure: figure, layerID: layer.id,
-                drawLabels: layer.top.labelsVisible, into: &items)
+                drawTitle: true, into: &items)
         } else if layer.frameStyle == .boxed {
             appendHorizontalAxis(
                 axis: layer.bottom, ticks: layout.bottomTicks, map: layout.bottomMap,
                 position: .top, y: plot.maxY, plot: plot,
                 majorLen: majorLen, minorLen: minorLen,
                 titleFontSize: titleFontSize, figure: figure, layerID: layer.id,
-                drawLabels: false, into: &items)
+                drawTitle: false, into: &items)
         }
 
         // 5. Right axis (explicitly visible, or mirrored when frameStyle == .boxed).
@@ -64,14 +64,14 @@ extension SceneBuilder {
                 position: .right, x: plot.maxX, plot: plot,
                 majorLen: majorLen, minorLen: minorLen,
                 titleFontSize: titleFontSize, figure: figure, layerID: layer.id,
-                drawLabels: layer.right.labelsVisible, into: &items)
+                drawTitle: true, into: &items)
         } else if layer.frameStyle == .boxed {
             appendVerticalAxis(
                 axis: layer.left, ticks: layout.leftTicks, map: layout.leftMap,
                 position: .right, x: plot.maxX, plot: plot,
                 majorLen: majorLen, minorLen: minorLen,
                 titleFontSize: titleFontSize, figure: figure, layerID: layer.id,
-                drawLabels: false, into: &items)
+                drawTitle: false, into: &items)
         }
     }
 
@@ -110,13 +110,12 @@ extension SceneBuilder {
         position: AxisPosition, y: CGFloat, plot: CGRect,
         majorLen: CGFloat, minorLen: CGFloat,
         titleFontSize: Double, figure: Figure, layerID: UUID,
-        drawLabels: Bool, into items: inout [SceneItem]
+        drawTitle: Bool, into items: inout [SceneItem]
     ) {
         let sign: CGFloat = position == .bottom ? -1 : 1
         let stroke = StrokeStyle(
             color: axis.color, width: axis.lineWidth, lineJoin: .miter, lineCap: .square)
-        let vAlign: TextAlignment.Vertical = position == .bottom ? .top : .bottom
-        let alignment = TextAlignment(horizontal: .center, vertical: vAlign)
+        let alignment = FigureLayout.tickLabelAlignment(position)
         let angle = axis.labelRotation * .pi / 180
         let labels = axis.labelsVisible
             ? ticks.labelsThatFit(map: map, horizontal: true, alignment: alignment, angle: angle)
@@ -152,11 +151,10 @@ extension SceneBuilder {
                 stroke: stroke))
 
         // Tick labels.
-        var maxLabelHeight: CGFloat = 0
+        let drawLabels = drawTitle && axis.labelsVisible
         if drawLabels {
             let labelY = y + sign * (outMajor + FigureLayout.tickToLabelGap)
             for (x, block) in labels {
-                maxLabelHeight = max(maxLabelHeight, CGFloat(TextMeasurer.measure(block).height))
                 items.append(
                     SceneItem(
                         element: .tickLabels(layer: layerID, position: position),
@@ -169,11 +167,12 @@ extension SceneBuilder {
 
         // Axis title.
         let fullTitle = FigureLayout.combinedTitle(axis.title, suffix: ticks.titleSuffix)
-        if drawLabels, !fullTitle.isEmpty {
+        if drawTitle, !fullTitle.isEmpty {
+            let labelExtent = drawLabels ? FigureLayout.tickLabelExtent(labels.map(\.block), axis: axis, position: position) : 0
             let block = LabelMarkup.parse(
                 fullTitle, font: axis.titleFont, fontSize: titleFontSize, fontFamily: figure.fontFamily, color: axis.color)
             let offset = outMajor
-                + (maxLabelHeight > 0 ? FigureLayout.tickToLabelGap + maxLabelHeight : 0)
+                + (labelExtent > 0 ? FigureLayout.tickToLabelGap + labelExtent : 0)
                 + FigureLayout.labelToTitleGap
             let titleY = y + sign * offset
             let vAlign: TextAlignment.Vertical = position == .bottom ? .top : .bottom
@@ -193,13 +192,12 @@ extension SceneBuilder {
         position: AxisPosition, x: CGFloat, plot: CGRect,
         majorLen: CGFloat, minorLen: CGFloat,
         titleFontSize: Double, figure: Figure, layerID: UUID,
-        drawLabels: Bool, into items: inout [SceneItem]
+        drawTitle: Bool, into items: inout [SceneItem]
     ) {
         let sign: CGFloat = position == .left ? -1 : 1
         let stroke = StrokeStyle(
             color: axis.color, width: axis.lineWidth, lineJoin: .miter, lineCap: .square)
-        let hAlign: TextAlignment.Horizontal = position == .left ? .trailing : .leading
-        let alignment = TextAlignment(horizontal: hAlign, vertical: .middle)
+        let alignment = FigureLayout.tickLabelAlignment(position)
         let angle = axis.labelRotation * .pi / 180
         let labels = axis.labelsVisible
             ? ticks.labelsThatFit(map: map, horizontal: false, alignment: alignment, angle: angle)
@@ -233,11 +231,10 @@ extension SceneBuilder {
                 shape: .path(path),
                 stroke: stroke))
 
-        var maxLabelWidth: CGFloat = 0
+        let drawLabels = drawTitle && axis.labelsVisible
         if drawLabels {
             let labelX = x + sign * (outMajor + FigureLayout.tickToLabelGap)
             for (y, block) in labels {
-                maxLabelWidth = max(maxLabelWidth, CGFloat(TextMeasurer.measure(block).width))
                 items.append(
                     SceneItem(
                         element: .tickLabels(layer: layerID, position: position),
@@ -249,11 +246,12 @@ extension SceneBuilder {
         }
 
         let fullTitle = FigureLayout.combinedTitle(axis.title, suffix: ticks.titleSuffix)
-        if drawLabels, !fullTitle.isEmpty {
+        if drawTitle, !fullTitle.isEmpty {
+            let labelExtent = drawLabels ? FigureLayout.tickLabelExtent(labels.map(\.block), axis: axis, position: position) : 0
             let block = LabelMarkup.parse(
                 fullTitle, font: axis.titleFont, fontSize: titleFontSize, fontFamily: figure.fontFamily, color: axis.color)
             let offset = outMajor
-                + (maxLabelWidth > 0 ? FigureLayout.tickToLabelGap + maxLabelWidth : 0)
+                + (labelExtent > 0 ? FigureLayout.tickToLabelGap + labelExtent : 0)
                 + FigureLayout.labelToTitleGap
             let titleX = x + sign * offset
             let angle = position == .left ? Double.pi / 2 : -Double.pi / 2

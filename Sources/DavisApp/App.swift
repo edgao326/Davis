@@ -21,12 +21,14 @@ struct DavisAppMain: App {
                     wireAppWindows()
                 }
         }
+        .defaultLaunchBehavior(.suppressed)
         .commands { DavisCommands() }
 
         Window(String(localized: "Welcome to Davis"), id: "welcome") {
             WelcomeWindowHost()
                 .onAppear { wireAppWindows() }
         }
+        .defaultLaunchBehavior(.presented)
         .windowResizability(.contentSize)
 
         Settings {

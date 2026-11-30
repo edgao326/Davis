@@ -103,4 +103,17 @@ struct PolishAuditTests {
         }
         #expect(offenders.isEmpty, Comment(rawValue: offenders.joined(separator: ", ")))
     }
+
+    @Test func onlyWelcomePresentsAtLaunch() throws {
+        let app = sourcesRoot().appendingPathComponent("DavisApp/App.swift")
+        let source = try String(contentsOf: app, encoding: .utf8)
+        let documentScene = try #require(source.range(
+            of: #"(?ms)^        DocumentGroup\(.*?^        }\n(?:        \.[^\n]*\n)*"#,
+            options: .regularExpression))
+        let welcomeScene = try #require(source.range(
+            of: #"(?ms)^        Window\([^\n]*id: "welcome"\).*?^        }\n(?:        \.[^\n]*\n)*"#,
+            options: .regularExpression))
+        #expect(source[documentScene].contains(".defaultLaunchBehavior(.suppressed)"))
+        #expect(source[welcomeScene].contains(".defaultLaunchBehavior(.presented)"))
+    }
 }

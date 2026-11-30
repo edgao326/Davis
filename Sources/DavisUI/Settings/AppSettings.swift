@@ -23,7 +23,7 @@ public final class AppSettings {
 
     private let defaults: UserDefaults
     private var loading = false
-    private let appliesAppearance: Bool
+    private let syncsCore: Bool
 
     /// System, Light or Dark for the app's windows; figures stay paper-white.
     public var appearance: AppAppearance = .system {
@@ -84,7 +84,7 @@ public final class AppSettings {
 
     public init(defaults: UserDefaults = .standard, syncCore: Bool = true) {
         self.defaults = defaults
-        appliesAppearance = syncCore
+        syncsCore = syncCore
         loading = true
         if let raw = defaults.string(forKey: Keys.appearance),
             let value = AppAppearance(rawValue: raw)
@@ -139,7 +139,7 @@ public final class AppSettings {
     /// Sets the app-wide appearance; only the settings that sync to the core
     /// (the shared instance) drive the app.
     public func applyAppearance() {
-        guard appliesAppearance, !loading else { return }
+        guard syncsCore, !loading else { return }
         NSApplication.shared.appearance = appearance.nsAppearance
     }
 
@@ -165,7 +165,7 @@ public final class AppSettings {
         defaults.set(decimalSeparator.rawValue, forKey: Keys.decimalSeparator)
         defaults.set(missingValueWords, forKey: Keys.missingValueWords)
         defaults.set(appearance.rawValue, forKey: Keys.appearance)
-        syncToCore()
+        if syncsCore { syncToCore() }
     }
 }
 

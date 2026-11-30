@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// Decimal separator preference for typing and pasting numbers (UI §17).
 public enum DecimalSeparatorPreference: String, CaseIterable, Codable, Equatable {
@@ -33,6 +34,27 @@ public struct CoreDefaults: Equatable {
         self.undoLevels = max(1, undoLevels)
     }
 
-    /// The active process defaults updated by `AppSettings`.
-    public static var current = CoreDefaults()
+    private final class Storage: Sendable {
+        let defaults: Mutex<CoreDefaults>
+
+        init(_ defaults: CoreDefaults) {
+            self.defaults = Mutex(defaults)
+        }
+    }
+
+    private static let processDefaults = Storage(CoreDefaults())
+    @TaskLocal private static var scopedDefaults: Storage?
+
+    /// The active defaults updated by `AppSettings`.
+    public static var current: CoreDefaults {
+        get { (scopedDefaults ?? processDefaults).defaults.withLock { $0 } }
+        set { (scopedDefaults ?? processDefaults).defaults.withLock { $0 = newValue } }
+    }
+
+    /// Gives the operation its own defaults without changing other tasks' defaults.
+    public static func withDefaults<Result>(
+        _ defaults: CoreDefaults = CoreDefaults(), operation: () throws -> Result
+    ) rethrows -> Result {
+        try $scopedDefaults.withValue(Storage(defaults), operation: operation)
+    }
 }

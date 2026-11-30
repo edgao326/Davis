@@ -58,6 +58,9 @@ public struct FigureEditorView: View {
                     canvas.onBeginTextEdit = { el, rect in
                         beginTextEdit(el, rect: rect)
                     }
+                    canvas.onContextMenu = { _, _ in
+                        figureContextMenu()
+                    }
                     installActions(canvas)
                 }
 
@@ -86,6 +89,43 @@ public struct FigureEditorView: View {
                 canvasRef.needsDisplay = true
             }
         }
+    }
+
+    private func figureContextMenu() -> NSMenu {
+        let menu = NSMenu()
+        let quickFitIDs = [
+            "analysis.quickFit.linear", "analysis.quickFit.poly",
+            "analysis.quickFit.expDecay", "analysis.quickFit.expDecay2",
+            "analysis.quickFit.expDecay3", "analysis.quickFit.expGrowth",
+            "analysis.quickFit.boltzmann", "analysis.quickFit.gauss",
+            "analysis.quickFit.gaussAmp", "analysis.quickFit.lorentz",
+        ]
+        let quickItem = NSMenuItem(title: String(localized: "Quick Fit"), action: nil, keyEquivalent: "")
+        let quickMenu = NSMenu()
+        for id in quickFitIDs { quickMenu.addItem(contextMenuItem(id)) }
+        quickItem.submenu = quickMenu
+        menu.addItem(quickItem)
+        menu.addItem(contextMenuItem("analysis.fit.multipeak"))
+        menu.addItem(contextMenuItem("analysis.fit.wizard"))
+        menu.addItem(contextMenuItem("analysis.fit.custom"))
+        menu.addItem(.separator())
+        menu.addItem(contextMenuItem("figure.rescale"))
+        return menu
+    }
+
+    private func contextMenuItem(_ id: String) -> NSMenuItem {
+        let registry = CommandRegistry.standard
+        let item = NSMenuItem(
+            title: registry.command(id)?.title ?? id,
+            action: #selector(MenuAction.run(_:)),
+            keyEquivalent: "")
+        let action = MenuAction(id: id)
+        item.representedObject = action
+        item.target = action
+        if let ctx = CommandRunner.contextProvider(), let cmd = registry.command(id) {
+            item.isEnabled = cmd.isEnabled(ctx).isEnabled
+        }
+        return item
     }
 
     private func installActions(_ canvas: FigureCanvasNSView) {

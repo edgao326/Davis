@@ -175,14 +175,20 @@ struct CommandMenuButton: View {
     }
 }
 
-/// Plot, Window, and Help additions — nested because `CommandsBuilder` caps the
-/// number of top-level command groups.
+/// Plot, Figure, Analysis, Window, and Help additions — nested because
+/// `CommandsBuilder` caps the number of top-level command groups.
 struct AuxCommands: Commands {
     @FocusedValue(\.commandContext) var context: CommandContext?
 
     var body: some Commands {
         CommandMenu("Plot") {
             MenuSection(items: menuCommands("Plot") { _ in true }, context: context)
+        }
+        CommandMenu("Figure") {
+            MenuSection(items: menuCommands("Figure") { _ in true }, context: context)
+        }
+        CommandMenu("Analysis") {
+            MenuSection(items: menuCommands("Analysis") { _ in true }, context: context)
         }
         CommandGroup(replacing: .windowSize) {
             MenuSection(

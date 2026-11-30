@@ -88,6 +88,19 @@ private let registry = CommandRegistry.standard
         ("window.welcome", "Welcome to Davis", "⇧⌘1"),
         ("help.shortcuts", "Keyboard Shortcuts", nil),
         ("help.manual", "Operation Manual", nil),
+        ("analysis.quickFit.linear", "Linear", "⇧⌘L"),
+        ("analysis.quickFit.poly", "Polynomial…", nil),
+        ("analysis.quickFit.expDecay", "Exponential Decay (1st Order)", nil),
+        ("analysis.quickFit.expDecay2", "Exponential Decay (2nd Order)", nil),
+        ("analysis.quickFit.expDecay3", "Exponential Decay (3rd Order)", nil),
+        ("analysis.quickFit.expGrowth", "Exponential Growth", nil),
+        ("analysis.quickFit.boltzmann", "Boltzmann (Sigmoidal)", nil),
+        ("analysis.quickFit.gauss", "Gaussian", nil),
+        ("analysis.quickFit.gaussAmp", "Gaussian (Amplitude)", nil),
+        ("analysis.quickFit.lorentz", "Lorentzian", nil),
+        ("analysis.fit.multipeak", "Multi-Peak Fit…", nil),
+        ("analysis.fit.wizard", "Fit Wizard…", nil),
+        ("analysis.fit.custom", "Custom Fit…", "⇧⌘F"),
     ]
     for (id, title, shortcut) in expected {
         guard let command = registry.command(id) else {

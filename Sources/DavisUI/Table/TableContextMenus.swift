@@ -92,6 +92,18 @@ extension TableGridAdapter {
         menu.addItem(.separator())
         menu.addItem(
             submenu(
+                String(localized: "Quick Fit"),
+                [
+                    "analysis.quickFit.linear", "analysis.quickFit.poly",
+                    "analysis.quickFit.expDecay", "analysis.quickFit.expDecay2",
+                    "analysis.quickFit.expDecay3", "analysis.quickFit.expGrowth",
+                    "analysis.quickFit.boltzmann", "analysis.quickFit.gauss",
+                    "analysis.quickFit.gaussAmp", "analysis.quickFit.lorentz",
+                ]))
+        menu.addItem(item("analysis.fit.wizard"))
+        menu.addItem(.separator())
+        menu.addItem(
+            submenu(
                 String(localized: "Statistics"),
                 ["table.statisticsColumns", "table.statisticsRows"]))
         return menu

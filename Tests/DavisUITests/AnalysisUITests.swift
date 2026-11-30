@@ -184,4 +184,45 @@ struct AnalysisUITests {
         #expect(result.parameters.allSatisfy { $0.value.isFinite && $0.error.isFinite && $0.error > 0 })
         #expect(workspace.inspectorVisible && workspace.inspectorTab == "Analysis")
     }
+
+    @Test func allSciDAVisFitCommandsRunFromSelectedData() throws {
+        StandInEditors.register()
+        #expect(EditorRegistry.registration(for: .table(UUID()))?.inspectorTabs == ["Format", "Analysis"])
+        #expect(FitParameterTable.parameterNames(for: .linear) == ["A", "B"])
+        #expect(FitParameterTable.formulaText(for: .linear) == "A·x + B")
+
+        let (project, workspace, _, _, fid) = try makeGaussModel()
+        let ctx = CommandContext(project: project, workspace: workspace, window: nil)
+
+        // Quick Fit commands commit immediately and add a fit curve.
+        let quickIDs = [
+            "analysis.quickFit.linear",
+            "analysis.quickFit.poly",
+            "analysis.quickFit.expDecay",
+            "analysis.quickFit.expDecay2",
+            "analysis.quickFit.expDecay3",
+            "analysis.quickFit.expGrowth",
+            "analysis.quickFit.boltzmann",
+            "analysis.quickFit.gauss",
+            "analysis.quickFit.gaussAmp",
+            "analysis.quickFit.lorentz",
+        ]
+        for id in quickIDs {
+            let ran = CommandRegistry.run(id, registry: .standard, context: ctx)
+            #expect(ran, Comment(rawValue: id))
+            let draft = try #require(workspace.analysisDraft, Comment(rawValue: id))
+            #expect(draft.derivationID != nil, Comment(rawValue: id))
+            #expect(workspace.inspectorVisible && workspace.inspectorTab == "Analysis")
+        }
+        // At least the linear, polynomial, gaussian, and lorentzian fits converged and added curves.
+        #expect((project.state.figures[fid]?.layers[0].series.count ?? 0) >= 5)
+
+        // Fit Wizard opens an uncommitted draft with the Analysis tab visible.
+        let countBefore = project.state.derivations.count
+        #expect(CommandRegistry.run("analysis.fit.wizard", registry: .standard, context: ctx))
+        let wizardDraft = try #require(workspace.analysisDraft)
+        #expect(wizardDraft.derivationID == nil)
+        #expect(project.state.derivations.count == countBefore)
+        #expect(workspace.inspectorVisible && workspace.inspectorTab == "Analysis")
+    }
 }

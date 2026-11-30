@@ -27,9 +27,9 @@ public struct InspectorHost: View {
                     .controlSize(.small)
                     .padding(DS.Space.m)
                 }
-                if case .figure = workspace.activeItem {
-                    // Figure tabs own their scrolling; keep the Analysis footer
-                    // outside it instead of nesting two unbounded scroll views.
+                if ownsScroll {
+                    // Figure and Analysis tabs own their scrolling; keep the
+                    // Analysis footer outside it instead of nesting scroll views.
                     inspectorContent(tabs: tabs)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else {
@@ -47,6 +47,11 @@ public struct InspectorHost: View {
         .background(DS.controlBackground)
         .onAppear { syncTab(tabs: currentTabs()) }
         .onChange(of: workspace.activeItem) { syncTab(tabs: currentTabs()) }
+    }
+
+    private var ownsScroll: Bool {
+        if case .figure = workspace.activeItem { return true }
+        return workspace.inspectorTab == "Analysis"
     }
 
     private func currentTabs() -> [String] {

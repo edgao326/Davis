@@ -43,6 +43,8 @@ Press **⌘K** at any time to search all commands by name.
 | `⌥⌘=` | Edit Formula… | Table |
 | `⌥⌘=` | Edit Formula… | Matrix |
 | `⇧⌘R` | Rescale to Show All | Figure |
+| `⇧⌘L` | Linear | Analysis ▸ Quick Fit |
+| `⇧⌘F` | Custom Fit… | Analysis |
 | `⌘M` | Minimize | Window |
 | `⇧⌘1` | Welcome to Davis | Window |
 | `⌘?` | Davis Handbook | Help |

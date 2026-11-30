@@ -6,18 +6,25 @@ extension CommandDefinitions {
         String(localized: "Select a series or a Y column."))
 
     static func analysisCommands(into registry: CommandRegistry) {
-        let quickFits: [(String, String, FitModelSpec)] = [
-            ("analysis.quickFit.linear", "Linear", .linear),
-            ("analysis.quickFit.poly", "Polynomial…", .polynomial(order: 2)),
-            ("analysis.quickFit.expDecay", "Exponential Decay", .expDecay(order: 1)),
-            ("analysis.quickFit.gauss", "Gaussian", .gauss),
-            ("analysis.quickFit.lorentz", "Lorentzian", .lorentz),
+        let quickFits: [(String, String, FitModelSpec, KeyboardShortcut?, String?)] = [
+            ("analysis.quickFit.linear", "Linear", .linear,
+             KeyboardShortcut("l", modifiers: [.command, .shift]), "⇧⌘L"),
+            ("analysis.quickFit.poly", "Polynomial…", .polynomial(order: 2), nil, nil),
+            ("analysis.quickFit.expDecay", "Exponential Decay (1st Order)", .expDecay(order: 1), nil, nil),
+            ("analysis.quickFit.expDecay2", "Exponential Decay (2nd Order)", .expDecay(order: 2), nil, nil),
+            ("analysis.quickFit.expDecay3", "Exponential Decay (3rd Order)", .expDecay(order: 3), nil, nil),
+            ("analysis.quickFit.expGrowth", "Exponential Growth", .expGrowth, nil, nil),
+            ("analysis.quickFit.boltzmann", "Boltzmann (Sigmoidal)", .boltzmann, nil, nil),
+            ("analysis.quickFit.gauss", "Gaussian", .gauss, nil, nil),
+            ("analysis.quickFit.gaussAmp", "Gaussian (Amplitude)", .gaussAmp, nil, nil),
+            ("analysis.quickFit.lorentz", "Lorentzian", .lorentz, nil, nil),
         ]
 
-        for (id, title, model) in quickFits {
+        for (id, title, model, shortcut, shortcutText) in quickFits {
             registry.register(
                 AppCommand(
                     id: id, title: title, menuPath: ["Analysis", "Quick Fit"],
+                    shortcut: shortcut, shortcutText: shortcutText, section: 0,
                     isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                     run: { ctx in runQuickFit(model: model, context: ctx) }))
         }
@@ -25,14 +32,23 @@ extension CommandDefinitions {
         registry.register(
             AppCommand(
                 id: "analysis.fit.multipeak", title: "Multi-Peak Fit…",
-                menuPath: ["Analysis"],
+                menuPath: ["Analysis"], section: 0,
                 isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                 run: { ctx in openAnalysisDraft(model: .multiGauss(peaks: 2), context: ctx) }))
 
         registry.register(
             AppCommand(
+                id: "analysis.fit.wizard", title: "Fit Wizard…",
+                menuPath: ["Analysis"], section: 0,
+                isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
+                run: { ctx in openAnalysisDraft(model: .linear, context: ctx) }))
+
+        registry.register(
+            AppCommand(
                 id: "analysis.fit.custom", title: "Custom Fit…",
                 menuPath: ["Analysis"],
+                shortcut: KeyboardShortcut("f", modifiers: [.command, .shift]),
+                shortcutText: "⇧⌘F", section: 0,
                 isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                 run: { ctx in
                     openAnalysisDraft(
@@ -42,7 +58,7 @@ extension CommandDefinitions {
 
         registry.register(
             AppCommand(
-                id: "analysis.smooth", title: "Smooth…", menuPath: ["Analysis"],
+                id: "analysis.smooth", title: "Smooth…", menuPath: ["Analysis"], section: 1,
                 isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                 run: { ctx in
                     guard let range = resolveDataRange(ctx) else { return }
@@ -54,7 +70,7 @@ extension CommandDefinitions {
 
         registry.register(
             AppCommand(
-                id: "analysis.fftFilter", title: "FFT Filter…", menuPath: ["Analysis"],
+                id: "analysis.fftFilter", title: "FFT Filter…", menuPath: ["Analysis"], section: 1,
                 isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                 run: { ctx in
                     guard let range = resolveDataRange(ctx) else { return }
@@ -66,7 +82,7 @@ extension CommandDefinitions {
 
         registry.register(
             AppCommand(
-                id: "analysis.fft", title: "FFT…", menuPath: ["Analysis"],
+                id: "analysis.fft", title: "FFT…", menuPath: ["Analysis"], section: 1,
                 isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                 run: { ctx in
                     guard let range = resolveDataRange(ctx) else { return }
@@ -78,7 +94,7 @@ extension CommandDefinitions {
 
         registry.register(
             AppCommand(
-                id: "analysis.interpolate", title: "Interpolate…", menuPath: ["Analysis"],
+                id: "analysis.interpolate", title: "Interpolate…", menuPath: ["Analysis"], section: 1,
                 isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                 run: { ctx in
                     guard let range = resolveDataRange(ctx) else { return }
@@ -90,7 +106,7 @@ extension CommandDefinitions {
 
         registry.register(
             AppCommand(
-                id: "analysis.integrate", title: "Integrate…", menuPath: ["Analysis"],
+                id: "analysis.integrate", title: "Integrate…", menuPath: ["Analysis"], section: 1,
                 isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                 run: { ctx in
                     guard let range = resolveDataRange(ctx) else { return }
@@ -102,7 +118,7 @@ extension CommandDefinitions {
 
         registry.register(
             AppCommand(
-                id: "analysis.differentiate", title: "Differentiate", menuPath: ["Analysis"],
+                id: "analysis.differentiate", title: "Differentiate", menuPath: ["Analysis"], section: 1,
                 isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
                 run: { ctx in
                     guard let range = resolveDataRange(ctx) else { return }
@@ -115,7 +131,7 @@ extension CommandDefinitions {
         registry.register(
             AppCommand(
                 id: "analysis.translate.vertical", title: "Vertical",
-                menuPath: ["Analysis", "Translate"],
+                menuPath: ["Analysis", "Translate"], section: 2,
                 isEnabled: { ctx in
                     guard case .figure(let id) = ctx.activeItem else { return needsFigure }
                     if ctx.state.figures[id]?.plot3D != nil { return needs2DFigure }
@@ -126,7 +142,7 @@ extension CommandDefinitions {
         registry.register(
             AppCommand(
                 id: "analysis.translate.horizontal", title: "Horizontal",
-                menuPath: ["Analysis", "Translate"],
+                menuPath: ["Analysis", "Translate"], section: 2,
                 isEnabled: { ctx in
                     guard case .figure(let id) = ctx.activeItem else { return needsFigure }
                     if ctx.state.figures[id]?.plot3D != nil { return needs2DFigure }

@@ -142,7 +142,7 @@ struct FitParameterTable: View {
 
     static func parameterNames(for model: FitModelSpec) -> [String] {
         switch model {
-        case .linear: return ["a", "b"]
+        case .linear: return ["A", "B"]
         case .polynomial(let order): return (0...order).map { "a\($0)" }
         case .expDecay(let order):
             var names = ["y0"]
@@ -163,7 +163,7 @@ struct FitParameterTable: View {
 
     static func formulaText(for model: FitModelSpec) -> String {
         switch model {
-        case .linear: return "a + b·x"
+        case .linear: return "A·x + B"
         case .polynomial(let order): return "Σ aᵢ·xⁱ (order \(order))"
         case .expDecay(let order):
             return order == 1 ? "y0 + A1·exp(−x/t1)" : "y0 + Σ Aᵢ·exp(−x/tᵢ)"
@@ -175,6 +175,106 @@ struct FitParameterTable: View {
         case .multiGauss(let n): return "y0 + Σ(\(n) Gaussian peaks)"
         case .multiLorentz(let n): return "y0 + Σ(\(n) Lorentzian peaks)"
         case .custom(let expr, _): return expr.isEmpty ? "Enter expression" : expr
+        }
+    }
+}
+
+/// Picker for switching between all built-in SciDAVis fit models and Custom.
+struct FitModelPicker: View {
+    @Bindable var draft: AnalysisDraft
+    let fit: FitSpec
+
+    private enum Choice: String, CaseIterable, Identifiable {
+        case linear, polynomial, expDecay1, expDecay2, expDecay3, expGrowth
+        case boltzmann, gauss, gaussAmp, lorentz, multiGauss, multiLorentz, custom
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .linear: return String(localized: "Linear")
+            case .polynomial: return String(localized: "Polynomial")
+            case .expDecay1: return String(localized: "Exponential Decay (1st)")
+            case .expDecay2: return String(localized: "Exponential Decay (2nd)")
+            case .expDecay3: return String(localized: "Exponential Decay (3rd)")
+            case .expGrowth: return String(localized: "Exponential Growth")
+            case .boltzmann: return String(localized: "Boltzmann (Sigmoidal)")
+            case .gauss: return String(localized: "Gaussian")
+            case .gaussAmp: return String(localized: "Gaussian (Amplitude)")
+            case .lorentz: return String(localized: "Lorentzian")
+            case .multiGauss: return String(localized: "Multi-Peak Gaussian")
+            case .multiLorentz: return String(localized: "Multi-Peak Lorentzian")
+            case .custom: return String(localized: "Custom Expression")
+            }
+        }
+
+        static func from(_ model: FitModelSpec) -> Choice {
+            switch model {
+            case .linear: return .linear
+            case .polynomial: return .polynomial
+            case .expDecay(let o): return o == 2 ? .expDecay2 : (o == 3 ? .expDecay3 : .expDecay1)
+            case .expGrowth: return .expGrowth
+            case .boltzmann: return .boltzmann
+            case .gauss: return .gauss
+            case .gaussAmp: return .gaussAmp
+            case .lorentz: return .lorentz
+            case .multiGauss: return .multiGauss
+            case .multiLorentz: return .multiLorentz
+            case .custom: return .custom
+            }
+        }
+
+        func makeModel(preserving current: FitModelSpec) -> FitModelSpec {
+            switch self {
+            case .linear: return .linear
+            case .polynomial:
+                if case .polynomial(let order) = current { return .polynomial(order: order) }
+                return .polynomial(order: 2)
+            case .expDecay1: return .expDecay(order: 1)
+            case .expDecay2: return .expDecay(order: 2)
+            case .expDecay3: return .expDecay(order: 3)
+            case .expGrowth: return .expGrowth
+            case .boltzmann: return .boltzmann
+            case .gauss: return .gauss
+            case .gaussAmp: return .gaussAmp
+            case .lorentz: return .lorentz
+            case .multiGauss:
+                if case .multiGauss(let n) = current { return .multiGauss(peaks: n) }
+                if case .multiLorentz(let n) = current { return .multiGauss(peaks: n) }
+                return .multiGauss(peaks: 2)
+            case .multiLorentz:
+                if case .multiLorentz(let n) = current { return .multiLorentz(peaks: n) }
+                if case .multiGauss(let n) = current { return .multiLorentz(peaks: n) }
+                return .multiLorentz(peaks: 2)
+            case .custom:
+                if case .custom = current { return current }
+                return .custom(expression: "y0 + A*exp(-x/t)", parameters: ["y0", "A", "t"])
+            }
+        }
+    }
+
+    var body: some View {
+        LabeledRow(String(localized: "Function")) {
+            Picker(
+                "",
+                selection: Binding(
+                    get: { Choice.from(fit.model) },
+                    set: { choice in
+                        let nextModel = choice.makeModel(preserving: fit.model)
+                        guard nextModel != fit.model else { return }
+                        var updated = fit
+                        updated.model = nextModel
+                        updated.initial = nil
+                        updated.fixed = []
+                        draft.name = nextModel.displayName
+                        draft.spec = .fit(updated)
+                    })
+            ) {
+                ForEach(Choice.allCases) { choice in
+                    Text(choice.title).tag(choice)
+                }
+            }
+            .labelsHidden()
+            .controlSize(.small)
         }
     }
 }

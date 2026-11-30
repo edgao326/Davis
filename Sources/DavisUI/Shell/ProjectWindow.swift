@@ -255,12 +255,12 @@ public struct ProjectWindow: View {
                     CommandDefinitions.createPlotFromActiveTable(kind: kind, context: context)
                 }
             }
-            Button {
-                workspace.inspectorVisible = true
-                workspace.inspectorTab = "Analysis"
+            Menu {
+                MenuSection(items: CommandRegistry.standard.menuItems("Analysis"), context: context)
             } label: {
                 Label(String(localized: "Analyze"), systemImage: "waveform.path")
             }
+            .menuIndicator(.hidden)
             .help(String(localized: "Open analysis tools for fitting and processing data"))
             .disabled(activeFigureIs3D)
         }

@@ -165,13 +165,19 @@ Every menu command is also available from the command palette (**⌘K**).
 
 | Command | Path | Shortcut |
 |---|---|---|
-| Linear | Analysis ▸ Quick Fit | — |
+| Linear | Analysis ▸ Quick Fit | ⇧⌘L |
 | Polynomial… | Analysis ▸ Quick Fit | — |
-| Exponential Decay | Analysis ▸ Quick Fit | — |
+| Exponential Decay (1st Order) | Analysis ▸ Quick Fit | — |
+| Exponential Decay (2nd Order) | Analysis ▸ Quick Fit | — |
+| Exponential Decay (3rd Order) | Analysis ▸ Quick Fit | — |
+| Exponential Growth | Analysis ▸ Quick Fit | — |
+| Boltzmann (Sigmoidal) | Analysis ▸ Quick Fit | — |
 | Gaussian | Analysis ▸ Quick Fit | — |
+| Gaussian (Amplitude) | Analysis ▸ Quick Fit | — |
 | Lorentzian | Analysis ▸ Quick Fit | — |
 | Multi-Peak Fit… | Analysis | — |
-| Custom Fit… | Analysis | — |
+| Fit Wizard… | Analysis | — |
+| Custom Fit… | Analysis | ⇧⌘F |
 | Smooth… | Analysis | — |
 | FFT Filter… | Analysis | — |
 | FFT… | Analysis | — |

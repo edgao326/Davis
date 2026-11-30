@@ -8,15 +8,20 @@ public enum StandInEditors {
         EditorRegistry.register(
             "table",
             EditorRegistration(
-                inspectorTabs: ["Format"],
+                inspectorTabs: ["Format", "Analysis"],
                 make: { node, project, workspace in
                     AnyView(
                         TableEditorView(
                             tableID: node.id, workspace: workspace,
                             project: project))
                 },
-                inspector: { _, node, project, workspace in
-                    AnyView(
+                inspector: { tab, node, project, workspace in
+                    if tab == "Analysis" {
+                        return AnyView(
+                            AnalysisTab(
+                                figureID: nil, project: project, workspace: workspace))
+                    }
+                    return AnyView(
                         TableInspector(
                             tableID: node.id, workspace: workspace,
                             project: project))

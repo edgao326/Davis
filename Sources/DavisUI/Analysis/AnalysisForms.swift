@@ -46,6 +46,8 @@ struct AnalysisMiddleForm: View {
             set: { draft.spec = .fit($0) }
         )
 
+        FitModelPicker(draft: draft, fit: fit)
+
         switch fit.model {
         case .polynomial(let order):
             LabeledRow(String(localized: "Order")) {

@@ -27,17 +27,49 @@ public struct AnalysisTab: View {
     }
 
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: DS.Space.m) {
-            Text(String(localized: "No active analysis"))
-                .font(DS.Fonts.section)
-                .foregroundStyle(DS.secondaryLabel)
-            Text(String(localized: "Choose an analysis from the Analysis menu or toolbar."))
+        let context = CommandContext(project: project, workspace: workspace, window: nil)
+        let hasData = CommandDefinitions.resolveDataRange(context) != nil
+        let quickItems: [(String, String)] = [
+            ("analysis.quickFit.linear", String(localized: "Linear")),
+            ("analysis.quickFit.poly", String(localized: "Polynomial")),
+            ("analysis.quickFit.expDecay", String(localized: "Exponential Decay")),
+            ("analysis.quickFit.expGrowth", String(localized: "Exponential Growth")),
+            ("analysis.quickFit.boltzmann", String(localized: "Boltzmann (Sigmoidal)")),
+            ("analysis.quickFit.gauss", String(localized: "Gaussian")),
+            ("analysis.quickFit.lorentz", String(localized: "Lorentzian")),
+            ("analysis.fit.multipeak", String(localized: "Multi-Peak Fit…")),
+            ("analysis.fit.wizard", String(localized: "Fit Wizard…")),
+        ]
+        return ScrollView {
+            VStack(alignment: .leading, spacing: DS.Space.m) {
+                Text(String(localized: "Quick Fit"))
+                    .font(DS.Fonts.section)
+                    .foregroundStyle(DS.label)
+                Text(
+                    hasData
+                        ? String(localized: "Run a fit on the selected data, or use the Analysis menu.")
+                        : String(localized: "Select a series or a Y column to run a fit.")
+                )
                 .font(DS.Fonts.status)
                 .foregroundStyle(DS.secondaryLabel)
-            Spacer()
+
+                VStack(alignment: .leading, spacing: DS.Space.xs) {
+                    ForEach(quickItems, id: \.0) { id, label in
+                        Button {
+                            CommandRegistry.run(id, registry: .standard, context: context)
+                        } label: {
+                            Text(label)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .controlSize(.small)
+                        .disabled(!hasData)
+                    }
+                }
+                Spacer()
+            }
+            .padding(DS.Space.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(DS.Space.m)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func analysisContent(_ draft: AnalysisDraft) -> some View {
@@ -70,6 +102,11 @@ public struct AnalysisTab: View {
         }
         .toggleStyle(.checkbox)
         .controlSize(.small)
+        .onAppear {
+            if draft.derivationID == nil {
+                schedulePreview(draft)
+            }
+        }
         .onChange(of: draft.spec) { _, _ in
             schedulePreview(draft)
         }

@@ -79,6 +79,9 @@ Every menu command is also available from the command palette (**⌘K**).
 | Show Column Comments | View | — |
 | Quick Actions… | View | ⌘K |
 | Enter Full Screen | View | ⌃⌘F |
+| System | View ▸ Appearance | — |
+| Light | View ▸ Appearance | — |
+| Dark | View ▸ Appearance | — |
 
 ## Table
 

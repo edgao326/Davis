@@ -1,3 +1,4 @@
+import AppKit
 import DavisCore
 import Foundation
 
@@ -17,10 +18,20 @@ public final class AppSettings {
         static let defaultNumberDigits = "davis.settings.defaultNumberDigits"
         static let decimalSeparator = "davis.settings.decimalSeparator"
         static let missingValueWords = "davis.settings.missingValueWords"
+        static let appearance = "davis.settings.appearance"
     }
 
     private let defaults: UserDefaults
     private var loading = false
+    private let appliesAppearance: Bool
+
+    /// System, Light or Dark for the app's windows; figures stay paper-white.
+    public var appearance: AppAppearance = .system {
+        didSet {
+            save()
+            applyAppearance()
+        }
+    }
 
     public var showWelcomeAtLaunch: Bool = true {
         didSet { save() }
@@ -73,7 +84,13 @@ public final class AppSettings {
 
     public init(defaults: UserDefaults = .standard, syncCore: Bool = true) {
         self.defaults = defaults
+        appliesAppearance = syncCore
         loading = true
+        if let raw = defaults.string(forKey: Keys.appearance),
+            let value = AppAppearance(rawValue: raw)
+        {
+            appearance = value
+        }
         if defaults.object(forKey: Keys.showWelcomeAtLaunch) != nil {
             showWelcomeAtLaunch = defaults.bool(forKey: Keys.showWelcomeAtLaunch)
         }
@@ -119,6 +136,13 @@ public final class AppSettings {
             .filter { !$0.isEmpty }
     }
 
+    /// Sets the app-wide appearance; only the settings that sync to the core
+    /// (the shared instance) drive the app.
+    public func applyAppearance() {
+        guard appliesAppearance, !loading else { return }
+        NSApplication.shared.appearance = appearance.nsAppearance
+    }
+
     public func syncToCore() {
         CoreDefaults.current = CoreDefaults(
             defaultTableRows: newTableRows,
@@ -140,6 +164,27 @@ public final class AppSettings {
         defaults.set(defaultNumberDigits, forKey: Keys.defaultNumberDigits)
         defaults.set(decimalSeparator.rawValue, forKey: Keys.decimalSeparator)
         defaults.set(missingValueWords, forKey: Keys.missingValueWords)
+        defaults.set(appearance.rawValue, forKey: Keys.appearance)
         syncToCore()
+    }
+}
+
+public enum AppAppearance: String, CaseIterable {
+    case system, light, dark
+
+    public var title: String {
+        switch self {
+        case .system: return String(localized: "System")
+        case .light: return String(localized: "Light")
+        case .dark: return String(localized: "Dark")
+        }
+    }
+
+    public var nsAppearance: NSAppearance? {
+        switch self {
+        case .system: return nil
+        case .light: return NSAppearance(named: .aqua)
+        case .dark: return NSAppearance(named: .darkAqua)
+        }
     }
 }

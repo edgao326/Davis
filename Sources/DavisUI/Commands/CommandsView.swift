@@ -124,5 +124,15 @@ extension CommandDefinitions {
                 shortcutText: "⌃⌘F", section: 5,
                 isEnabled: { ctx in ctx.window != nil ? .enabled : noWindow },
                 run: { ctx in ctx.window?.toggleFullScreen(nil) }))
+        for appearance in AppAppearance.allCases {
+            r.register(
+                AppCommand(
+                    id: "view.appearance.\(appearance.rawValue)", title: appearance.title,
+                    menuPath: ["View", "Appearance"], section: 5,
+                    displayTitle: String(localized: "Appearance: \(appearance.title)"),
+                    needsContext: false,
+                    isEnabled: { _ in .enabled },
+                    run: { _ in AppSettings.shared.appearance = appearance }))
+        }
     }
 }

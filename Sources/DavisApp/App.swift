@@ -7,7 +7,7 @@ struct DavisAppMain: App {
 
     init() {
         NSWindow.allowsAutomaticWindowTabbing = false
-        _ = AppSettings.shared
+        AppSettings.shared.applyAppearance()
         StandInEditors.register()
     }
 

@@ -540,7 +540,7 @@ One fixed menu bar. `…` marks commands that ask for more input.
 | **Davis** | About Davis · Settings… ⌘, · (standard items) |
 | **File** | New Project ⌘N · New ▸ (Table ⌘T · Matrix ⌃⌘M · Figure ⌥⌘G · Function Plot… ⌥⌘F · Note ⌥⌘N · Script ⌥⌘P · Folder ⇧⌘N) · Open… ⌘O · Open Recent ▸ · Open Sample ▸ — Close Tab ⌘W · Close Project ⇧⌘W · Save ⌘S · Duplicate · Rename… · Move To… · Revert To ▸ — Import Data… ⇧⌘I · Import Image as Matrix… · Import SciDAVis Project… — Export ▸ (Figure… ⇧⌘E · All Figures… · Table as CSV… · Table as LaTeX… · Results…) — Page Setup… · Print… ⌘P |
 | **Edit** | Undo ⌘Z · Redo ⇧⌘Z — Cut ⌘X · Copy ⌘C · Paste ⌘V · Paste Transposed ⌥⌘V · Delete · Select All ⌘A — Duplicate ⌘D · Copy Figure ⇧⌘C — Find… ⌘F · Go to Cell… ⌃G |
-| **View** | Show Sidebar ⌃⌘S · Show Inspector ⌥⌘I · Show Panel ⇧⌘Y — Open in Split ⌘\ · Close Split · Next Tab ⌃⇥ · Previous Tab ⌃⇧⇥ — Zoom In ⌘+ · Zoom Out ⌘− · Zoom to Fit ⌘0 — Show Column Comments · Quick Actions… ⌘K · Enter Full Screen |
+| **View** | Show Sidebar ⌃⌘S · Show Inspector ⌥⌘I · Show Panel ⇧⌘Y — Open in Split ⌘\ · Close Split · Next Tab ⌃⇥ · Previous Tab ⌃⇧⇥ — Zoom In ⌘+ · Zoom Out ⌘− · Zoom to Fit ⌘0 — Show Column Comments · Quick Actions… ⌘K · Enter Full Screen · Appearance ▸ System, Light, Dark |
 | **Table** | Add Column · Insert Column Left · Insert Column Right · Insert Row Above · Insert Row Below · Delete Columns · Delete Rows · Clear — Role ▸ · Type ▸ — Fill ▸ (Row Numbers · Random Values) · Edit Formula… ⌥⌘= — Sort Columns… · Sort Table… · Normalize ▸ (Columns · Selection) — Mask · Unmask · Clear All Masks — Dimensions… · Convert to Matrix |
 | **Matrix** | Dimensions… · Coordinates… · Edit Formula… — Transpose · Mirror Horizontally · Mirror Vertically · Invert · Determinant — Show as Image · Convert to Table |
 | **Plot** | Line · Scatter · Line + Symbol · Special ▸ (Drop Lines · Spline · Vertical Steps · Horizontal Steps) — Columns · Bars · Area · Pie · Vectors XYXY · Vectors XYAM — Statistical ▸ (Box Plot · Histogram · Stacked Histograms) · Panels ▸ (2 Stacked · 2 Side by Side · 2 × 2 · One per Series) — Matrix ▸ (Heatmap · Contour Lines · Filled Contour · Grayscale Map) — Add to Figure ▸ |
@@ -559,7 +559,7 @@ A standard Settings window with five panes. Everything not listed is not a setti
 
 | Pane | Settings |
 |---|---|
-| General | Show Welcome window at launch · Undo levels (default 100) · Default location for new projects |
+| General | Show Welcome window at launch · Appearance (System, Light, Dark) · Undo levels (default 100) · Default location for new projects |
 | Tables | New table size (30 rows × 2 columns) · Default number format and digits (Automatic, 6) · Decimal separator for typing and pasting (System, Period, Comma) · Missing-value words |
 | Figures | Default theme · Default size preset · Default series type (Scatter) · Font family |
 | Fitting | Algorithm (Scaled Levenberg–Marquardt) · Tolerance (1e-4) · Maximum iterations (1000) · Curve points (100) · Parameter errors (Automatic, Scaled, Unscaled) · Add a result note to the figure |
@@ -583,7 +583,8 @@ Specified in `04-instruction-and-samples.md`. In one line each:
 - Full keyboard access: every command has a menu item; focus order is sidebar → tabs → editor →
   inspector → panel (⌃Tab / ⌃⇧Tab cycle regions with F6-style behaviour).
 - Light and dark appearance, Increase Contrast and Reduce Motion are honoured automatically by
-  using system colours and no custom animation. Figures stay paper-white in dark mode.
+  using system colours and no custom animation. View ▸ Appearance and Settings ▸ General override
+  the system appearance (System, Light, Dark). Figures stay paper-white in dark mode.
 - Minimum text size in chrome is 10 pt.
 
 ## 20. Review checklist (used for every UI snapshot)

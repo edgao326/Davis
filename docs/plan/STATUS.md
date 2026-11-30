@@ -52,6 +52,8 @@ Updated by whoever is implementing. Keep it short and factual.
 | Post-1.0 | 3D plots | done | (this round) | Matrix and function surfaces; table XYZ scatter, line and bars; drag rotation, scroll/pinch zoom, axes and a color scale; settings and view saved in `.davis`. SciDAVis `<SurfacePlot>` import covers those sources and styles. Warning-free build, 238 tests pass, and all five 3D scenes viewed in light and dark. Combined release deferred. |
 | Post-1.0 | Decay workflow | done | (this round) | From the active Decay table, **6 clicks → 4**. Before: click `t`, Shift-click `signal`, open Plot, choose Scatter, open Quick Actions, choose Quick Fit Exponential Decay (search typing not counted). After: click `t`, Shift-click `signal`, open Plot, choose Scatter + Exponential Decay Fit. Opening the table adds one click to either path. On a copy of the decay sample with a linked deterministic Y-error column, the new plot showed automatic `t` and `signal` axis titles, error bars, and the fit curve; Analysis opened with Y error bars weighting, all three fitted parameters, and their ± errors. The packaged sample is golden-checked and byte-compared to its regeneration, so the weighted test fixture leaves it unchanged. |
 
+| Post-1.0 | Figure zoom and fit overlays | done | (this round) | Clip zoomed 2D figures to their editor viewport; keep the native toolbar background visible. Add Linear Fit uses the selected series' data and axes, weighting by Y error bars without changing the original series. Regression test covers a weighted scatter in a second layer; checked fitted and zoomed figures in light and dark. |
+
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 
 ## Deviations

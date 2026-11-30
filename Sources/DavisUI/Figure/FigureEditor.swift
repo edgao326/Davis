@@ -96,8 +96,8 @@ public struct FigureEditorView: View {
                     canvas.onBeginTextEdit = { el, rect in
                         beginTextEdit(el, rect: rect)
                     }
-                    canvas.onContextMenu = { _, _ in
-                        figureContextMenu()
+                    canvas.onContextMenu = { [weak canvas] _, _ in
+                        figureContextMenu(window: canvas?.window)
                     }
                     installActions(canvas)
                 }
@@ -110,6 +110,7 @@ public struct FigureEditorView: View {
                         onCancel: { editingElement = nil })
                 }
             }
+            .clipped()
         }
         .onAppear {
             selection.select(workspace.figureSelection)
@@ -129,10 +130,13 @@ public struct FigureEditorView: View {
         }
     }
 
-    private func figureContextMenu() -> NSMenu {
+    private func figureContextMenu(window: NSWindow?) -> NSMenu {
+        let context = CommandContext(project: project, workspace: workspace, window: window)
         let menu = NSMenu()
+        menu.autoenablesItems = false
+        menu.addItem(contextMenuItem("figure.addLinearFit", context: context))
         let quickFitIDs = [
-            "analysis.quickFit.linear", "analysis.quickFit.poly",
+            "analysis.quickFit.poly",
             "analysis.quickFit.expDecay", "analysis.quickFit.expDecay2",
             "analysis.quickFit.expDecay3", "analysis.quickFit.expGrowth",
             "analysis.quickFit.boltzmann", "analysis.quickFit.gauss",
@@ -140,29 +144,30 @@ public struct FigureEditorView: View {
         ]
         let quickItem = NSMenuItem(title: String(localized: "Quick Fit"), action: nil, keyEquivalent: "")
         let quickMenu = NSMenu()
-        for id in quickFitIDs { quickMenu.addItem(contextMenuItem(id)) }
+        quickMenu.autoenablesItems = false
+        for id in quickFitIDs { quickMenu.addItem(contextMenuItem(id, context: context)) }
         quickItem.submenu = quickMenu
         menu.addItem(quickItem)
-        menu.addItem(contextMenuItem("analysis.fit.multipeak"))
-        menu.addItem(contextMenuItem("analysis.fit.wizard"))
-        menu.addItem(contextMenuItem("analysis.fit.custom"))
+        menu.addItem(contextMenuItem("analysis.fit.multipeak", context: context))
+        menu.addItem(contextMenuItem("analysis.fit.wizard", context: context))
+        menu.addItem(contextMenuItem("analysis.fit.custom", context: context))
         menu.addItem(.separator())
-        menu.addItem(contextMenuItem("figure.rescale"))
+        menu.addItem(contextMenuItem("figure.rescale", context: context))
         return menu
     }
 
-    private func contextMenuItem(_ id: String) -> NSMenuItem {
+    private func contextMenuItem(_ id: String, context: CommandContext) -> NSMenuItem {
         let registry = CommandRegistry.standard
         let item = NSMenuItem(
             title: registry.command(id)?.title ?? id,
             action: #selector(MenuAction.run(_:)),
             keyEquivalent: "")
-        let action = MenuAction(id: id)
+        let action = MenuAction(id: id) {
+            CommandRegistry.run(id, registry: registry, context: context)
+        }
         item.representedObject = action
         item.target = action
-        if let ctx = CommandRunner.contextProvider(), let cmd = registry.command(id) {
-            item.isEnabled = cmd.isEnabled(ctx).isEnabled
-        }
+        item.isEnabled = registry.command(id)?.isEnabled(context).isEnabled ?? false
         return item
     }
 

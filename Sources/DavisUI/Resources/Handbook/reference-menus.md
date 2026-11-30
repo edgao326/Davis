@@ -160,6 +160,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | Rescale to Show All | Figure | ⇧⌘R |
 | Add Layer | Figure | — |
 | Arrange Layers 2 × 2 | Figure | — |
+| Add Linear Fit | Figure | — |
 
 ## Analysis
 

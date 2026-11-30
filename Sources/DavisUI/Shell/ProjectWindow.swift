@@ -136,6 +136,7 @@ public struct ProjectWindow: View {
         }
         .background(WindowAccessor(document: document))
         .toolbar { toolbar }
+        .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
         .focusedSceneValue(\.commandContext, context)
         .onAppear {
             CommandRunner.contextProvider = { context }

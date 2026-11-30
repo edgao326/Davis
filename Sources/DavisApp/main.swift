@@ -94,11 +94,11 @@ func snapshot(dir: URL, sceneName: String?) -> Never {
 
     let names = sceneName.map { [$0] } ?? SnapshotScenes.names
     for name in names {
-        guard let (view, size) = SnapshotScenes.scene(name) else {
-            FileHandle.standardError.write(Data("snapshot: unknown scene \(name)\n".utf8))
-            continue
-        }
         for dark in [false, true] {
+            guard let (view, size) = SnapshotScenes.scene(name) else {
+                FileHandle.standardError.write(Data("snapshot: unknown scene \(name)\n".utf8))
+                break
+            }
             let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             app.appearance = appearance
             let suffix = dark ? "-dark" : ""

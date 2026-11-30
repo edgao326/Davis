@@ -13,6 +13,9 @@ public final class AnalysisDraft {
     public var live: Bool = true
     public var addCurveToFigure: Bool = true
     public var targetFigureID: UUID?
+    private let targetLayerID: UUID?
+    private let xAxis: HorizontalAxis
+    private let yAxis: VerticalAxis
     public var customFunctionName: String = "My function"
     public var customFunctions: [CustomFitFunction] = []
     public var lastResult: AnalysisResult?
@@ -22,13 +25,17 @@ public final class AnalysisDraft {
 
     public init(
         derivationID: UUID? = nil, name: String, spec: DerivationSpec,
-        live: Bool = true, targetFigureID: UUID? = nil
+        live: Bool = true, targetFigureID: UUID? = nil, targetLayerID: UUID? = nil,
+        xAxis: HorizontalAxis = .bottom, yAxis: VerticalAxis = .left
     ) {
         self.derivationID = derivationID
         self.name = name
         self.spec = spec
         self.live = live
         self.targetFigureID = targetFigureID
+        self.targetLayerID = targetLayerID
+        self.xAxis = xAxis
+        self.yAxis = yAxis
         self.customFunctions = Self.loadCustomFunctions()
     }
 
@@ -110,7 +117,8 @@ public final class AnalysisDraft {
                     pts.append((xv, yv))
                 }
             }
-            return AnalysisPreviewData(figureID: figID, points: pts, result: d.result)
+            return AnalysisPreviewData(
+                figureID: figID, layerID: targetLayerID, points: pts, result: d.result, xAxis: xAxis, yAxis: yAxis)
         } catch {
             return AnalysisPreviewData(figureID: figID, errorMessage: error.localizedDescription)
         }
@@ -143,15 +151,17 @@ public final class AnalysisDraft {
 
             if shouldAddCurve, let fid = figID, let deriv = state.derivations[id],
                 deriv.output.columns.count >= 2, let fig = state.figures[fid],
-                let layer = fig.layers.first
+                let layer = fig.layers.first(where: { targetLayerID == nil || $0.id == targetLayerID })
             {
                 let xID = deriv.output.columns[0]
                 let yID = deriv.output.columns[1]
-                let alreadyExists = layer.series.contains { s in
-                    if case .columns(let t, _, let y, _, _, _) = s.source {
-                        return t == deriv.output.table && y == yID
+                let alreadyExists = fig.layers.contains { layer in
+                    layer.series.contains { s in
+                        if case .columns(let t, _, let y, _, _, _) = s.source {
+                            return t == deriv.output.table && y == yID
+                        }
+                        return false
                     }
-                    return false
                 }
                 if !alreadyExists {
                     var curve = Series(
@@ -162,6 +172,8 @@ public final class AnalysisDraft {
                     curve.style.line.color = FigureTheme.plain.ink
                     curve.style.line.width = FigureTheme.plain.lineWidth
                     curve.style.symbol.visible = false
+                    curve.xAxis = xAxis
+                    curve.yAxis = yAxis
                     try state.addSeries(figure: fid, layer: layer.id, series: curve)
                 }
             }

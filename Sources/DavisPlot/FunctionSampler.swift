@@ -21,6 +21,33 @@ public enum FunctionSampler {
         func cell(i: Int, j: Int) -> Double { .nan }
     }
 
+    public static func validate(_ source: FunctionSource) throws {
+        let expressions: [String]
+        let from: Double
+        let to: Double
+        let count: Int
+        switch source {
+        case .cartesian(let expression, let lo, let hi, let points):
+            (expressions, from, to, count) = ([expression], lo, hi, points)
+        case .parametric(let x, let y, let lo, let hi, let points):
+            (expressions, from, to, count) = ([x, y], lo, hi, points)
+        case .polar(let r, let theta, let lo, let hi, let points):
+            (expressions, from, to, count) = (
+                theta.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [r] : [r, theta],
+                lo, hi, points)
+        }
+        guard from.isFinite, to.isFinite, to > from, (to - from).isFinite else {
+            throw EditError("Enter finite, increasing range limits.")
+        }
+        guard (2...10_000).contains(count) else {
+            throw EditError("Enter a sample count from 2 to 10,000.")
+        }
+        let context = SingleVarContext(name: "x", value: from, row: 0, rowCount: count)
+        for expression in expressions {
+            try Formula(expression).validate(context)
+        }
+    }
+
     public static func sample(_ source: FunctionSource) -> [(x: Double, y: Double)] {
         switch source {
         case .cartesian(let expr, let from, let to, let count):
@@ -46,7 +73,7 @@ public enum FunctionSampler {
         case .polar(let rExpr, let thetaExpr, let from, let to, let count):
             let n = max(2, count)
             guard let fr = try? Formula(rExpr) else { return [] }
-            let fTheta = thetaExpr.trimmingCharacters(in: .whitespaces).isEmpty
+            let fTheta = thetaExpr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 ? nil : (try? Formula(thetaExpr))
             let step = (to - from) / Double(n - 1)
             return (0..<n).map { i in

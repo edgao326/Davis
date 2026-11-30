@@ -144,6 +144,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | XYZ Scatter | Plot ▸ 3D | — |
 | XYZ Line | Plot ▸ 3D | — |
 | XYZ Bars | Plot ▸ 3D | — |
+| Function… | Plot | — |
 | Line | Plot | — |
 | Scatter | Plot | — |
 | Line + Symbol | Plot | — |

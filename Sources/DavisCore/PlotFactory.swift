@@ -138,6 +138,14 @@ public enum PlotFactory {
         )
     }
 
+    public static func functionSeries(
+        _ source: FunctionSource, label: String, index: Int, theme: FigureTheme
+    ) -> Series {
+        var series = Series(id: UUID(), label: label, kind: .line, source: .function(source))
+        applyStyle(kind: .line, to: &series, index: index, theme: theme, role: .none, hasErrorBars: false)
+        return series
+    }
+
     private static func applyStyle(
         kind: SeriesKind, to series: inout Series, index: Int,
         theme: FigureTheme, role: ColumnRole, hasErrorBars: Bool

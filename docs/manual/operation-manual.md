@@ -426,6 +426,12 @@ Histograms choose a bin width automatically. For fixed bins, select a histogram 
 positive bin width, then click **Apply Bins**. Box plots show quartiles, whiskers, the mean and
 outliers. **Plot ▸ Plot Gallery…** opens the full gallery.
 
+**Plot ▸ Function…** creates a 2D curve from an expression without a table. Choose
+Cartesian y(x), parametric x(t) and y(t), or polar r(t) with an optional angle θ(t).
+The default polar angle is t in radians. Enter increasing range limits and a sample
+count from 2 to 10,000. To overlay a function on data, use **Data ▸ Add Function…**
+in the existing figure and choose its layer. Use **Edit Function…** to revise it.
+
 ### 8.3 Selecting and editing on the canvas
 
 - The figure is a page of a fixed physical size. It looks exactly like the exported file.

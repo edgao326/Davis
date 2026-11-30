@@ -134,6 +134,7 @@ public struct ProjectWindow: View {
                 CommandDefinitions.createPlot3D(.function(spec), name: String(localized: "Function Surface"), context: context)
             }
         }
+        .functionCurvePresentation(context)
         .background(WindowAccessor(document: document))
         .toolbar { toolbar }
         .toolbarBackgroundVisibility(.visible, for: .windowToolbar)

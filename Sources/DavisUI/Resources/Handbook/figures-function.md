@@ -8,7 +8,12 @@ Choose **Plot ▸ Function…** to plot an expression without making a table fir
 
 - **Cartesian**: y as a function of x over a range.
 - **Parametric**: x and y as functions of t.
-- **Polar**: r as a function of θ.
+- **Polar**: r and an optional angle θ as functions of t. Leave θ blank to use t directly
+  as the angle in radians.
+
+Set the range and sample count, then click **Create**. To overlay a curve on an existing
+figure, select its layer in the **Data** tab and click **Add Function…**. Use
+**Edit Function…** beside a function series to change the expression, range or samples.
 
 Points that cannot be computed break the line instead of joining across the gap.
 

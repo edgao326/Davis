@@ -17,6 +17,10 @@ extension GridSelection {
 extension CommandDefinitions {
     static func plotAndFigureCommands(into registry: CommandRegistry) {
         plot3DCommands(into: registry)
+        registry.register(AppCommand(
+            id: "plot.function", title: "Function…", menuPath: ["Plot"],
+            isEnabled: { _ in .enabled },
+            run: { $0.workspace.functionCurvePresented = true }))
         let plotKinds: [(String, String, SeriesKind)] = [
             ("plot.line", "Line", .line),
             ("plot.scatter", "Scatter", .scatter),

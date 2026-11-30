@@ -143,6 +143,12 @@ extension SnapshotScenes {
     }
 
     static func figureDetailScene(_ name: String) -> (AnyView, CGSize)? {
+        if name == "figure-function-sheet" {
+            let series = PlotFactory.functionSeries(
+                .parametric(x: "cos(t)", y: "sin(t)", from: 0, to: 2 * .pi, points: 200),
+                label: "Unit circle", index: 0, theme: .modern)
+            return (AnyView(FunctionCurveSheet(title: "Edit Function", action: "Save", series: series) { _, _ in true }), importSize)
+        }
         if name == "figure-histogram-bins" {
             let doc = figureInspectorDocument(scope: .series)
             if case .figure(let fid) = doc.workspace.activeItem,

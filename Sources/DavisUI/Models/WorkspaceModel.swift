@@ -71,6 +71,7 @@ public final class WorkspaceModel {
     /// Whether the Plot Gallery popover is open.
     public var plotGalleryPresented = false
     var surfaceFunctionPresented = false
+    var functionCurvePresented = false
 
     public init(state: WorkspaceState = WorkspaceState()) {
         panes = state.panes

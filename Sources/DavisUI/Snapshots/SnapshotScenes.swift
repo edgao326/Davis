@@ -13,7 +13,7 @@ public enum SnapshotScenes {
         "settings-figures", "settings-fitting",
         "figure-s03", "figure-linear-fit", "figure-zoomed-linear-fit",
         "figure-inspector-figure", "figure-inspector-axes",
-        "figure-inspector-series", "figure-inspector-text", "figure-series-data",
+        "figure-inspector-series", "figure-inspector-text", "figure-series-data", "figure-function-sheet",
         "plot-gallery", "figure-two-axes", "figure-panels", "figure-histogram-bins",
         "analysis-gauss", "analysis-custom-fit",
         "analysis-multipeak", "analysis-fft-filter",

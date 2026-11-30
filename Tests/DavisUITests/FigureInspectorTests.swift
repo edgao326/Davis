@@ -7,6 +7,35 @@ import Testing
 
 @Suite("FigureInspectorTests")
 struct FigureInspectorTests {
+    @Test func functionCurveDraftValidatesAndPreservesAllSourceKinds() throws {
+        let sources: [FunctionSource] = [
+            .cartesian(expression: "1/x", from: -1, to: 1, points: 3),
+            .parametric(x: "cos(t)", y: "sin(t)", from: 0, to: 2 * .pi, points: 200),
+            .polar(r: "2", theta: "", from: 0, to: .pi, points: 3),
+        ]
+        for source in sources {
+            let result = try FunctionCurveDraft(source).source()
+            #expect(result == source)
+            let series = PlotFactory.functionSeries(result, label: "Theory", index: 1, theme: .modern)
+            #expect(series.kind == .line)
+            #expect(series.label == "Theory")
+            #expect(series.source == .function(result))
+            #expect(!series.style.symbol.visible)
+        }
+        var draft = FunctionCurveDraft()
+        draft.cartesian = "sin(unknown)"
+        #expect(throws: (any Error).self) { try draft.source() }
+        draft = FunctionCurveDraft(sources[2])
+        draft.theta = "sin("
+        #expect(throws: (any Error).self) { try draft.source() }
+        draft.theta = "t"
+        draft.points = "10001"
+        #expect(throws: EditError.self) { try draft.source() }
+        draft.points = "200"
+        draft.to = "-1"
+        #expect(throws: EditError.self) { try draft.source() }
+    }
+
     @Test func seriesPickerBindsExplicitColumnsAndRoleChangesDoNotRewriteThem() throws {
         var state = ProjectState()
         let tableID = try state.addTable(name: "Run 2", rows: 3, columns: 4)

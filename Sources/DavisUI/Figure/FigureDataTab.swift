@@ -7,6 +7,7 @@ public struct FigureDataTab: View {
         let id = UUID()
         let layerID: UUID
         let series: Series?
+        var function = false
     }
 
     let figureID: UUID
@@ -63,6 +64,11 @@ public struct FigureDataTab: View {
                                         request = DataRequest(layerID: layer.id, series: series)
                                     }
                                     .controlSize(.small)
+                                } else if case .function = series.source {
+                                    Button(String(localized: "Edit Function…")) {
+                                        request = DataRequest(layerID: layer.id, series: series, function: true)
+                                    }
+                                    .controlSize(.small)
                                 }
                             }
                             .padding(.vertical, DS.Space.xs)
@@ -74,16 +80,33 @@ public struct FigureDataTab: View {
                         }
                         .controlSize(.small)
                         .disabled(tables.isEmpty)
+                        Button(String(localized: "Add Function…")) {
+                            request = DataRequest(layerID: layer.id, series: nil, function: true)
+                        }
+                        .controlSize(.small)
                     }
                 }
                 .padding(DS.Space.m)
             }
             .sheet(item: $request) { request in
-                SeriesDataPicker(
-                    tables: tables, editing: request.series, index: layer.series.count,
-                    theme: figure.themeName.map { FigureTheme.named($0) } ?? .plain
-                ) { series in
-                    save(series, request: request)
+                let theme = figure.themeName.map { FigureTheme.named($0) } ?? .plain
+                if request.function {
+                    let editing = request.series != nil
+                    FunctionCurveSheet(
+                        title: editing ? String(localized: "Edit Function") : String(localized: "Add Function"),
+                        action: editing ? String(localized: "Save") : String(localized: "Add"),
+                        series: request.series
+                    ) { label, source in
+                        var series = request.series ?? PlotFactory.functionSeries(
+                            source, label: label, index: layer.series.count, theme: theme)
+                        series.label = label
+                        series.source = .function(source)
+                        return save(series, request: request)
+                    }
+                } else {
+                    SeriesDataPicker(tables: tables, editing: request.series, index: layer.series.count, theme: theme) {
+                        _ = save($0, request: request)
+                    }
                 }
             }
         }
@@ -111,9 +134,12 @@ public struct FigureDataTab: View {
         }
     }
 
-    private func save(_ series: Series, request: DataRequest) {
+    private func save(_ series: Series, request: DataRequest) -> Bool {
+        let action = request.function
+            ? (request.series == nil ? String(localized: "Add Function") : String(localized: "Edit Function"))
+            : (request.series == nil ? String(localized: "Add Series") : String(localized: "Edit Series Data"))
         if case .success = project.perform(
-            request.series == nil ? String(localized: "Add Series") : String(localized: "Edit Series Data"), {
+            action, {
             state in
             if request.series == nil {
                 try state.addSeries(figure: figureID, layer: request.layerID, series: series)
@@ -122,6 +148,8 @@ public struct FigureDataTab: View {
             }
         }) {
             workspace.figureSelection = .series(layer: request.layerID, id: series.id)
+            return true
         }
+        return false
     }
 }

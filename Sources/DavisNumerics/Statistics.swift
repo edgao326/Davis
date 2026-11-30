@@ -45,32 +45,34 @@ public enum Statistics {
     }
 
     public static func percentile(_ values: [Double], _ p: Double) -> Double {
+        guard p >= 0, p <= 100 else { return .nan }
         let sorted = values.filter { !$0.isNaN }.sorted()
         guard !sorted.isEmpty else { return .nan }
         if sorted.count == 1 { return sorted[0] }
         let rank = p / 100.0 * Double(sorted.count - 1)
-        let low = Int(floor(rank))
-        let high = Int(ceil(rank))
+        guard let low = Int(exactly: floor(rank)), let high = Int(exactly: ceil(rank)),
+            sorted.indices.contains(low), sorted.indices.contains(high)
+        else { return .nan }
         if low == high { return sorted[low] }
         let fraction = rank - Double(low)
         return sorted[low] * (1 - fraction) + sorted[high] * fraction
     }
 
     public static func histogram(_ values: [Double], begin: Double, end: Double, binSize: Double) -> [Int] {
-        guard binSize > 0, end >= begin else { return [] }
-        let count = Int(ceil((end - begin) / binSize))
-        guard count > 0 else { return [] }
+        guard binSize.isFinite, binSize > 0, begin.isFinite, end.isFinite, end >= begin,
+            let count = Int(exactly: ceil((end - begin) / binSize)), (1...1_000_000).contains(count)
+        else { return [] }
         var bins = [Int](repeating: 0, count: count)
         for value in values where value >= begin && value <= end && !value.isNaN {
-            var index = Int(floor((value - begin) / binSize))
-            if index >= count { index = count - 1 }
-            if index >= 0 { bins[index] += 1 }
+            if let index = Int(exactly: floor((value - begin) / binSize)), index >= 0 {
+                bins[min(index, count - 1)] += 1
+            }
         }
         return bins
     }
 
     public static func automaticBins(_ values: [Double]) -> (begin: Double, end: Double, binSize: Double) {
-        let usable = values.filter { !$0.isNaN }
+        let usable = values.filter { $0.isFinite }
         guard let minValue = usable.min(), let maxValue = usable.max(), maxValue > minValue else {
             return (0, 1, 0.1)
         }
@@ -84,7 +86,7 @@ public enum Statistics {
             count = 10
         } else {
             let width = 2 * iqr * pow(n, -1.0 / 3.0)
-            count = min(100, max(5, Int(ceil(range / width))))
+            count = Int(exactly: min(100, max(5, ceil(range / width)))) ?? 10
         }
         return (minValue, maxValue, range / Double(count))
     }

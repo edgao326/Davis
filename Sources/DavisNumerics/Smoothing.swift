@@ -3,8 +3,9 @@ import Foundation
 public enum Smoothing {
     public static func savitzkyGolay(_ y: [Double], left: Int, right: Int, order: Int) -> [Double] {
         let n = y.count
+        guard left >= 0, left < n, right >= 0, right < n - left else { return y }
         let window = left + right + 1
-        guard n > 0, left >= 0, right >= 0, order >= 0, window > order, n >= window else { return y }
+        guard order >= 0, window > order else { return y }
         var output = [Double](repeating: 0, count: n)
         var centreCoefficients: [Double]?
         for index in 0..<n {

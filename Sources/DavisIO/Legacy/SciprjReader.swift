@@ -48,7 +48,7 @@ public enum SciprjReader {
                 }
                 let block = lines[(i + 1)..<endIdx]
                 if let xmlStart = block.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("<table") }) {
-                    let xmlEnd = block.lastIndex(where: { $0.contains("</table>") }) ?? (block.endIndex - 1)
+                    let xmlEnd = block[xmlStart...].lastIndex(where: { $0.contains("</table>") }) ?? (block.endIndex - 1)
                     let xml = block[xmlStart...xmlEnd].joined(separator: "\n")
                     let parsed = try SciprjTableXML.parseTable(xml: xml)
                     let tbl = parsed.table
@@ -76,7 +76,7 @@ public enum SciprjReader {
                 }
                 let block = lines[(i + 1)..<endIdx]
                 if let xmlStart = block.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("<matrix") }) {
-                    let xmlEnd = block.lastIndex(where: { $0.contains("</matrix>") }) ?? (block.endIndex - 1)
+                    let xmlEnd = block[xmlStart...].lastIndex(where: { $0.contains("</matrix>") }) ?? (block.endIndex - 1)
                     let xml = block[xmlStart...xmlEnd].joined(separator: "\n")
                     let mat = try SciprjTableXML.parseMatrix(xml: xml)
                     state.matrices[mat.id] = mat

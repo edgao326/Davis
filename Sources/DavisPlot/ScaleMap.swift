@@ -33,7 +33,11 @@ public struct ScaleMap: Equatable {
         case .linear:
             let span = domainMax - domainMin
             guard abs(span) > 0 else { return rangeMin }
-            t = (value - domainMin) / span
+            if span.isFinite {
+                t = (value - domainMin) / span
+            } else {
+                t = (value / 2 - domainMin / 2) / (domainMax / 2 - domainMin / 2)
+            }
         case .log10:
             guard value > 0, domainMin > 0, domainMax > 0 else { return nil }
             let lo = log10(domainMin)
@@ -43,7 +47,8 @@ public struct ScaleMap: Equatable {
             t = (log10(value) - lo) / span
         }
         let u = inverted ? (1.0 - t) : t
-        return rangeMin + CGFloat(u) * (rangeMax - rangeMin)
+        let point = rangeMin + CGFloat(u) * (rangeMax - rangeMin)
+        return point.isFinite ? point : nil
     }
 
     /// Maps a page coordinate back to a data value.
@@ -54,7 +59,8 @@ public struct ScaleMap: Equatable {
         let t = inverted ? (1.0 - u) : u
         switch scale {
         case .linear:
-            return domainMin + t * (domainMax - domainMin)
+            let span = domainMax - domainMin
+            return span.isFinite ? domainMin + t * span : (1 - t) * domainMin + t * domainMax
         case .log10:
             guard domainMin > 0, domainMax > 0 else { return domainMin }
             let lo = log10(domainMin)

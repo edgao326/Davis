@@ -25,7 +25,7 @@ public final class CodecDataFiles {
     }
 
     public static func doubles(_ data: Data, count: Int) -> [Double]? {
-        guard data.count >= count * 8 else { return nil }
+        guard count >= 0, count <= data.count / MemoryLayout<Double>.size else { return nil }
         return data.withUnsafeBytes { buffer -> [Double]? in
             guard let source = buffer.baseAddress?.assumingMemoryBound(to: Double.self)
             else { return nil }

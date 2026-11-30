@@ -78,6 +78,9 @@ extension DerivationEngine {
         guard var matrix = state.matrices[s.matrix] else {
             throw EditError("The matrix no longer exists.")
         }
+        guard Matrix.cellCount(rows: matrix.rows, columns: matrix.columns) == matrix.values.count else {
+            throw EditError("Matrix data does not match its dimensions.")
+        }
         let formula = try Formula(s.expression)
         for row in 0..<matrix.rows {
             for column in 0..<matrix.columns {

@@ -39,8 +39,7 @@ struct Plot3DData {
                 columns: matrix.columns, rows: matrix.rows,
                 xFrom: matrix.xFrom, xTo: matrix.xTo, yFrom: matrix.yFrom, yTo: matrix.yTo
             ) { col, row, _, _ in
-                let index = row * matrix.columns + col
-                return matrix.values.indices.contains(index) ? matrix.values[index] : .nan
+                matrix.value(row: row, column: col) ?? .nan
             }
         case .function(let spec):
             guard let formula = try? Formula(spec.expression) else { return Self() }
@@ -77,8 +76,11 @@ struct Plot3DData {
         let ny = min(rows, 101)
         let points: [PlotPoint3D?] = (0..<ny).flatMap { row in
             (0..<nx).map { col in
-                let c = Int((Double(columns - 1) * Double(col) / Double(max(1, nx - 1))).rounded())
-                let r = Int((Double(rows - 1) * Double(row) / Double(max(1, ny - 1))).rounded())
+                guard let mappedColumn = Int(exactly: (Double(columns - 1) * Double(col) / Double(max(1, nx - 1))).rounded()),
+                    let mappedRow = Int(exactly: (Double(rows - 1) * Double(row) / Double(max(1, ny - 1))).rounded())
+                else { return nil }
+                let c = min(mappedColumn, columns - 1)
+                let r = min(mappedRow, rows - 1)
                 let tx = Double(c) / Double(max(1, columns - 1))
                 let ty = Double(r) / Double(max(1, rows - 1))
                 let x = (1 - tx) * xFrom + tx * xTo

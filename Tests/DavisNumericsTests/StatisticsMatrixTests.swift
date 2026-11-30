@@ -2,6 +2,27 @@ import Testing
 import DavisNumerics
 import DavisTestSupport
 
+@Test func invalidStatisticsBoundsDoNotIndexOrAllocate() {
+    #expect(Statistics.percentile([], 50).isNaN)
+    for percentile in [-1, 101, Double.nan, .infinity] {
+        #expect(Statistics.percentile([1, 2], percentile).isNaN)
+    }
+    #expect(Statistics.histogram([1, 2], begin: 0, end: 1, binSize: 1e-20).isEmpty)
+    #expect(Statistics.histogram([1, 2], begin: 0, end: .infinity, binSize: 1).isEmpty)
+    #expect(Statistics.histogram([0, 1], begin: 0, end: 1, binSize: 0.5) == [1, 1])
+    let options = Statistics.automaticBins([0, 1, .infinity])
+    #expect(options.end == 1 && options.binSize.isFinite)
+}
+
+@Test func matrixAndSmoothingSettingsCannotOverflowIndices() {
+    #expect(Contours.lines(values: [1], rows: .max, columns: 2, level: 0).isEmpty)
+    #expect(Smoothing.savitzkyGolay([1, 2], left: .max, right: 1, order: 1) == [1, 2])
+    #expect(Smoothing.savitzkyGolay([], left: 0, right: 0, order: 0).isEmpty)
+    #expect(SpecialFunctions.besselJ(.min, 1).isNaN)
+    #expect(SpecialFunctions.besselY(.max, 1).isNaN)
+    #expect(SpecialFunctions.besselJnZero(.max, 1).isNaN)
+}
+
 @Test func summaryAndPercentilesMatchReference() {
     let y = ReferenceData.S03().y
     let summary = Statistics.summary(y)

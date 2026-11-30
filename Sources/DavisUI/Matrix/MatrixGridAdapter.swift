@@ -49,10 +49,7 @@ public final class MatrixGridAdapter: GridAdapter {
     }
 
     public func text(row: Int, column: Int) -> String {
-        guard let matrix, row >= 0, row < matrix.rows, column >= 0, column < matrix.columns else {
-            return ""
-        }
-        let value = matrix.values[row * matrix.columns + column]
+        guard let matrix, let value = matrix.value(row: row, column: column) else { return "" }
         return CellFormatter.display(value, format: matrix.format)
     }
 
@@ -153,7 +150,7 @@ public final class MatrixGridAdapter: GridAdapter {
         guard !bounds.rows.isEmpty, !bounds.columns.isEmpty else { return "" }
         let rows = bounds.rows.map { r in
             bounds.columns.map { c in
-                let value = matrix.values[r * matrix.columns + c]
+                let value = matrix.value(row: r, column: c) ?? .nan
                 let cell = value.isNaN ? "" : CellFormatter.editable(value, format: matrix.format)
                 return GridClipboard.quote(cell)
             }.joined(separator: "\t")
@@ -250,8 +247,8 @@ public final class MatrixGridAdapter: GridAdapter {
             guard let self, let matrix = self.matrix else { return }
             let points = self.selectedPoints(in: selection, matrix: matrix)
             let numbers = points.compactMap { p -> Double? in
-                let v = matrix.values[p.row * matrix.columns + p.column]
-                return v.isNaN ? nil : v
+                guard let value = matrix.value(row: p.row, column: p.column), !value.isNaN else { return nil }
+                return value
             }
             if numbers.count > 1 {
                 self.workspace.selectionStats = SelectionStatistics(values: numbers)
@@ -266,6 +263,10 @@ public final class MatrixGridAdapter: GridAdapter {
     private func selectionBounds(
         _ selection: GridSelection, matrix: Matrix
     ) -> (rows: [Int], columns: [Int]) {
+        guard matrix.rows > 0, matrix.columns > 0,
+            matrix.values.count / matrix.columns == matrix.rows,
+            matrix.values.count % matrix.columns == 0
+        else { return ([], []) }
         switch selection {
         case .cells(let a, let b):
             let r0 = max(0, min(a.row, b.row))

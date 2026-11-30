@@ -49,6 +49,18 @@ private struct TestContext: EvaluationContext {
     #expect(try Formula("1 + 2").evaluate(context) == 3)
 }
 
+@Test func formulaIntegerArgumentsFailSafely() throws {
+    let context = TestContext(tables: ["T": ["A": [42]]])
+    #expect(try Formula("tablecol(\"T\", \"A\", 1.9)").evaluate(context) == 42)
+    for source in [
+        "tablecol(\"T\", \"A\", 0/0)", "tablecol(\"T\", \"A\", 1e30)",
+        "cell(1/0, 1)", "bessel_jn(1, 1e30)", "bessel_yn(1, 0/0)", "bessel_jn_zero(1, 1/0)",
+    ] {
+        #expect(try Formula(source).evaluate(context).isNaN)
+    }
+    #expect(try Formula("tablecol(\"T\", \"A\", 2)").evaluate(context).isNaN)
+}
+
 @Test func formulaGoldenCasesEvaluateCorrectly() throws {
     for item in Goldens.array("formula.cases") {
         let pair = Goldens.arrayAny(item)

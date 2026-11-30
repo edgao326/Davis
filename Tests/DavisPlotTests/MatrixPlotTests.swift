@@ -7,6 +7,16 @@ import Testing
 
 @Suite("MatrixPlotTests")
 struct MatrixPlotTests {
+    @Test func extremeMatrixColorRangesStaySafe() {
+        let matrix = Matrix(id: UUID(), name: "Extreme", rows: 1, columns: 2,
+            values: [-.greatestFiniteMagnitude, .greatestFiniteMagnitude])
+        #expect(ColorMaps.image(for: matrix, mapName: "gray", quantizedLevels: .max) != nil)
+        #expect(ColorMaps.image(for: matrix, mapName: "gray", minOverride: .nan) == nil)
+        #expect(ColorMaps.colorBarImage(mapName: "gray", height: .max) == nil)
+        let levels = SceneBuilder.contourLevels(min: -.greatestFiniteMagnitude, max: .greatestFiniteMagnitude, count: .max)
+        #expect(!levels.isEmpty && levels.count <= 256 && levels.allSatisfy { $0.isFinite })
+        #expect(SceneBuilder.contourLevels(min: 0, max: .infinity, count: 5).isEmpty)
+    }
     @Test func colorMapStopsAtZeroHalfAndOneMatchReference() throws {
         for name in ColorMaps.allNames {
             let stops = ColorMaps.stops(named: name)

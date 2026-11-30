@@ -181,6 +181,9 @@ extension Column: Codable {
 
         let envelope = try c.decode(ValuesEnvelopeDecodable.self, forKey: .values).envelope
         if let file = envelope.file {
+            guard (0...10_000_000).contains(envelope.count) else {
+                throw DecodingError.dataCorruptedError(forKey: .values, in: c, debugDescription: "Invalid column length.")
+            }
             values = Column.decodeValuesFile(
                 file, kind: envelope.kind, count: envelope.count, decoder: decoder)
         } else if envelope.kind == "text", let strings = envelope.strings {

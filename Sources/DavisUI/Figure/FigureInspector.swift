@@ -182,7 +182,7 @@ public struct FigureInspector: View {
 
             LabeledRow(String(localized: "Font size")) {
                 Stepper(
-                    "\(Int(figure.baseFontSize)) pt",
+                    "\(Int(exactly: figure.baseFontSize.rounded(.towardZero)).map(String.init) ?? "—") pt",
                     value: Binding(
                         get: { figure.baseFontSize },
                         set: { sz in

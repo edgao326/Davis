@@ -20,9 +20,12 @@ public enum FigureExport {
 
     public static func png(_ scene: Scene, dpi: Double = 300, transparent: Bool = false) -> Data {
         let scale = CGFloat(max(1, dpi) / 72.0)
-        let width = max(1, Int((scene.size.width * scale).rounded()))
-        let height = max(1, Int((scene.size.height * scale).rounded()))
-        guard let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
+        guard dpi.isFinite,
+            let width = Int(exactly: max(1, (scene.size.width * scale).rounded())),
+            let height = Int(exactly: max(1, (scene.size.height * scale).rounded())),
+            scene.size.width.isFinite, scene.size.height.isFinite,
+            width <= 64_000_000 / height,
+            let colorSpace = CGColorSpace(name: CGColorSpace.sRGB),
             let ctx = CGContext(
                 data: nil, width: width, height: height,
                 bitsPerComponent: 8, bytesPerRow: 0, space: colorSpace,

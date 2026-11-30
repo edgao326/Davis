@@ -4,6 +4,9 @@ import Foundation
 extension ProjectState {
     private func matrixOrThrow(_ id: UUID) throws -> Matrix {
         guard let m = matrices[id] else { throw EditError("That matrix does not exist.") }
+        guard Matrix.cellCount(rows: m.rows, columns: m.columns) == m.values.count else {
+            throw EditError("Matrix data does not match its dimensions.")
+        }
         return m
     }
 
@@ -29,7 +32,10 @@ extension ProjectState {
         guard rows > 0, columns > 0 else {
             throw EditError("A matrix needs at least one row and one column.")
         }
-        var v = [Double](repeating: .nan, count: rows * columns)
+        guard let count = Matrix.cellCount(rows: rows, columns: columns) else {
+            throw EditError("The matrix dimensions are too large.")
+        }
+        var v = [Double](repeating: .nan, count: count)
         for r in 0..<min(rows, m.rows) {
             for c in 0..<min(columns, m.columns) {
                 v[r * columns + c] = m.values[r * m.columns + c]
@@ -149,7 +155,7 @@ extension ProjectState {
         var v: [Double] = []
         for r in 0..<t.rowCount {
             for column in t.columns {
-                guard case .number(let a) = column.values else {
+                guard case .number(let a) = column.values, a.indices.contains(r) else {
                     throw EditError("Only numeric columns can become a matrix.")
                 }
                 v.append(a[r])

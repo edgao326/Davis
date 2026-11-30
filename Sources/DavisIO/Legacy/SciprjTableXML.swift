@@ -138,8 +138,9 @@ private final class TableXMLDelegate: NSObject, XMLParserDelegate {
 
     func build() -> SciprjTableXML.ParsedTable? {
         guard tableClosed else { return nil }
-        let maxRowIndex = cols.flatMap { $0.rows.keys }.max().map { $0 + 1 } ?? 0
-        let rowCount = max(declaredRows, maxRowIndex)
+        let lastRow = cols.flatMap { $0.rows.keys }.max() ?? -1
+        guard lastRow < 10_000_000, declaredRows <= 10_000_000 else { return nil }
+        let rowCount = max(0, declaredRows, lastRow + 1)
         var builtCols: [Column] = []
         var formulas: [(UUID, String)] = []
         var unparsed: [String] = []
@@ -266,7 +267,9 @@ private final class MatrixXMLDelegate: NSObject, XMLParserDelegate {
 
     func build() -> Matrix? {
         guard closed, rows > 0, columns > 0 else { return nil }
-        var values = [Double](repeating: 0, count: rows * columns)
+        let (count, overflow) = rows.multipliedReportingOverflow(by: columns)
+        guard !overflow, count <= 10_000_000 else { return nil }
+        var values = [Double](repeating: 0, count: count)
         for (r, c, v) in cells where r >= 0 && r < rows && c >= 0 && c < columns {
             values[r * columns + c] = v
         }

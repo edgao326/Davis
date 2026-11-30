@@ -4,6 +4,34 @@ import Testing
 @testable import DavisCore
 @testable import DavisIO
 
+@Test func damagedDataCountsAreRejected() throws {
+    #expect(CodecDataFiles.doubles(Data(repeating: 0, count: 8), count: .max) == nil)
+    #expect(CodecDataFiles.doubles(Data(repeating: 0, count: 8), count: -1) == nil)
+    #expect(CodecDataFiles.doubles(CodecDataFiles.doublesData([42]), count: 1) == [42])
+
+    var state = ProjectState()
+    let table = try state.addTable(name: "Table", rows: 2, columns: 1)
+    state.tables[table]?.columns[0].values = .number([1])
+    let damagedTable = try ProjectCodec.encode(state, workspace: WorkspaceState())
+    #expect(throws: EditError.self) { try ProjectCodec.decode(damagedTable) }
+
+    state = ProjectState()
+    let matrix = try state.addMatrix(name: "Matrix", rows: 2, columns: 2)
+    #expect(throws: EditError.self) { try state.setMatrixSize(matrix: matrix, rows: .max, columns: 2) }
+    state.matrices[matrix]?.values = [1]
+    let damagedMatrix = try ProjectCodec.encode(state, workspace: WorkspaceState())
+    #expect(throws: DecodingError.self) { try ProjectCodec.decode(damagedMatrix) }
+}
+
+@Test func invalidLegacyDimensionsAreRejected() {
+    #expect(throws: SciprjError.self) {
+        try SciprjTableXML.parseTable(xml: "<table rows=\"1\"><column><row index=\"\(Int.max)\">1</row></column></table>")
+    }
+    #expect(throws: SciprjError.self) {
+        try SciprjTableXML.parseMatrix(xml: "<matrix rows=\"\(Int.max)\" columns=\"2\"></matrix>")
+    }
+}
+
 private func richState() throws -> ProjectState {
     var p = ProjectState()
     let t = try p.addTable(name: "T", rows: 3, columns: 3)

@@ -71,9 +71,13 @@ public enum ColorMaps {
     ) -> (image: CGImage, min: Double, max: Double)? {
         let rows = matrix.rows
         let cols = matrix.columns
-        guard rows > 0, cols > 0, matrix.values.count == rows * cols else { return nil }
+        guard rows > 0, cols > 0, matrix.values.count / cols == rows,
+            matrix.values.count % cols == 0, matrix.values.count <= Int.max / 4,
+            minOverride?.isFinite != false, maxOverride?.isFinite != false
+        else { return nil }
 
         let s = stops(named: mapName)
+        guard s.count >= 2 else { return nil }
         let stopCountMinus1 = Double(max(1, s.count - 1))
         var zMin = minOverride ?? Double.infinity
         var zMax = maxOverride ?? -Double.infinity
@@ -105,12 +109,19 @@ public enum ColorMaps {
                     bytes[idx + 3] = 0
                     continue
                 }
-                var t = (v - zMin) * invSpan
-                if t < 0 { t = 0 } else if t > 1 { t = 1 }
+                var t: Double
+                if !span.isFinite {
+                    t = (v / 2 - zMin / 2) / (zMax / 2 - zMin / 2)
+                } else if !invSpan.isFinite {
+                    t = (v - zMin) / span
+                } else {
+                    t = (v - zMin) * invSpan
+                }
+                t = t.isNaN ? 0 : min(1, max(0, t))
                 if let levels = quantizedLevels, levels > 0 {
-                    let bands = levels + 1
-                    let band = min(bands - 1, max(0, Int(floor(t * Double(bands)))))
-                    t = Double(band) / Double(max(1, bands - 1))
+                    let bands = Double(levels) + 1
+                    let band = min(Double(levels), floor(t * bands))
+                    t = band / Double(levels)
                 }
                 let pos = t * stopCountMinus1
                 let lo = Int(pos)
@@ -133,6 +144,7 @@ public enum ColorMaps {
 
     public static func colorBarImage(mapName: String, height: Int = 256) -> CGImage? {
         let h = max(2, height)
+        guard h <= 1_000_000 else { return nil }
         var bytes = [UInt8](repeating: 0, count: h * 4)
         for row in 0..<h {
             // Buffer row 0 = top = t=1; row h-1 = bottom = t=0.

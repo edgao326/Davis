@@ -172,7 +172,7 @@ extension TextImporter {
             rows = Array(rows.dropFirst())
         }
         let totalRowCount = rows.count
-        if let maxRows { rows = Array(rows.prefix(maxRows)) }
+        if let maxRows { rows = Array(rows.prefix(max(0, maxRows))) }
         let columnCount = max(rows.map { $0.count }.max() ?? 0, names.count)
         guard columnCount > 0 else { throw EditError("The file contains no data.") }
         return RawImportedTable(

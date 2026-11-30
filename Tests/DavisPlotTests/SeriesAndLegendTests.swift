@@ -7,6 +7,15 @@ import Testing
 
 @Suite("SeriesAndLegendTests")
 struct SeriesAndLegendTests {
+    @Test func decimationAndMappingAcceptExtremeCoordinates() {
+        let points = (0..<15).map { CGPoint(x: $0, y: $0) }
+        #expect(Decimation.decimate(points, plotWidth: .infinity) == points)
+        #expect(Decimation.decimate([], plotWidth: 1).isEmpty)
+        let map = ScaleMap(domainMin: -.greatestFiniteMagnitude, domainMax: .greatestFiniteMagnitude)
+        #expect(map.toPlot(0) == 50)
+        #expect(map.toPlot(.greatestFiniteMagnitude) == 100)
+        #expect(map.toData(50) == 0)
+    }
     @Test func lineThroughUnitSquareMapsToPlotDiagonal() throws {
         var state = ProjectState()
         let tid = try state.addTable(name: "T", rows: 2, columns: 2)

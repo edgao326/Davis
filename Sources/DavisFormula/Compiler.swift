@@ -155,7 +155,8 @@ enum Compiler {
         return { context in
             guard case .string(let table) = arguments[0].kind,
                   case .string(let column) = arguments[1].kind else { return .nan }
-            let row = rowArgument.map { Int($0(context)) } ?? context.row
+            let row = rowArgument.map { Int(exactly: $0(context).rounded(.towardZero)) } ?? context.row
+            guard let row else { return .nan }
             switch context.tableColumn(table: table, column: column, row: row) {
             case .number(let value): return value
             case .text, .missing: return .nan

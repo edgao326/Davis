@@ -47,7 +47,7 @@ struct CoreFormulaContext: EvaluationContext {
         guard let id = matrix, let m = state.matrices[id],
             i >= 1, j >= 1, i <= m.rows, j <= m.columns
         else { return .nan }
-        return m.values[(i - 1) * m.columns + j - 1]
+        return m.value(row: i - 1, column: j - 1) ?? .nan
     }
 
     static func lookup(state: ProjectState, table: UUID, name: String, row: Int) -> ColumnLookup {
@@ -56,8 +56,7 @@ struct CoreFormulaContext: EvaluationContext {
         }
         guard row >= 1, row <= t.rowCount else { return .number(.nan) }
         switch c.values {
-        case .number(let a): return .number(a[row - 1])
-        case .date(let a): return .number(a[row - 1])
+        case .number(let a), .date(let a): return .number(a.indices.contains(row - 1) ? a[row - 1] : .nan)
         case .text: return .text
         }
     }

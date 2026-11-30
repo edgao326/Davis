@@ -72,7 +72,7 @@ public final class TableGridAdapter: GridAdapter {
     }
 
     public func text(row: Int, column: Int) -> String {
-        guard let c = table?.columns[safe: column] else { return "" }
+        guard row >= 0, let c = table?.columns[safe: column] else { return "" }
         switch c.values {
         case .number(let a), .date(let a):
             guard row < a.count else { return "" }
@@ -84,7 +84,7 @@ public final class TableGridAdapter: GridAdapter {
 
     /// The clipboard/edit variant (ASCII minus).
     public func editableText(row: Int, column: Int) -> String {
-        guard let c = table?.columns[safe: column] else { return "" }
+        guard row >= 0, let c = table?.columns[safe: column] else { return "" }
         switch c.values {
         case .number(let a), .date(let a):
             guard row < a.count else { return "" }

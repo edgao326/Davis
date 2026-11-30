@@ -29,7 +29,7 @@ public struct RGBA: Equatable {
 
     public var hex: String {
         func byte(_ v: Double) -> Int {
-            min(255, max(0, Int((v * 255).rounded())))
+            Int((min(1, max(0, v.isNaN ? 0 : v)) * 255).rounded())
         }
         return String(format: "#%02X%02X%02X%02X", byte(red), byte(green), byte(blue), byte(alpha))
     }

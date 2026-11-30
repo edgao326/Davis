@@ -2,7 +2,9 @@ import Foundation
 
 public enum Contours {
     public static func lines(values: [Double], rows: Int, columns: Int, level: Double) -> [[(x: Double, y: Double)]] {
-        guard rows > 1, columns > 1, values.count == rows * columns else { return [] }
+        guard rows > 1, columns > 1, values.count / columns == rows,
+            values.count % columns == 0
+        else { return [] }
         typealias Point = (x: Double, y: Double)
         typealias Segment = (a: Point, b: Point)
         var segments: [Segment] = []

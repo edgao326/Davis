@@ -29,8 +29,9 @@ public struct GridMetrics {
 
     /// The row containing `y` (0-based), or nil outside the content.
     public func row(at y: CGFloat) -> Int? {
-        guard rowHeight > 0, y >= 0 else { return nil }
-        let row = Int(y / rowHeight)
+        guard rowHeight.isFinite, rowHeight > 0, y >= 0,
+            let row = Int(exactly: (y / rowHeight).rounded(.towardZero))
+        else { return nil }
         return row < rowCount ? row : nil
     }
 
@@ -70,9 +71,12 @@ public struct GridMetrics {
 
     /// Rows intersecting `rect` (inclusive bounds).
     public func visibleRows(in rect: CGRect) -> Range<Int> {
-        guard rowHeight > 0 else { return 0..<0 }
-        let first = max(0, Int(rect.minY / rowHeight))
-        let last = min(rowCount - 1, Int(rect.maxY / rowHeight))
+        guard rowHeight.isFinite, rowHeight > 0, rowCount > 0, !rect.isNull,
+            rect.minY.isFinite, rect.maxY.isFinite,
+            let first = Int(exactly: max(0, (rect.minY / rowHeight).rounded(.towardZero))),
+            rect.maxY / rowHeight > -1
+        else { return 0..<0 }
+        let last = min(rowCount - 1, Int(exactly: (rect.maxY / rowHeight).rounded(.towardZero)) ?? (rowCount - 1))
         guard last >= first else { return 0..<0 }
         return first..<(last + 1)
     }

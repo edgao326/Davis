@@ -4,6 +4,8 @@ import DavisNumerics
 import Foundation
 
 extension SceneBuilder {
+    private static let contourLevelLimit = 256
+
     static func appendMatrixSeries(
         _ series: Series, layerID: UUID, figure: Figure, data: DataProvider,
         xMap: ScaleMap, yMap: ScaleMap, plot: CGRect, theme: FigureTheme,
@@ -39,7 +41,7 @@ extension SceneBuilder {
             }
 
         case .contourFilled:
-            let levelCount = max(1, series.style.contour.levels)
+            let levelCount = min(contourLevelLimit, max(1, series.style.contour.levels))
             if let built = ColorMaps.image(
                 for: matrix, mapName: mapName,
                 minOverride: zMinOverride, maxOverride: zMaxOverride,
@@ -78,9 +80,12 @@ extension SceneBuilder {
     }
 
     public static func contourLevels(min zMin: Double, max zMax: Double, count: Int) -> [Double] {
-        guard count > 0, zMax > zMin else { return [] }
+        guard count > 0, zMin.isFinite, zMax.isFinite, zMax > zMin else { return [] }
+        let count = min(count, contourLevelLimit)
+        let span = zMax - zMin
         return (1...count).map { k in
-            zMin + Double(k) / Double(count + 1) * (zMax - zMin)
+            let fraction = Double(k) / Double(count + 1)
+            return span.isFinite ? zMin + fraction * span : (1 - fraction) * zMin + fraction * zMax
         }
     }
 

@@ -39,7 +39,8 @@ extension ProjectState {
         gap: Double = 0.02
     ) throws {
         var f = try figureOrThrow(id)
-        guard rows > 0, columns > 0, rows * columns >= f.layers.count else {
+        let (capacity, overflow) = rows.multipliedReportingOverflow(by: columns)
+        guard rows > 0, columns > 0, !overflow, capacity >= f.layers.count else {
             throw EditError("That grid cannot hold the layers.")
         }
         let w = (1 - Double(columns - 1) * gap) / Double(columns)

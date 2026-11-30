@@ -71,8 +71,7 @@ public enum TextExporter {
                     "January", "February", "March", "April", "May", "June",
                     "July", "August", "September", "October", "November", "December",
                 ]
-            let index = Int(value) - 1
-            return names.indices.contains(index) ? names[index] : String(value)
+            return name(for: value, in: names)
         case .weekday(let short):
             let names =
                 short
@@ -81,11 +80,17 @@ public enum TextExporter {
                     "Monday", "Tuesday", "Wednesday", "Thursday",
                     "Friday", "Saturday", "Sunday",
                 ]
-            let index = Int(value) - 1
-            return names.indices.contains(index) ? names[index] : String(value)
+            return name(for: value, in: names)
         case .text:
             return String(value)
         }
+    }
+
+    private static func name(for value: Double, in names: [String]) -> String {
+        guard let ordinal = Int(exactly: value.rounded(.towardZero)),
+            ordinal > 0, ordinal <= names.count
+        else { return String(value) }
+        return names[ordinal - 1]
     }
 
     /// RFC 4180: quote when the field contains the separator, a quote or a

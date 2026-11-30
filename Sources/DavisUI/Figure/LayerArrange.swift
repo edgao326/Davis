@@ -55,7 +55,7 @@ public enum LayerArrange {
             guard !allSeries.isEmpty else { return }
             let baseLayer = figure.layers.first ?? Layer(id: UUID())
             let cols = allSeries.count <= 2 ? allSeries.count : 2
-            let rows = Int(ceil(Double(allSeries.count) / Double(cols)))
+            let rows = allSeries.count / cols + (allSeries.count % cols == 0 ? 0 : 1)
             let frames = gridFrames(rows: rows, cols: cols, gap: gap)
             figure.layers = allSeries.enumerated().map { idx, series in
                 var layer = baseLayer

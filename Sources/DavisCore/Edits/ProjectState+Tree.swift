@@ -91,6 +91,9 @@ extension ProjectState {
         guard rows > 0, columns > 0 else {
             throw EditError("A matrix needs at least one row and one column.")
         }
+        guard Matrix.cellCount(rows: rows, columns: columns) != nil else {
+            throw EditError("The matrix dimensions are too large.")
+        }
         let parentID = parent ?? rootFolder
         _ = try checkedFolder(parentID)
         let id = UUID()

@@ -9,6 +9,12 @@ import Testing
 
 @Suite("ExportAndPrintTests")
 struct ExportAndPrintTests {
+    @Test func extremeRasterDimensionsAndColorsDoNotTrap() {
+        #expect(FigureExport.png(Scene(size: CGSize(width: CGFloat.infinity, height: 100))).isEmpty)
+        #expect(FigureExport.png(Scene(size: CGSize(width: 100, height: 100)), dpi: .infinity).isEmpty)
+        #expect(FigureExport.png(Scene(size: CGSize(width: 100_000, height: 100_000))).isEmpty)
+        #expect(RGBA(.nan, -.infinity, 1e30, 1).hex == "#0000FFFF")
+    }
     @Test func s03PdfContainsAxisTitlesAndTickLabels() throws {
         let s = ReferenceData.S03()
         var state = ProjectState()

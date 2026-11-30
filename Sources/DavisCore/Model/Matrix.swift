@@ -20,9 +20,23 @@ public struct Matrix: Equatable {
         self.name = name
         self.rows = rows
         self.columns = columns
-        self.values = values ?? [Double](repeating: .nan, count: rows * columns)
+        self.values = values ?? [Double](repeating: .nan, count: Self.cellCount(rows: rows, columns: columns) ?? 0)
         xTo = Double(columns)
         yTo = Double(rows)
+    }
+
+    static func cellCount(rows: Int, columns: Int) -> Int? {
+        guard rows > 0, columns > 0 else { return nil }
+        let (count, overflow) = rows.multipliedReportingOverflow(by: columns)
+        return !overflow && count <= 10_000_000 ? count : nil
+    }
+
+    public func value(row: Int, column: Int) -> Double? {
+        guard row >= 0, row < rows, column >= 0, column < columns else { return nil }
+        let (offset, overflow) = row.multipliedReportingOverflow(by: columns)
+        guard !overflow else { return nil }
+        let (index, indexOverflow) = offset.addingReportingOverflow(column)
+        return !indexOverflow && values.indices.contains(index) ? values[index] : nil
     }
 }
 
@@ -47,16 +61,22 @@ extension Matrix: Codable {
         label = try c.decodeIfPresent(String.self, forKey: .label) ?? ""
         rows = try c.decode(Int.self, forKey: .rows)
         columns = try c.decode(Int.self, forKey: .columns)
+        guard let count = Self.cellCount(rows: rows, columns: columns) else {
+            throw DecodingError.dataCorruptedError(forKey: .rows, in: c, debugDescription: "Invalid matrix dimensions.")
+        }
         if let ref = try? c.decode(MatrixValuesRef.self, forKey: .values),
             ref.file != nil
         {
             values = Matrix.decodeValuesFile(
-                ref, count: rows * columns,
+                ref, count: count,
                 decoder: decoder)
         } else {
             values =
                 (try? c.decode([Double?].self, forKey: .values))?
-                .map { $0 ?? .nan } ?? [Double](repeating: .nan, count: rows * columns)
+                .map { $0 ?? .nan } ?? [Double](repeating: .nan, count: count)
+        }
+        guard values.count == count else {
+            throw DecodingError.dataCorruptedError(forKey: .values, in: c, debugDescription: "Matrix data does not match its dimensions.")
         }
         xFrom = try c.decodeIfPresent(Double.self, forKey: .xFrom) ?? 1
         xTo = try c.decodeIfPresent(Double.self, forKey: .xTo) ?? Double(columns)

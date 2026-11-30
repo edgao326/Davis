@@ -6,8 +6,9 @@ import Foundation
 /// each bucket's minimum and maximum Y vertices in x-order (at most `4 * plotWidth * 2` vertices).
 public enum Decimation {
     public static func decimate(_ points: [CGPoint], plotWidth: CGFloat) -> [CGPoint] {
-        let bucketCount = max(1, Int(ceil(max(1, plotWidth) * 4)))
-        guard points.count > bucketCount * 2 else { return points }
+        guard plotWidth.isFinite, let bucketCount = Int(exactly: ceil(max(1, plotWidth) * 4)),
+            bucketCount <= (points.count - 1) / 2, !points.isEmpty
+        else { return points }
 
         var minX = CGFloat.infinity
         var maxX = -CGFloat.infinity
@@ -16,6 +17,7 @@ public enum Decimation {
             if p.x > maxX { maxX = p.x }
         }
         let span = maxX - minX
+        guard span.isFinite else { return points }
         guard span > 1e-9 else {
             guard let first = points.first else { return [] }
             var lo = first
@@ -34,7 +36,8 @@ public enum Decimation {
 
         for (i, p) in points.enumerated() {
             let norm = (p.x - minX) / span
-            let b = min(bucketCount - 1, max(0, Int(norm * CGFloat(bucketCount))))
+            guard let index = Int(exactly: (norm * CGFloat(bucketCount)).rounded(.towardZero)) else { continue }
+            let b = min(bucketCount - 1, max(0, index))
             if let curMin = minPts[b] {
                 if p.y < curMin.y {
                     minPts[b] = p

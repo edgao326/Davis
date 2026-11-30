@@ -6,6 +6,14 @@ import Testing
 
 /// M3 accept: GridMetrics, GridSelection, GridClipboard, CellFormatter.
 @Suite struct GridMetricsTests {
+    @Test func invalidCoordinatesDoNotProduceRowIndices() {
+        var metrics = GridMetrics(rowHeight: .leastNonzeroMagnitude)
+        metrics.rowCount = 10
+        #expect(metrics.row(at: .infinity) == nil)
+        #expect(metrics.row(at: 100) == nil)
+        #expect(metrics.visibleRows(in: .null).isEmpty)
+        #expect(metrics.visibleRows(in: CGRect(x: 0, y: 0, width: 100, height: 100)) == 0..<10)
+    }
     @Test func visibleRowsForScrolledRect() {
         var metrics = GridMetrics(rowHeight: 22)
         metrics.rowCount = 100

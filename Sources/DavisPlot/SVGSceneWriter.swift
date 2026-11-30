@@ -141,10 +141,7 @@ public enum SVGSceneWriter {
     }
 
     private static func cssColor(_ c: RGBA) -> String {
-        let r = min(255, max(0, Int((c.red * 255).rounded())))
-        let g = min(255, max(0, Int((c.green * 255).rounded())))
-        let b = min(255, max(0, Int((c.blue * 255).rounded())))
-        return String(format: "#%02X%02X%02X", r, g, b)
+        String(c.hex.prefix(7))
     }
 
     private static func svgJoin(_ join: CGLineJoin) -> String {

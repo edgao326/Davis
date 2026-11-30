@@ -6,6 +6,21 @@ import Testing
 @Suite("MatrixAndResultsTests")
 @MainActor
 struct MatrixAndResultsTests {
+    @Test func absentAndOutOfBoundsGridValuesStayEmpty() throws {
+        var state = ProjectState()
+        let table = try state.addTable(name: "Table", rows: 1, columns: 1)
+        let matrix = try state.addMatrix(name: "Matrix", rows: 2, columns: 2)
+        state.matrices[matrix]?.values = [42]
+        let project = ProjectModel(state: state)
+        let workspace = WorkspaceModel()
+        let tableGrid = TableGridAdapter(tableID: table, project: project, workspace: workspace)
+        let matrixGrid = MatrixGridAdapter(matrixID: matrix, project: project, workspace: workspace)
+        #expect(tableGrid.text(row: -1, column: 0).isEmpty)
+        #expect(tableGrid.editableText(row: -1, column: 0).isEmpty)
+        #expect(matrixGrid.text(row: 0, column: 0) == "42")
+        #expect(matrixGrid.text(row: 1, column: 1).isEmpty)
+        #expect(matrixGrid.copyText(of: .all).isEmpty)
+    }
     private func makeMatrixProject(rows: Int = 2, cols: Int = 2, values: [Double]? = nil)
         -> (UUID, ProjectModel, WorkspaceModel, MatrixGridAdapter)
     {

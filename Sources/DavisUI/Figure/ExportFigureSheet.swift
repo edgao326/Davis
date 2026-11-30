@@ -114,11 +114,13 @@ public struct ExportFigureSheet: View {
     }
 
     private var sizeSummary: String {
-        let w = Int(round(figure.width))
-        let h = Int(round(figure.height))
+        guard let w = Int(exactly: round(figure.width)), let h = Int(exactly: round(figure.height)) else {
+            return String(localized: "Invalid dimensions")
+        }
         if format == .png {
-            let pxW = Int(round(figure.width * dpi / 72.0))
-            let pxH = Int(round(figure.height * dpi / 72.0))
+            guard let pxW = Int(exactly: round(figure.width * dpi / 72.0)),
+                let pxH = Int(exactly: round(figure.height * dpi / 72.0))
+            else { return String(localized: "Invalid dimensions") }
             return "\(w) × \(h) pt (\(pxW) × \(pxH) px)"
         }
         return "\(w) × \(h) pt"
@@ -138,7 +140,9 @@ public enum FigureExportActions {
         switch format {
         case .pdf: return FigureExport.pdf(scene)
         case .svg: return Data(FigureExport.svg(scene).utf8)
-        case .png: return FigureExport.png(scene, dpi: dpi)
+        case .png:
+            let data = FigureExport.png(scene, dpi: dpi)
+            return data.isEmpty ? nil : data
         }
     }
 

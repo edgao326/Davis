@@ -30,20 +30,20 @@ public enum SpecialFunctions {
     }
 
     public static func besselJ(_ order: Int, _ x: Double) -> Double {
-        if order >= 0 { return jn(Int32(order), x) }
-        let sign = (abs(order) % 2 == 0) ? 1.0 : -1.0
-        return sign * jn(Int32(abs(order)), x)
+        guard let magnitude = Int32(exactly: order.magnitude) else { return .nan }
+        let sign = order < 0 && !order.isMultiple(of: 2) ? -1.0 : 1.0
+        return sign * jn(magnitude, x)
     }
 
     public static func besselY(_ order: Int, _ x: Double) -> Double {
-        if order >= 0 { return yn(Int32(order), x) }
-        let sign = (abs(order) % 2 == 0) ? 1.0 : -1.0
-        return sign * yn(Int32(abs(order)), x)
+        guard let magnitude = Int32(exactly: order.magnitude) else { return .nan }
+        let sign = order < 0 && !order.isMultiple(of: 2) ? -1.0 : 1.0
+        return sign * yn(magnitude, x)
     }
 
     public static func besselJnZero(_ n: Int, _ s: Int) -> Double {
-        guard n >= 0, s > 0 else { return .nan }
-        let mu = 4.0 * Double(n * n)
+        guard n >= 0, n < Int32.max, s > 0 else { return .nan }
+        let mu = 4.0 * (Double(n) * Double(n))
         let beta = Double.pi * (Double(s) + Double(n) / 2 - 0.25)
         let inv = 1.0 / (8.0 * beta)
         var x = beta - (mu - 1) * inv

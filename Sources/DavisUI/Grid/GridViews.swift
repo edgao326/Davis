@@ -275,14 +275,13 @@ final class GridGutterView: NSView {
     override var isFlipped: Bool { true }
 
     override func draw(_ dirtyRect: NSRect) {
-        guard let grid, let source = grid.dataSource else { return }
+        guard let grid, grid.dataSource != nil else { return }
         DS.NSColors.gridHeaderFill.setFill()
         bounds.fill()
         let metrics = grid.metrics
-        let first = max(0, Int(offsetY / metrics.rowHeight))
-        let last = min(source.rowCount - 1, Int((offsetY + bounds.height) / metrics.rowHeight))
-        guard last >= first else { return }
-        for r in first...last {
+        let rows = metrics.visibleRows(in: CGRect(x: 0, y: offsetY, width: bounds.width, height: bounds.height))
+        guard !rows.isEmpty else { return }
+        for r in rows {
             let rect = metrics.rect(forRow: r)
                 .offsetBy(dx: 0, dy: -offsetY)
                 .intersection(bounds)

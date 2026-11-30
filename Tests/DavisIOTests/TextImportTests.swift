@@ -4,6 +4,19 @@ import Testing
 @testable import DavisCore
 @testable import DavisIO
 
+@Test func textImportLimitsAndInvalidCalendarValues() throws {
+    let data = Data("x,y\n1,2\n".utf8)
+    #expect(try TextImporter.read(data, options: TextImporter.detect(data), maxRows: -1).rowCount == 0)
+
+    var state = ProjectState()
+    let id = try state.addTable(name: "Calendar", rows: 3, columns: 1)
+    state.tables[id]?.columns[0].values = .number([1.5, .infinity, -1e30])
+    state.tables[id]?.columns[0].format = .month(short: true)
+    let table = try #require(state.tables[id])
+    let csv = TextExporter.csv(table, displayed: true)
+    #expect(csv.contains("\nJan\ninf\n-1e+30\n"))
+}
+
 private func importText(_ text: String) throws -> ImportedTable {
     let data = Data(text.utf8)
     let options = TextImporter.detect(data)

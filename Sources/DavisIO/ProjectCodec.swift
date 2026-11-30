@@ -59,6 +59,11 @@ public enum ProjectCodec {
             decoder.userInfo[key] = box
         }
         let state = try decoder.decode(ProjectState.self, from: projectData)
+        guard state.tables.values.allSatisfy({ table in
+            table.rowCount >= 0 && table.columns.allSatisfy { $0.values.count == table.rowCount }
+        }) else {
+            throw EditError("Table data does not match its row count.")
+        }
         var workspace = WorkspaceState()
         if let data = files["workspace.json"] {
             workspace = (try? decoder.decode(WorkspaceState.self, from: data)) ?? workspace

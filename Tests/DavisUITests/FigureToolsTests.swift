@@ -56,6 +56,34 @@ struct FigureToolsTests {
         return view.subviews.lazy.compactMap { figureCanvas(in: $0) }.first
     }
 
+    @MainActor
+    @Test func closingFigureEditorDetachesCanvasCallbacks() async throws {
+        StandInEditors.register()
+        var state = ProjectState()
+        let figure = NodeRef.figure(try state.addFigure(name: "Figure"))
+        let table = NodeRef.table(try state.addTable(name: "Table"))
+        let project = ProjectModel(state: state)
+        let workspace = WorkspaceModel()
+        workspace.open(figure, state: state)
+        let host = NSHostingView(rootView: EditorRegistry.editor(
+            for: figure, project: project, workspace: workspace))
+        host.frame = CGRect(x: 0, y: 0, width: 500, height: 400)
+        host.layoutSubtreeIfNeeded()
+        let canvas = try #require(figureCanvas(in: host))
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+        try #require(canvas.onBeginTextEdit != nil)
+        try #require(canvas.onContextMenu != nil)
+
+        workspace.closeTab(figure, pane: 0)
+        workspace.open(table, state: state)
+        host.rootView = EditorRegistry.editor(for: table, project: project, workspace: workspace)
+        host.layoutSubtreeIfNeeded()
+        #expect(canvas.onBeginTextEdit == nil)
+        #expect(canvas.onContextMenu == nil)
+    }
+
     private final class MockContext: CanvasToolContext {
         let figureID: UUID
         var state: ProjectState

@@ -2,7 +2,6 @@ import AppKit
 import CoreGraphics
 import DavisCore
 import DavisPlot
-import SwiftUI
 
 /// The AppKit figure canvas view: draws the backdrop, white paper page with hairline border,
 /// cached Scene via CGSceneRenderer, and active tool overlay; handles zoom, pan, scroll-over-axis,
@@ -370,27 +369,5 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
             }
         }
         return union.isNull ? CGRect(x: scene.size.width / 2 - 50, y: scene.size.height / 2 - 12, width: 100, height: 24) : union
-    }
-}
-
-/// SwiftUI wrapper for `FigureCanvasNSView`.
-public struct FigureCanvasRepresentable: NSViewRepresentable {
-    let figureID: UUID
-    let project: ProjectModel
-    let workspace: WorkspaceModel
-    let selection: CanvasSelection
-    let revision: Int
-    let onReady: (FigureCanvasNSView) -> Void
-
-    public func makeNSView(context: Context) -> FigureCanvasNSView {
-        let view = FigureCanvasNSView(
-            figureID: figureID, project: project, workspace: workspace, selection: selection)
-        DispatchQueue.main.async { onReady(view) }
-        return view
-    }
-
-    public func updateNSView(_ nsView: FigureCanvasNSView, context: Context) {
-        nsView.rebuildSceneIfNeeded()
-        nsView.needsDisplay = true
     }
 }

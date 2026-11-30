@@ -11,6 +11,44 @@ public struct FigureActions {
     public var rescaleAll: () -> Void = {}
 }
 
+/// SwiftUI wrapper for `FigureCanvasNSView`.
+public struct FigureCanvasRepresentable: NSViewRepresentable {
+    let figureID: UUID
+    let project: ProjectModel
+    let workspace: WorkspaceModel
+    let selection: CanvasSelection
+    let revision: Int
+    let onReady: (FigureCanvasNSView) -> Void
+
+    public final class Coordinator {
+        fileprivate var isDismantled = false
+    }
+
+    public func makeCoordinator() -> Coordinator { Coordinator() }
+
+    public func makeNSView(context: Context) -> FigureCanvasNSView {
+        let view = FigureCanvasNSView(
+            figureID: figureID, project: project, workspace: workspace, selection: selection)
+        let coordinator = context.coordinator
+        DispatchQueue.main.async { [weak view] in
+            guard let view, !coordinator.isDismantled else { return }
+            onReady(view)
+        }
+        return view
+    }
+
+    public func updateNSView(_ nsView: FigureCanvasNSView, context: Context) {
+        nsView.rebuildSceneIfNeeded()
+        nsView.needsDisplay = true
+    }
+
+    public static func dismantleNSView(_ nsView: FigureCanvasNSView, coordinator: Coordinator) {
+        coordinator.isDismantled = true
+        nsView.onBeginTextEdit = nil
+        nsView.onContextMenu = nil
+    }
+}
+
 /// Complete figure editor: breadcrumb + AppKit canvas + inline text editor (UI §8, part-3 M5).
 public struct FigureEditorView: View {
     let figureID: UUID

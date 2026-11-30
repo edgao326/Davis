@@ -126,7 +126,18 @@ import Testing
         #expect(CellFormatter.display(-3.2, format: auto) == "\u{2212}3.2")
         #expect(CellFormatter.display(2, format: .decimal(places: 3)) == "2.000")
         #expect(CellFormatter.display(1500, format: .scientific(places: 2)) == "1.50e+03")
-        #expect(CellFormatter.display(.nan, format: auto) == "")
+        #expect(CellFormatter.display(.nan, format: auto) == "nan")
+    }
+
+    @Test func automaticNonFiniteValuesUseDefaultNumericStrings() {
+        let format = ColumnFormat.automatic(significant: 6)
+        for (value, expected) in [(Double.infinity, "inf"), (-Double.infinity, "-inf"), (.nan, "nan")] {
+            #expect(CellFormatter.display(value, format: format) == expected)
+            #expect(CellFormatter.editable(value, format: format) == expected)
+            #expect(CellFormatter.automatic(value, significant: 6) == expected)
+        }
+        #expect(CellFormatter.automatic(0.001, significant: .max) == CellFormatter.automatic(0.001, significant: 324))
+        #expect(CellFormatter.display(.nan, format: .decimal(places: 2)).isEmpty)
     }
 
     @Test func editableUsesAsciiMinus() {

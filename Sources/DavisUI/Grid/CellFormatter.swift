@@ -4,14 +4,16 @@ import Foundation
 /// Value + `ColumnFormat` → display string (architecture §10, part-2 M3).
 /// Display uses the true minus sign U+2212; copy and edit use ASCII.
 public enum CellFormatter {
-    /// The display string for `value` under `format` (NaN → empty).
+    /// The display string for `value` under `format`.
     public static func display(_ value: Double, format: ColumnFormat) -> String {
+        if case .automatic = format, !value.isFinite { return String(value) }
         guard !value.isNaN else { return "" }
         return minusSign(ascii(value, format: format))
     }
 
     /// The text for the editing field and the clipboard: ASCII minus.
     public static func editable(_ value: Double, format: ColumnFormat) -> String {
+        if case .automatic = format, !value.isFinite { return String(value) }
         guard !value.isNaN else { return "" }
         return ascii(value, format: format)
     }
@@ -51,10 +53,10 @@ public enum CellFormatter {
     /// Up to `n` significant digits, trailing zeros removed; exponent form
     /// when the base-10 exponent is below −4 or at least `n`.
     public static func automatic(_ value: Double, significant n: Int) -> String {
-        guard !value.isNaN else { return "" }
+        guard value.isFinite else { return String(value) }
         if value == 0 { return "0" }
-        let n = max(1, n)
-        let exp10 = Int(floor(log10(abs(value))))
+        let n = min(324, max(1, n))
+        guard let exp10 = Int(exactly: floor(log10(abs(value)))) else { return String(value) }
         if exp10 < -4 || exp10 >= n {
             return scientific(value, places: n - 1, trim: true)
         }

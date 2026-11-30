@@ -78,6 +78,9 @@ public struct MatrixEditorView: View {
         }
         .onAppear { installActions() }
         .onDisappear { uninstallActions() }
+        .onChange(of: project.revision) {
+            if let grid = adapter.grid { adapter.gridSelectionChanged(grid) }
+        }
         .onChange(of: workspace.matrixSheet) {
             if let requested = workspace.matrixSheet {
                 sheet = requested

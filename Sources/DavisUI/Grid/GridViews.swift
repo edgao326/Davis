@@ -328,6 +328,16 @@ final class GridGutterView: NSView {
             row, shift: event.modifierFlags.contains(.shift),
             command: event.modifierFlags.contains(.command))
     }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard let grid else { return nil }
+        let local = convert(event.locationInWindow, from: nil)
+        guard let row = grid.metrics.row(at: local.y + offsetY) else { return nil }
+        if !grid.selection.contains(row: row) {
+            grid.selectRow(row, shift: false, command: false)
+        }
+        return grid.delegate?.grid(grid, menuFor: .gutter(row: row))
+    }
 }
 
 /// The document view inside the scroll view: draws the selection fill, grid

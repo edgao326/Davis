@@ -13,7 +13,9 @@ public enum StandInEditors {
                     AnyView(
                         TableEditorView(
                             tableID: node.id, workspace: workspace,
-                            project: project))
+                            project: project
+                        )
+                        .id(node.id))
                 },
                 inspector: { tab, node, project, workspace in
                     if tab == "Analysis" {
@@ -34,7 +36,9 @@ public enum StandInEditors {
                     AnyView(
                         MatrixEditorView(
                             matrixID: node.id, workspace: workspace,
-                            project: project))
+                            project: project
+                        )
+                        .id(node.id))
                 },
                 inspector: { _, node, project, workspace in
                     AnyView(

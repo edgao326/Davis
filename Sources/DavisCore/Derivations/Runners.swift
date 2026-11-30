@@ -340,6 +340,12 @@ extension DerivationEngine {
         writeOutputs(
             &state, d.output,
             [.number(out.lags.map { Double($0) }), .number(out.values)])
+        var stats = ["n": Double(out.values.count)]
+        if let peak = out.values.indices.max(by: { out.values[$0] < out.values[$1] }) {
+            stats["peakLag"] = Double(out.lags[peak])
+            stats["peak"] = out.values[peak]
+        }
+        d.result = AnalysisResult(title: d.name, statistics: stats)
     }
 
     private static func runConvolve(
@@ -357,6 +363,9 @@ extension DerivationEngine {
         writeOutputs(
             &state, d.output,
             [.number((0..<out.count).map { Double($0) }), .number(out)])
+        d.result = AnalysisResult(
+            title: d.name,
+            statistics: ["n": Double(out.count), "responseLength": Double(response.count)])
     }
 
     private static func transpose(_ rows: [[Double]]) -> [[Double]] {

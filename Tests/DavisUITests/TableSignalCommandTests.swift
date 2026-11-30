@@ -62,6 +62,8 @@ struct TableSignalCommandTests {
         }
         #expect(c.y != nil)
         #expect(project.state.tables[corr.output.table]?.columns.map(\.name) == ["Lag", "Correlation"])
+        #expect(project.state.derivations[corr.id]?.result?.statistics["peakLag"] != nil)
+        #expect(project.state.derivations[conv.id]?.result?.statistics["n"] == 4)
     }
 
     @Test func frequencyCountCommandBinsTheSelectedColumn() throws {

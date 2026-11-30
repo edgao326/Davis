@@ -14,21 +14,27 @@ public enum PlotFactory {
         figure.layers[0].title = table.label
         figure.layers[0].series = series(kind: kind, table: table, columns: columns, theme: theme)
         if theme == .modern, kind == .bars { figure.layers[0].applyAppearance(theme) }
-        if case .columns(_, let x, let y, _, _, _) = figure.layers[0].series.first?.source {
-            let yTitle = table.columns.first { $0.id == y }?.axisTitle ?? ""
-            let xTitle = table.columns.first { $0.id == x }?.axisTitle ?? "Row number"
-            switch kind {
-            case .histogram: figure.layers[0].bottom.title = yTitle
-            case .bars:
-                figure.layers[0].bottom.title = yTitle
-                figure.layers[0].left.title = xTitle
-            case .pie, .box: break
-            default:
-                figure.layers[0].bottom.title = xTitle
-                figure.layers[0].left.title = yTitle
-            }
+        if let first = figure.layers[0].series.first {
+            let titles = defaultAxisTitles(of: first, in: table)
+            if let bottom = titles.bottom { figure.layers[0].bottom.title = bottom }
+            if let left = titles.left { figure.layers[0].left.title = left }
         }
         return figure
+    }
+
+    /// The axis titles a new figure takes from its first series' columns.
+    public static func defaultAxisTitles(
+        of series: Series, in table: Table
+    ) -> (bottom: String?, left: String?) {
+        guard case .columns(_, let x, let y, _, _, _) = series.source else { return (nil, nil) }
+        let yTitle = table.columns.first { $0.id == y }?.axisTitle ?? ""
+        let xTitle = table.columns.first { $0.id == x }?.axisTitle ?? "Row number"
+        switch series.kind {
+        case .histogram: return (yTitle, nil)
+        case .bars: return (yTitle, xTitle)
+        case .pie, .box: return (nil, nil)
+        default: return (xTitle, yTitle)
+        }
     }
 
     public static func series(

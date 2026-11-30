@@ -1,12 +1,28 @@
 import CoreGraphics
 import DavisCore
 import DavisNumerics
-import DavisPlot
+@testable import DavisPlot
 import Foundation
 import Testing
 
 @Suite("BarsStatsVectorsPieTests")
 struct BarsStatsVectorsPieTests {
+    @Test func vectorModesResolveEndpointsAndOmitMaskedOrEmptyRows() throws {
+        var state = ProjectState()
+        let id = try state.addTable(name: "Field", rows: 3, columns: 4)
+        state.tables[id]?.columns[0].values = .number([2, .nan, 4])
+        state.tables[id]?.columns[1].values = .number([3, 4, 5])
+        state.tables[id]?.columns[2].values = .number([0, 0, 0])
+        state.tables[id]?.columns[3].values = .number([5, 9, 8])
+        state.tables[id]?.columns[3].masked.insert(2)
+        let table = try #require(state.tables[id])
+        let columns = table.columns.map(\.id)
+        let xyxy = try #require(PlotFactory.series(kind: .vectorsXYXY, table: table, columns: columns).first)
+        let xyam = try #require(PlotFactory.series(kind: .vectorsXYAM, table: table, columns: columns).first)
+        #expect(VectorGeometry.endpoints(for: xyxy, data: state) == [.init(x1: 2, y1: 3, x2: 0, y2: 5)])
+        #expect(VectorGeometry.endpoints(for: xyam, data: state) == [.init(x1: 2, y1: 3, x2: 7, y2: 3)])
+    }
+
     @Test func histogramBarHeightsEqualReferenceCounts() throws {
         // Same fixture as DavisNumericsTests histogram group.
         let values = ReferenceData.S03().y

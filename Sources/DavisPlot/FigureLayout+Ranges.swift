@@ -152,31 +152,9 @@ extension FigureLayout {
         _ s: Series, horizontal: Bool, scale: AxisScale, data: DataProvider,
         lo: inout Double, hi: inout Double
     ) {
-        guard case .columns(let tid, let xid, let yid, _, _, let extra) = s.source,
-            extra.count >= 2,
-            let table = data.table(tid),
-            let yCol = table.columns.first(where: { $0.id == yid }),
-            let e1 = table.columns.first(where: { $0.id == extra[0] }),
-            let e2 = table.columns.first(where: { $0.id == extra[1] })
-        else { return }
-        let xCol = xid.flatMap { id in table.columns.first(where: { $0.id == id }) }
-        let range = s.rows ?? (0..<table.rowCount)
-        let isAM = s.kind == .vectorsXYAM
-        for r in range where r >= 0 && r < table.rowCount {
-            guard let y1 = SeriesGeometry.numericValue(yCol, row: r),
-                let v1 = SeriesGeometry.numericValue(e1, row: r),
-                let v2 = SeriesGeometry.numericValue(e2, row: r)
-            else { continue }
-            let x1 = xCol.flatMap { SeriesGeometry.numericValue($0, row: r) } ?? Double(r + 1)
-            let x2 = isAM ? x1 + v2 * cos(v1) : v1
-            let y2 = isAM ? y1 + v2 * sin(v1) : v2
-            if horizontal {
-                includeValue(x1, scale: scale, lo: &lo, hi: &hi)
-                includeValue(x2, scale: scale, lo: &lo, hi: &hi)
-            } else {
-                includeValue(y1, scale: scale, lo: &lo, hi: &hi)
-                includeValue(y2, scale: scale, lo: &lo, hi: &hi)
-            }
+        for vector in VectorGeometry.endpoints(for: s, data: data) {
+            includeValue(horizontal ? vector.x1 : vector.y1, scale: scale, lo: &lo, hi: &hi)
+            includeValue(horizontal ? vector.x2 : vector.y2, scale: scale, lo: &lo, hi: &hi)
         }
     }
 

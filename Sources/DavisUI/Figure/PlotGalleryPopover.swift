@@ -21,13 +21,15 @@ public struct PlotGalleryView: View {
     private static let sections: [(String, [(SeriesKind, String)])] = [
         ("XY", [
             (.line, "Line"), (.scatter, "Scatter"), (.lineSymbol, "Line + Symbol"),
-            (.spline, "Spline"), (.stepsVertical, "Steps"), (.dropLines, "Drop Lines"),
+            (.spline, "Spline"), (.stepsVertical, "Steps (V)"), (.stepsHorizontal, "Steps (H)"),
+            (.dropLines, "Drop Lines"),
         ]),
         ("Bars & Area", [
             (.columns, "Columns"), (.bars, "Bars"), (.area, "Area"),
         ]),
         ("Statistical & Specialized", [
-            (.histogram, "Histogram"), (.box, "Box"), (.pie, "Pie"), (.vectorsXYXY, "Vectors"),
+            (.histogram, "Histogram"), (.box, "Box"), (.pie, "Pie"),
+            (.vectorsXYXY, "Vectors XYXY"), (.vectorsXYAM, "Vectors XYAM"),
         ]),
         ("Matrix", [
             (.heatmap, "Heatmap"), (.contour, "Contour"), (.contourFilled, "Filled Contour"),
@@ -83,6 +85,8 @@ public struct PlotGalleryView: View {
                                         .stroke(DS.separator, lineWidth: 1))
                             }
                             .buttonStyle(.plain)
+                            .disabled(!canCreate(kind))
+                            .help(plotHelp(kind, name: name))
                         }
                     }
                 }
@@ -98,5 +102,22 @@ public struct PlotGalleryView: View {
         .padding(DS.Space.l)
         .frame(width: 300)
         .background(DS.windowBackground)
+    }
+
+    private func canCreate(_ kind: SeriesKind) -> Bool {
+        guard kind == .vectorsXYXY || kind == .vectorsXYAM else { return true }
+        guard let table else { return false }
+        let ids = CommandDefinitions.selectedPlotColumns(in: table, indices: selectedColumns)
+        return PlotFactory.vectorColumns(table: table, columns: ids) != nil
+    }
+
+    private func plotHelp(_ kind: SeriesKind, name: String) -> String {
+        switch kind {
+        case .vectorsXYXY: return String(localized: "Select four numeric columns: start X, start Y, end X, end Y.")
+        case .vectorsXYAM: return String(localized: "Select four numeric columns: X, Y, angle in radians, magnitude.")
+        case .stepsVertical: return String(localized: "Vertical Steps")
+        case .stepsHorizontal: return String(localized: "Horizontal Steps")
+        default: return name
+        }
     }
 }

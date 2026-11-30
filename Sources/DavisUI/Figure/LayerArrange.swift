@@ -68,6 +68,26 @@ public enum LayerArrange {
         figure.revision &+= 1
     }
 
+    static func stackHistograms(in figure: inout Figure, table: DavisCore.Table) {
+        guard let base = figure.layers.first else { return }
+        let count = Double(base.series.count)
+        let frames = gridFrames(rows: base.series.count, cols: 1, gap: min(0.04, 0.08 / count))
+        figure.height *= max(1, count / 2)
+        figure.layers = zip(base.series, frames).enumerated().map { index, pair in
+            let (series, frame) = pair
+            var layer = base
+            if index != 0 {
+                layer.id = UUID()
+                layer.title = ""
+            }
+            layer.series = [series]
+            layer.frame = frame
+            layer.legend.visible = false
+            layer.bottom.title = PlotFactory.defaultAxisTitles(of: series, in: table).bottom ?? ""
+            return layer
+        }
+    }
+
     private static func ensureLayerCount(_ count: Int, in figure: inout Figure) {
         while figure.layers.count < count {
             figure.layers.append(Layer(id: UUID(), theme: figure.themeName.map { FigureTheme.named($0) }))

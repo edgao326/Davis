@@ -154,12 +154,17 @@ Every menu command is also available from the command palette (**⌘K**).
 | Scatter | Plot | — |
 | Line + Symbol | Plot | — |
 | Spline | Plot | — |
+| Vertical Steps | Plot | — |
+| Horizontal Steps | Plot | — |
 | Columns | Plot | — |
 | Bars | Plot | — |
 | Area | Plot | — |
 | Histogram | Plot | — |
 | Box | Plot | — |
 | Pie | Plot | — |
+| Vectors XYXY | Plot | — |
+| Vectors XYAM | Plot | — |
+| Stacked Histogram | Plot | — |
 | Plot Gallery… | Plot | — |
 
 ## Figure
@@ -168,6 +173,7 @@ Every menu command is also available from the command palette (**⌘K**).
 |---|---|---|
 | Rescale to Show All | Figure | ⇧⌘R |
 | Add Layer | Figure | — |
+| Add Time Stamp | Figure | — |
 | Arrange Layers 2 × 2 | Figure | — |
 | Add Linear Fit | Figure | — |
 

@@ -172,40 +172,16 @@ extension SceneBuilder {
     }
 
     static func appendVectorSeries(
-        _ series: Series, isAngleMagnitude: Bool, layerID: UUID, data: DataProvider,
+        _ series: Series, layerID: UUID, data: DataProvider,
         xMap: ScaleMap, yMap: ScaleMap, plot: CGRect, into items: inout [SceneItem]
     ) {
-        guard case .columns(let tid, let xid, let yid, _, _, let extra) = series.source,
-            extra.count >= 2,
-            let table = data.table(tid),
-            let yCol = table.columns.first(where: { $0.id == yid }),
-            let e1Col = table.columns.first(where: { $0.id == extra[0] }),
-            let e2Col = table.columns.first(where: { $0.id == extra[1] })
-        else { return }
-        let xCol = xid.flatMap { id in table.columns.first(where: { $0.id == id }) }
-        let range = series.rows ?? (0..<table.rowCount)
-
         var path = ScenePath()
         let headLen: CGFloat = 6
         let headAngle: CGFloat = 0.45
 
-        for r in range where r >= 0 && r < table.rowCount {
-            guard let y1 = SeriesGeometry.numericValue(yCol, row: r),
-                let v1 = SeriesGeometry.numericValue(e1Col, row: r),
-                let v2 = SeriesGeometry.numericValue(e2Col, row: r)
-            else { continue }
-            let x1 = xCol.flatMap { SeriesGeometry.numericValue($0, row: r) } ?? Double(r + 1)
-            let x2: Double
-            let y2: Double
-            if isAngleMagnitude {
-                x2 = x1 + v2 * cos(v1)
-                y2 = y1 + v2 * sin(v1)
-            } else {
-                x2 = v1
-                y2 = v2
-            }
-            guard let px1 = xMap.toPlot(x1), let py1 = yMap.toPlot(y1),
-                let px2 = xMap.toPlot(x2), let py2 = yMap.toPlot(y2)
+        for vector in VectorGeometry.endpoints(for: series, data: data) {
+            guard let px1 = xMap.toPlot(vector.x1), let py1 = yMap.toPlot(vector.y1),
+                let px2 = xMap.toPlot(vector.x2), let py2 = yMap.toPlot(vector.y2)
             else { continue }
             let start = CGPoint(x: px1, y: py1)
             let end = CGPoint(x: px2, y: py2)

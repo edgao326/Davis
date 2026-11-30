@@ -41,7 +41,17 @@ public enum PlotFactory {
         kind: SeriesKind, table: Table, columns: [UUID],
         theme: FigureTheme = .plain
     ) -> [Series] {
-        columns.compactMap { id in
+        if kind == .vectorsXYXY || kind == .vectorsXYAM {
+            guard let vector = vectorColumns(table: table, columns: columns) else { return [] }
+            var series = boundSeries(
+                kind: kind, table: table, x: vector[0].id, y: vector[1], xError: nil, yError: nil,
+                index: 0, theme: theme)
+            series.source = .columns(
+                table: table.id, x: vector[0].id, y: vector[1].id, xError: nil, yError: nil,
+                extra: [vector[2].id, vector[3].id])
+            return [series]
+        }
+        return columns.compactMap { id in
             guard let index = table.columns.firstIndex(where: { $0.id == id }),
                 table.columns[index].role != .x,
                 table.columns[index].role != .xError,
@@ -60,6 +70,17 @@ public enum PlotFactory {
                 theme: theme, role: column.role, hasErrorBars: errors.x != nil || errors.y != nil)
             return series
         }
+    }
+
+    public static func vectorColumns(table: Table, columns: [UUID]) -> [Column]? {
+        guard columns.count == 4, Set(columns).count == 4 else { return nil }
+        let selected = columns.compactMap { id in
+            table.columns.first { column in
+                guard column.id == id, case .number = column.values else { return false }
+                return true
+            }
+        }
+        return selected.count == columns.count ? selected : nil
     }
 
     public static func boundSeries(

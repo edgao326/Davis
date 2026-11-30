@@ -45,13 +45,9 @@ extension SceneBuilder {
                 appendBoxSeries(
                     series, layerID: layer.id, data: data, xMap: xMap, yMap: yMap,
                     plot: plot, theme: theme, into: &items)
-            case .vectorsXYXY:
+            case .vectorsXYXY, .vectorsXYAM:
                 appendVectorSeries(
-                    series, isAngleMagnitude: false, layerID: layer.id, data: data,
-                    xMap: xMap, yMap: yMap, plot: plot, into: &items)
-            case .vectorsXYAM:
-                appendVectorSeries(
-                    series, isAngleMagnitude: true, layerID: layer.id, data: data,
+                    series, layerID: layer.id, data: data,
                     xMap: xMap, yMap: yMap, plot: plot, into: &items)
             case .pie:
                 appendPieSeries(

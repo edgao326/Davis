@@ -90,7 +90,9 @@ public struct SidebarView: View {
                         state: project.state,
                         expanded: workspace.expandedNodes,
                         filter: workspace.filter)
-                    if groups.allSatisfy({ $0.rows.isEmpty }) {
+                    let showNotebook = workspace.filter.isEmpty
+                        || String(localized: "Notebook").localizedCaseInsensitiveContains(workspace.filter)
+                    if groups.allSatisfy({ $0.rows.isEmpty }) && !showNotebook {
                         Text(String(localized: "No items"))
                             .font(DS.Fonts.body)
                             .foregroundStyle(DS.secondaryLabel)
@@ -110,6 +112,9 @@ public struct SidebarView: View {
                                 .font(DS.Fonts.section)
                         }
                         .padding(.horizontal, DS.Space.m)
+                    }
+                    if showNotebook {
+                        notebookButton
                     }
                 }
             }
@@ -133,6 +138,22 @@ public struct SidebarView: View {
             set: { expanded in
                 if expanded { collapsedGroups.remove(group) } else { collapsedGroups.insert(group) }
             })
+    }
+
+    private var notebookButton: some View {
+        Button {
+            let context = CommandContext(project: project, workspace: workspace, window: nil)
+            CommandRegistry.run("view.notebook", registry: .standard, context: context)
+        } label: {
+            Label(String(localized: "Notebook"), systemImage: "book.closed")
+                .font(DS.Fonts.body)
+                .padding(.horizontal, DS.Space.m)
+                .frame(maxWidth: .infinity, minHeight: DS.Size.gridRow, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .background(workspace.activeItem == project.state.notebookNode ? DS.sidebarSelection : Color.clear)
+        .help(String(localized: "Open Notebook"))
     }
 
     private var filterField: some View {

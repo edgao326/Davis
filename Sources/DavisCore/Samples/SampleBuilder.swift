@@ -162,6 +162,7 @@ public enum SampleBuilder {
             case .matrix(let id): return .matrix(remap(id))
             case .figure(let id): return .figure(remap(id))
             case .note(let id): return .note(remap(id))
+            case .notebook(let id): return .notebook(remap(id))
             }
         }
 
@@ -329,6 +330,7 @@ public enum SampleBuilder {
             d.provenance = remapProvenance(d.provenance)
             let resultProvenance = remapProvenance(d.result?.provenance)
             d.result?.provenance = resultProvenance
+            d.result?.lastComputedAt = nil
             newDerivations[d.id] = d
         }
         state.derivations = newDerivations
@@ -340,6 +342,7 @@ public enum SampleBuilder {
             c.derivation = remapOpt(c.derivation)
             c.result.provenance = remapProvenance(c.result.provenance)
             c.createdAt = fixedDate
+            c.result.lastComputedAt = nil
             return c
         }
 

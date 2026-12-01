@@ -26,7 +26,13 @@ public enum ProjectCodec {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        let requiresV2 = state.derivations.values.contains {
+        let hasNotebookTab = workspace.panes.contains { pane in
+            (pane.tabs + [pane.activeTab].compactMap { $0 }).contains {
+                if case .notebook = $0 { return true }
+                return false
+            }
+        }
+        let requiresV2 = state.notebook != nil || hasNotebookTab || state.derivations.values.contains {
             if case .study = $0.spec { return true }
             return false
         }

@@ -53,6 +53,7 @@ extension SidebarTree {
                 case .matrix: return group == .tables
                 case .figure: return group == .plots
                 case .note: return group == .notes
+                case .notebook: return false
                 }
             }
 

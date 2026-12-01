@@ -65,6 +65,7 @@ public final class WorkspaceModel {
     /// Active uncommitted analysis draft shown in the Analysis inspector tab.
     public internal(set) var analysisDraft: AnalysisDraft?
     var analysisPresentation: AnalysisPresentation?
+    var notebookMessage: String?
     var pendingAnalysisChange: ((WorkspaceModel) -> Void)?
     var analysisOrigins: [UUID: AnalysisFigureOrigin] = [:]
     var analysisSourceSelection: TableAnalysisSourceSelection?

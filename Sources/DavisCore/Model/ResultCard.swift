@@ -9,6 +9,7 @@ public struct AnalysisResult: Codable, Equatable {
     public var covariance: [Double]?
     public var study: StudyResult?
     public var provenance: ResultProvenance?
+    public var lastComputedAt: Date?
 
     public init(
         title: String, parameters: [ParameterResult] = [],

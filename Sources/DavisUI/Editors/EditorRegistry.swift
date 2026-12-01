@@ -39,6 +39,7 @@ public enum EditorRegistry {
         case .matrix: return "matrix"
         case .figure: return "figure"
         case .note: return "note"
+        case .notebook: return "notebook"
         case .folder: return "folder"
         }
     }
@@ -61,6 +62,7 @@ public enum EditorRegistry {
         case .matrix: return "square.grid.3x3"
         case .figure: return "chart.xyaxis.line"
         case .note: return "doc.text"
+        case .notebook: return "book.closed"
         case .folder: return "folder"
         }
     }

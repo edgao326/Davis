@@ -92,6 +92,9 @@ extension CommandDefinitions {
                 id: "edit.delete", title: String(localized: "Delete"),
                 menuPath: ["Edit"], section: 1,
                 isEnabled: { ctx in
+                    if ctx.workspace.selection == ctx.state.notebookNode {
+                        return .disabled(String(localized: "Remove individual blocks in the Notebook."))
+                    }
                     if let node = ctx.workspace.selection, !node.isFolder { return .enabled }
                     if let node = ctx.workspace.selection, node.isFolder,
                         node.id != ctx.state.rootFolder
@@ -124,6 +127,9 @@ extension CommandDefinitions {
                 menuPath: ["Edit"], shortcut: .init("d"), shortcutText: "⌘D",
                 section: 2,
                 isEnabled: { ctx in
+                    if ctx.workspace.selection == ctx.state.notebookNode {
+                        return .disabled(String(localized: "Each project has one Notebook."))
+                    }
                     if let node = ctx.workspace.selection, !node.isFolder { return .enabled }
                     return needsSelection
                 },

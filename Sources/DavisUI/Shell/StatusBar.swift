@@ -106,6 +106,9 @@ public struct StatusBar: View {
             return count == 1
                 ? String(localized: "1 character")
                 : String(localized: "\(count) characters")
+        case .notebook:
+            let count = project.state.notebook?.blocks.count ?? 0
+            return count == 1 ? String(localized: "1 block") : String(localized: "\(count) blocks")
         case .figure(let id):
             guard let figure = project.state.figures[id] else { return "" }
             if figure.plot3D != nil { return String(localized: "3D plot") }

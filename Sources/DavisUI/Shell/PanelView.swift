@@ -60,7 +60,11 @@ public struct PanelView: View {
                                         workspace.requestAnalysisResult(did, project: project)
                                     }
                                 },
-                                onDelete: { deleteCard(card) }
+                                onDelete: { deleteCard(card) },
+                                onAddToNotebook: {
+                                    NotebookActions.add(.result(card.id), context: CommandContext(
+                                        project: project, workspace: workspace, window: nil))
+                                }
                             )
                         }
                     }
@@ -138,6 +142,7 @@ struct ResultCardRow: View {
     let card: ResultCard
     let onEditAnalysis: (() -> Void)?
     let onDelete: () -> Void
+    var onAddToNotebook: (() -> Void)? = nil
 
     @State private var hovered = false
 
@@ -174,6 +179,9 @@ struct ResultCardRow: View {
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card))
         .onHover { hovered = $0 }
         .contextMenu {
+            if let onAddToNotebook {
+                Button(String(localized: "Add to Notebook"), action: onAddToNotebook)
+            }
             if let onEditAnalysis {
                 Button(String(localized: "Edit Analysis"), action: onEditAnalysis)
                 Divider()
@@ -203,6 +211,13 @@ struct ResultCardRow: View {
 
     private var hoverActions: some View {
         HStack(spacing: DS.Space.s) {
+            if let onAddToNotebook {
+                Button(action: onAddToNotebook) {
+                    Label(String(localized: "Add to Notebook"), systemImage: "book.closed")
+                        .labelStyle(.iconOnly)
+                }
+                .help(String(localized: "Add to Notebook"))
+            }
             if let onEditAnalysis {
                 Button(String(localized: "Edit Analysis"), action: onEditAnalysis)
             }

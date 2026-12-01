@@ -274,6 +274,7 @@ public enum DerivationEngine {
                 rowScope: spec.provenanceScope, runRevision: d.runRevision)
             d.provenance = provenance
             d.result?.provenance = provenance
+            d.result?.lastComputedAt = Date(timeIntervalSince1970: Date().timeIntervalSince1970.rounded(.down))
             recordCard(for: d, in: &state)
         } catch let error as EditError {
             d.status = .failed(error.message)

@@ -44,6 +44,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | All Figures… | File ▸ Export | — |
 | Page Setup… | File | — |
 | Print… | File | ⌘P |
+| Notebook… | File ▸ Export | — |
 
 ## Edit
 
@@ -62,6 +63,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | Find… | Edit | ⌘F |
 | Go to Cell… | Edit | ⌃G |
 | Paste with Preview… | Edit | — |
+| Add to Notebook | Edit | — |
 
 ## View
 
@@ -84,6 +86,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | System | View ▸ Appearance | — |
 | Light | View ▸ Appearance | — |
 | Dark | View ▸ Appearance | — |
+| Open Notebook | View | — |
 
 ## Table
 

@@ -13,6 +13,7 @@ extension ProjectState {
         case .matrix(let id): return matrices[id]?.name
         case .figure(let id): return figures[id]?.name
         case .note(let id): return notes[id]?.name
+        case .notebook(let id): return id == rootFolder ? "Notebook" : nil
         }
     }
 
@@ -149,6 +150,7 @@ extension ProjectState {
         case .matrix(let id): matrices[id]?.name = clean
         case .figure(let id): figures[id]?.name = clean
         case .note(let id): notes[id]?.name = clean
+        case .notebook: throw EditError("Rename the report title in the Notebook.")
         }
     }
 
@@ -163,6 +165,7 @@ extension ProjectState {
     }
 
     public mutating func move(_ node: NodeRef, to folder: UUID, at index: Int? = nil) throws {
+        if case .notebook = node { throw EditError("The Notebook cannot be moved.") }
         guard itemName(node) != nil else { throw EditError("That item does not exist.") }
         _ = try checkedFolder(folder)
         if case .folder(let id) = node, id == rootFolder {
@@ -173,6 +176,7 @@ extension ProjectState {
     }
 
     public mutating func delete(_ node: NodeRef) throws {
+        if case .notebook = node { throw EditError("Remove individual blocks in the Notebook.") }
         guard itemName(node) != nil else { throw EditError("That item does not exist.") }
         if case .folder(let id) = node, id == rootFolder {
             throw EditError("The project folder cannot be deleted.")
@@ -192,6 +196,7 @@ extension ProjectState {
             figures.removeValue(forKey: id)
         case .note(let id):
             notes.removeValue(forKey: id)
+        case .notebook: break
         }
     }
 
@@ -245,6 +250,7 @@ extension ProjectState {
             notes[copy.id] = copy
             try append(.note(copy.id), to: parent)
             return .note(copy.id)
+        case .notebook: throw EditError("Each project has one Notebook.")
         }
     }
 

@@ -11,6 +11,7 @@ public struct ProjectState: Codable, Equatable {
     public var derivations: [UUID: Derivation] = [:]
     public var results: [ResultCard] = []
     public var themes: [FigureTheme] = []
+    public var notebook: Notebook?
 
     public init() {
         let root = Folder(id: UUID(), name: "Project", children: [])
@@ -19,7 +20,7 @@ public struct ProjectState: Codable, Equatable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case formatVersion, rootFolder, folders, tables, matrices, figures, notes, derivations, results, themes
+        case formatVersion, rootFolder, folders, tables, matrices, figures, notes, derivations, results, themes, notebook
     }
 
     /// Encodes all `[UUID: T]` dictionaries sorted by UUID string so `project.json` is
@@ -36,6 +37,7 @@ public struct ProjectState: Codable, Equatable {
         try encodeSorted(derivations, forKey: .derivations, into: &c)
         try c.encode(results, forKey: .results)
         try c.encode(themes, forKey: .themes)
+        try c.encodeIfPresent(notebook, forKey: .notebook)
     }
 
     private func encodeSorted<V: Encodable>(
@@ -68,11 +70,12 @@ public enum NodeRef: Hashable, Codable {
     case matrix(UUID)
     case figure(UUID)
     case note(UUID)
+    case notebook(UUID)
 
     public var id: UUID {
         switch self {
         case .folder(let id), .table(let id), .matrix(let id),
-            .figure(let id), .note(let id):
+            .figure(let id), .note(let id), .notebook(let id):
             return id
         }
     }

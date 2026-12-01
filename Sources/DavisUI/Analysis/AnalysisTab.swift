@@ -281,6 +281,12 @@ public struct AnalysisTab: View {
                 } else {
                     resultValues(stored.result, heading: project.state.analysisState(of: stored.id)?.label ?? "")
                 }
+                if let card = project.state.results.first(where: { $0.derivation == stored.id }) {
+                    Button(String(localized: "Add to Notebook")) {
+                        NotebookActions.add(.result(card.id), context: CommandContext(
+                            project: project, workspace: workspace, window: nil))
+                    }
+                }
             }
         }
     }

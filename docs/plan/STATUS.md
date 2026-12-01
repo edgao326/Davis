@@ -83,7 +83,7 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 | D | Fit diagnostics and signal workflow | not started |
 | E | Data preparation | implemented: file/clipboard preview and undoable masks in the function bar’s Data menu |
 | F | Statistical and diagnostic plots | not started |
-| G | Results notebook and portable export | not started |
+| G | Results notebook and portable export | implemented: linked and frozen blocks, source navigation, and Markdown with PNG assets |
 | H | Learning content and sample lab | not started |
 | I | Integrate and validate the student workflow | not started |
 
@@ -97,8 +97,10 @@ snapshots (including the 960 × 600 content area), and native keyboard access to
 Changes to anything fixed in `docs/` — what, where, why.
 
 Davis 2.0 extends architecture §6 with the result-only `DerivationSpec.study` case and
-optional study results/provenance. Under §9.1, packages containing a study write manifest
-version 2 so Davis 1.x rejects the unknown spec cleanly; other projects still write version 1.
+optional study results/provenance. Under §9.1, packages containing a study, notebook content or
+an open notebook tab write manifest version 2 so Davis 1.x rejects features it cannot preserve.
+The single notebook is an optional project field; its virtual editor tab is keyed by the project root
+and never participates in folder edits. Other projects still write version 1.
 
 Davis 2.0 text import (§9.2) uses logical records for quoted multiline cells and falls back to
 a detected tab, comma or semicolon for ragged rows when no consistent delimiter wins. This keeps

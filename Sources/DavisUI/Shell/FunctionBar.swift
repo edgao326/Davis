@@ -69,13 +69,14 @@ struct FunctionBarTask: Identifiable {
             Self(.plot, "figure.addUncertainty", String(localized: "Add Uncertainty…")),
             Self(.plot, "plot.function", secondary: true),
             Self(.plot, "plot.stackedHistogram", secondary: true),
+        ] + CommandDefinitions.featureFunctionBarTasks.filter { $0.group == .report } + [
             Self(.report, "view.results", String(localized: "Open Results")),
             Self(.report, "file.exportResults"),
             Self(.report, "file.exportCSV"),
             Self(.report, "file.exportFigure"),
             Self(.report, "file.exportLatex", secondary: true),
             Self(.report, "file.exportAllFigures", secondary: true),
-        ] + CommandDefinitions.featureFunctionBarTasks)
+        ] + CommandDefinitions.featureFunctionBarTasks.filter { $0.group != .report })
             .filter { registry.command($0.commandID) != nil }
     }
 

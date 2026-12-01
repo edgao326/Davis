@@ -6,6 +6,12 @@ import SwiftUI
 public enum StandInEditors {
     public static func register() {
         EditorRegistry.register(
+            "notebook",
+            EditorRegistration(
+                inspectorTabs: [],
+                make: { _, project, workspace in AnyView(NotebookView(project: project, workspace: workspace)) },
+                inspector: { _, _, _, _ in AnyView(EmptyView()) }))
+        EditorRegistry.register(
             "table",
             EditorRegistration(
                 inspectorTabs: ["Format", "Analysis"],

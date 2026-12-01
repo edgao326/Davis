@@ -43,6 +43,7 @@ public final class ProjectModel {
         case .matrix(let id): return state.matrices[id] != savedState.matrices[id]
         case .figure(let id): return state.figures[id] != savedState.figures[id]
         case .note(let id): return state.notes[id] != savedState.notes[id]
+        case .notebook: return state.notebook != savedState.notebook
         case .folder: return false
         }
     }

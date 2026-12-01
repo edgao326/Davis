@@ -53,7 +53,7 @@ extension TutorialActions {
             _ = project.perform(stepTitle) { state in
                 var fig = PlotFactory.figure(
                     kind: .scatter, table: table, columns: table.columns.map(\.id), theme: .modern)
-                fig.name = "Temperature vs time"
+                fig.name = labFigureName
                 fid = fig.id
                 state.figures[fid] = fig
                 state.folders[state.rootFolder]?.children.append(.figure(fid))
@@ -77,10 +77,19 @@ extension TutorialActions {
                 input: DataRange(
                     table: table.id, x: table.columns[0].id, y: table.columns[1].id, yError: yErr.id),
                 model: .expDecay(order: 1))
-            spec.weighting = .column(yErr.id)
+            spec.weighting = .yError
             spec.residuals = true
             _ = project.perform(stepTitle) { state in
-                _ = try state.addDerivation(name: "Cooling fit", spec: .fit(spec))
+                let did = try state.addDerivation(name: "Cooling fit", spec: .fit(spec))
+                DerivationEngine.update(&state)
+                guard let output = state.derivations[did]?.output, output.columns.count >= 2,
+                    let fid = state.figures.values.first(where: { $0.name == labFigureName })?.id
+                else { return }
+                state.figures[fid]?.layers[0].series.append(Series(
+                    id: UUID(), label: "Exponential decay fit", kind: .line,
+                    source: .columns(
+                        table: output.table, x: output.columns[0], y: output.columns[1],
+                        xError: nil, yError: nil, extra: [])))
             }
             return true
 
@@ -109,6 +118,8 @@ extension TutorialActions {
 
         Conclusion: the readings are consistent with Newton's law of cooling, with τ = … ± … s. This supports the model for this beaker; it does not prove it.
         """
+
+    private static let labFigureName = "Temperature vs time"
 
     private static func labTable(_ state: ProjectState) -> Table? {
         state.tables.values.first { $0.name == "cooling-lab" }

@@ -64,4 +64,28 @@ struct LabContentTests {
             }
         }
     }
+
+    @Test func labTutorialFitIsYErrorWeightedAndDrawnOnTheFigure() throws {
+        let suiteName = "davis.test.labReplay.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let tutorial = try #require(TutorialCatalog.all.first { $0.id == "lab-report" })
+        let doc = DavisDocument(request: .tutorial(tutorial.id))
+        let runner = TutorialRunner(tutorial: tutorial, progress: TutorialProgress(defaults: defaults))
+        for _ in tutorial.steps where !runner.isComplete {
+            if runner.currentStep?.check.kind == "manual" {
+                runner.next()
+            } else {
+                #expect(runner.doItForMe(project: doc.project, workspace: doc.workspace))
+            }
+        }
+        let state = doc.project.state
+        let fits = state.derivations.values.compactMap { deriv -> FitSpec? in
+            if case .fit(let spec) = deriv.spec { return spec }
+            return nil
+        }
+        #expect(fits.map(\.weighting) == [.yError])
+        let figure = try #require(state.figures.values.first)
+        #expect(figure.layers[0].series.contains { $0.kind == .line })
+    }
 }

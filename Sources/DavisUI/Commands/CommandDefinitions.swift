@@ -10,7 +10,9 @@ public enum CommandDefinitions {
     static var featureFunctionBarTasks: [FunctionBarTask] {
         preparationFunctionBarTasks + statisticsStudyTasks + notebookFunctionBarTasks
     }
-    static var featureAnalysisForms: [AnalysisFormRegistration] { [StudyMethodForm.registration] }
+    static var featureAnalysisForms: [AnalysisFormRegistration] {
+        [StudyMethodForm.registration, SignalMethodForm.registration]
+    }
 
     /// Registers every command into `registry`.
     public static func registerAll(into registry: CommandRegistry) {

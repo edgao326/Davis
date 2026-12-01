@@ -157,7 +157,8 @@ public final class AnalysisDraft {
                 return AnalysisPreviewData(figureID: figID, result: d.result, errorMessage: msg)
             }
             var pts: [(Double, Double)] = []
-            if let tableID = d.output.tableID, let table = copy.tables[tableID], d.output.columns.count >= 2,
+            if !spec.showsTableOutputOnly, let tableID = d.output.tableID,
+                let table = copy.tables[tableID], d.output.columns.count >= 2,
                 let xCol = table.columns.first(where: { $0.id == d.output.columns[0] }),
                 let yCol = table.columns.first(where: { $0.id == d.output.columns[1] }),
                 case .number(let xs) = xCol.values,
@@ -183,7 +184,7 @@ public final class AnalysisDraft {
         let draftName = name
         let draftSpec = spec
         let draftLive = live
-        let shouldAddCurve = addCurveToFigure
+        let shouldAddCurve = addCurveToFigure && !draftSpec.showsTableOutputOnly
         let figID = targetFigureID
 
         let outcome = project.perform(draftName) { state in

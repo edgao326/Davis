@@ -81,7 +81,9 @@ public enum BuiltinModel: CaseIterable {
     }
 
     public func model() -> FitModel {
-        FitModel(parameterNames: parameterNames) { x, p in
+        let gradient: ((Double, [Double]) -> [Double])?
+        if case .linear = self { gradient = { x, _ in [x, 1] } } else { gradient = nil }
+        return FitModel(parameterNames: parameterNames, gradient: gradient) { x, p in
             switch self {
             case .linear:
                 return p[0] * x + p[1]

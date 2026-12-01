@@ -51,6 +51,7 @@ extension DerivationSpec {
         case .study(let spec): return spec.input.scope
         case .statistics(let spec): return RowScope(rows: spec.rows)
         case .fit(let spec): return spec.input.provenanceScope
+        case .fft(let spec): return spec.scope ?? .all
         case .fftFilter(let spec): return spec.input.provenanceScope
         case .smooth(let spec): return spec.input.provenanceScope
         case .interpolate(let spec): return spec.input.provenanceScope

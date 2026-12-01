@@ -8,17 +8,30 @@ extension DerivationEngine {
             _ state: inout ProjectState, _ d: inout Derivation,
             _ s: FitSpec
         ) throws {
-            let data = try resolve(state, s.input, names: d.inputNames)
-            guard data.x.count >= 2 else {
-                throw EditError("There is not enough data to fit.")
-            }
             let (model, names, builtin) = try makeModel(s.model)
+            let (data, sigma, weights) = try fitData(state, s, names: d.inputNames)
+            let fixed = names.indices.map { $0 < s.fixed.count && s.fixed[$0] }
+            let freeCount = fixed.filter { !$0 }.count
+            let needed = max(2, freeCount + 1)
+            guard data.x.count >= needed else {
+                throw EditError("The fit needs at least \(needed) usable rows; \(data.x.count) remain after exclusions.")
+            }
+            switch s.model {
+            case .linear where !fixed[0] && !fixed[1] && Set(data.x).count < 2:
+                throw EditError("A line needs at least two distinct X values. Choose a different X column or range.")
+            case .linear where !fixed[0] && fixed[1] && !data.x.contains(where: { $0 != 0 }):
+                throw EditError("The slope cannot be fitted when every X value is zero.")
+            case .polynomial where freeCount > Set(data.x).count:
+                throw EditError("There are too few distinct X values for this polynomial. Reduce the order or choose a different range.")
+            default: break
+            }
             let initial =
                 s.initial ?? builtin.map {
                     InitialGuess.guess(for: $0, x: data.x, y: data.y, centres: s.centres)
                 } ?? [Double](repeating: 1, count: names.count)
-            let fixed = (0..<initial.count).map { $0 < s.fixed.count ? s.fixed[$0] : false }
-            let sigma = try weightingSigma(state, s, data, names: d.inputNames)
+            guard initial.count == names.count else {
+                throw EditError("Enter an initial value for each parameter.")
+            }
             let options = FitOptions(
                 algorithm: algorithm(s.algorithm),
                 tolerance: s.tolerance,
@@ -30,9 +43,15 @@ extension DerivationEngine {
                     initial: initial, fixed: fixed),
                 options)
             guard outcome.status == .success else {
-                if case .failed(let message) = outcome.status { throw EditError(message) }
-                throw EditError("The fit did not converge.")
+                if case .failed(let message) = outcome.status, message != "the fit did not converge" {
+                    throw EditError(message)
+                }
+                throw EditError("The fit did not converge. Try different starting values or a simpler model.")
             }
+            let samples = samples(data, model: model, parameters: outcome.parameters, weights: weights)
+            guard outcome.chi2.isFinite, outcome.parameters.allSatisfy(\.isFinite),
+                samples.residuals.allSatisfy(\.isFinite)
+            else { throw EditError("The fit produced non-finite values. Check the data and starting values.") }
             let curveX: [Double]
             switch s.curve {
             case .sameX:
@@ -44,58 +63,62 @@ extension DerivationEngine {
                     lo + (hi - lo) * Double($0) / Double(max(points - 1, 1))
                 }
             }
-            var columns: [ColumnValues] = [
-                .number(curveX),
-                .number(curveX.map { model.value($0, outcome.parameters) }),
-            ]
+            let curveY = s.curve == .sameX ? samples.fitted : curveX.map { model.value($0, outcome.parameters) }
+            guard curveX.allSatisfy(\.isFinite), curveY.allSatisfy(\.isFinite) else {
+                throw EditError("The fitted curve exceeds the numeric range. Try using the input X values for the curve.")
+            }
+            var columns: [ColumnValues] = [.number(curveX), .number(curveY)]
             if s.residuals {
                 columns.append(.number(data.x))
-                columns.append(
-                    .number(
-                        zip(data.y, data.x.map { model.value($0, outcome.parameters) })
-                            .map { $0 - $1 }))
+                columns.append(.number(samples.residuals))
             }
             writeOutputs(&state, d.output, columns)
 
             let yName =
                 state.tables[s.input.table]?
                 .columns.first(where: { $0.id == s.input.y })?.name ?? "y"
-            let chi2PerDof = outcome.dof > 0 ? outcome.chi2 / Double(outcome.dof) : .nan
+            let parameters = names.indices.map {
+                ParameterResult(name: names[$0], value: outcome.parameters[$0],
+                    error: fixed[$0] ? .nan : outcome.errors[$0])
+            }
+            var statistics = [
+                "chi2": outcome.chi2, "dof": Double(outcome.dof),
+                "chi2PerDof": outcome.chi2 / Double(outcome.dof), "r2": outcome.r2,
+                "iterations": Double(outcome.iterations),
+            ].filter { $0.value.isFinite }
+            if s.weighting == .none {
+                statistics["residualStandardError"] = sqrt(outcome.chi2 / Double(outcome.dof))
+            }
             d.result = AnalysisResult(
                 title: "\(s.model.displayName) of \(yName)",
-                parameters: zip(names, zip(outcome.parameters, outcome.errors)).map {
-                    ParameterResult(name: $0.0, value: $0.1.0, error: $0.1.1)
-                },
-                statistics: [
-                    "chi2": outcome.chi2, "dof": Double(outcome.dof),
-                    "chi2PerDof": chi2PerDof, "r2": outcome.r2,
-                    "iterations": Double(outcome.iterations),
-                ],
+                parameters: parameters, statistics: statistics,
                 message: "converged",
-                covariance: outcome.covariance.values,
-                fitDiagnostics: FitDiagnostics(samples: samples(data, model, outcome.parameters, sigma)))
+                covariance: outcome.hasCovariance ? outcome.covariance.values : nil,
+                fitDiagnostics: diagnostics(
+                    spec: s, outcome: outcome, parameters: parameters, samples: samples,
+                    excluded: data.consideredRows - samples.x.count))
+        }
+
+        static func savedSamples(
+            _ result: AnalysisResult, spec: FitSpec, in state: ProjectState, inputNames: [UUID: String]
+        ) throws -> FitDiagnostics.Samples {
+            if let samples = result.fitDiagnostics?.samples { return samples }
+            let (model, names, _) = try makeModel(spec.model)
+            let parameters = result.parameters.map(\.value)
+            guard parameters.count == names.count, parameters.allSatisfy(\.isFinite) else {
+                throw EditError("This fit has no usable coefficients.")
+            }
+            let (data, _, weights) = try fitData(state, spec, names: inputNames)
+            return samples(data, model: model, parameters: parameters, weights: weights)
         }
 
         private static func samples(
-            _ data: CurveData, _ model: FitModel, _ parameters: [Double], _ sigma: [Double]?
+            _ data: CurveData, model: FitModel, parameters: [Double], weights: [Double]
         ) -> FitDiagnostics.Samples {
-            var samples = FitDiagnostics.Samples(
-                sourceRows: [], x: [], observed: [], fitted: [], residuals: [], weights: [])
-            for index in data.x.indices {
-                let x = data.x[index]
-                let observed = data.y[index]
-                guard x.isFinite, observed.isFinite else { continue }
-                let s = sigma.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? 1
-                guard s.isFinite, s > 0 else { continue }
-                let fitted = model.value(x, parameters)
-                samples.sourceRows.append(data.sourceRows[index])
-                samples.x.append(x)
-                samples.observed.append(observed)
-                samples.fitted.append(fitted)
-                samples.residuals.append(observed - fitted)
-                samples.weights.append(1 / (s * s))
-            }
-            return samples
+            let fitted = data.x.map { model.value($0, parameters) }
+            return FitDiagnostics.Samples(
+                sourceRows: data.sourceRows, x: data.x, observed: data.y, fitted: fitted,
+                residuals: zip(data.y, fitted).map { $0 - $1 }, weights: weights)
         }
 
         private static func algorithm(_ a: FitAlgorithm) -> DavisNumerics.FitAlgorithm {
@@ -114,31 +137,71 @@ extension DerivationEngine {
             }
         }
 
-        static func weightingSigma(
-            _ state: ProjectState, _ s: FitSpec,
-            _ data: CurveData,
-            names: [UUID: String]
-        ) throws -> [Double]? {
+        private static func fitData(
+            _ state: ProjectState, _ s: FitSpec, names: [UUID: String]
+        ) throws -> (CurveData, [Double]?, [Double]) {
+            var input = s.input
             switch s.weighting {
-            case .none:
-                return nil
+            case .none, .poisson:
+                input.yError = nil
             case .yError:
-                return data.yError
-            case .poisson:
-                return data.y.map { sqrt(Swift.abs($0)) }
-            case .column(let id):
-                let column = try numeric(state, table: s.input.table, column: id, names: names)
-                var sigma: [Double] = []
-                var used = 0
-                for row in column.indices where !column[row].isNaN {
-                    if used < data.x.count { sigma.append(column[row]) }
-                    used += 1
+                guard input.yError != nil else {
+                    throw EditError("Assign a Y error column or choose a different weighting.")
                 }
-                return sigma
+            case .column(let id):
+                input.yError = id
             }
+            let raw = try resolve(state, input, names: names)
+            guard s.weighting != .none else {
+                return (raw, nil, Array(repeating: 1, count: raw.x.count))
+            }
+            let sigma = raw.yError ?? raw.y.map { $0 > 0 ? sqrt($0) : .nan }
+            var data = CurveData(x: [], y: [], yError: nil, consideredRows: raw.consideredRows)
+            var usedSigma: [Double] = []
+            var weights: [Double] = []
+            for i in sigma.indices {
+                guard let weight = Fitting.weight(forSigma: sigma[i]) else { continue }
+                data.x.append(raw.x[i])
+                data.y.append(raw.y[i])
+                data.sourceRows.append(raw.sourceRows[i])
+                usedSigma.append(sigma[i])
+                weights.append(weight)
+            }
+            return (data, usedSigma, weights)
         }
 
-        static func makeModel(_ spec: FitModelSpec)
+        private static func diagnostics(
+            spec: FitSpec, outcome: FitOutcome, parameters: [ParameterResult],
+            samples: FitDiagnostics.Samples, excluded: Int
+        ) -> FitDiagnostics {
+            var warnings: [StudyWarning] = []
+            if excluded > 0 {
+                warnings.append(StudyWarning(code: "fit.excluded", message:
+                    "Rows with masks, missing values, or invalid uncertainty were left out."))
+            }
+            var intervals: [FitDiagnostics.Interval] = []
+            if spec.model == .linear, spec.weighting == .none, spec.errorScaling != .unscaled,
+                parameters.allSatisfy({ $0.error.isFinite }), outcome.dof > 0
+            {
+                let critical = Distributions.studentTQuantile(0.975, degreesOfFreedom: Double(outcome.dof))
+                intervals = parameters.compactMap { parameter in
+                    let halfWidth = critical * parameter.error
+                    let lower = parameter.value - halfWidth
+                    let upper = parameter.value + halfWidth
+                    guard lower.isFinite, upper.isFinite else { return nil }
+                    return FitDiagnostics.Interval(parameter: parameter.name, lower: lower, upper: upper)
+                }
+            }
+            if !outcome.hasCovariance && !parameters.isEmpty {
+                warnings.append(StudyWarning(code: "fit.covariance", message:
+                    "Some coefficients are not independently determined. Standard errors are unavailable."))
+            }
+            return FitDiagnostics(
+                samples: samples, excludedRows: excluded, weighting: spec.weighting, intervals: intervals,
+                intervalLevel: intervals.isEmpty ? nil : 0.95, warnings: warnings)
+        }
+
+        private static func makeModel(_ spec: FitModelSpec)
             throws -> (FitModel, [String], BuiltinModel?)
         {
             let builtin: BuiltinModel

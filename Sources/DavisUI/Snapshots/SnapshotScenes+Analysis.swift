@@ -5,6 +5,66 @@ import Foundation
 import SwiftUI
 
 extension SnapshotScenes {
+    static let analysisSceneNames = [
+        "analysis-gauss", "analysis-custom-fit", "analysis-multipeak", "analysis-fft-filter",
+        "analysis-fit-settings", "analysis-fit-diagnostics", "analysis-fit-failed", "results-fit-card",
+    ]
+
+    static func analysisScene(_ name: String) -> (AnyView, CGSize)? {
+        switch name {
+        case "analysis-gauss": return (AnyView(analysisGaussSnapshotView()), CGSize(width: 1080, height: 720))
+        case "analysis-custom-fit": return (AnyView(analysisCustomFitSnapshotView()), CGSize(width: 300, height: 620))
+        case "analysis-multipeak": return (AnyView(analysisMultipeakSnapshotView()), CGSize(width: 300, height: 620))
+        case "analysis-fft-filter": return (AnyView(analysisFFTFilterSnapshotView()), CGSize(width: 300, height: 620))
+        case "analysis-fit-settings", "analysis-fit-diagnostics", "analysis-fit-failed":
+            return (AnyView(analysisFitWorkflowSnapshot(name)), CGSize(width: DS.Size.inspector, height: DS.Size.windowMinHeight))
+        case "results-fit-card": return (AnyView(resultsFitCardSnapshotView()), CGSize(width: 720, height: 220))
+        default: return nil
+        }
+    }
+
+    @ViewBuilder static func analysisFitWorkflowSnapshot(_ name: String) -> some View {
+        let failed = name == "analysis-fit-failed"
+        if let doc = try? analysisFitDocument(failed: failed), let draft = doc.workspace.analysisDraft {
+            if name == "analysis-fit-diagnostics", let result = draft.lastResult, let diagnostics = result.fitDiagnostics {
+                ScrollView {
+                    FigureInspectorGroup(title: "Result · Live") {
+                        FitResultSummary(result: result, diagnostics: diagnostics)
+                    }
+                    .padding(DS.Space.m)
+                }
+                .background(DS.windowBackground)
+            } else {
+                AnalysisTab(figureID: nil, project: doc.project, workspace: doc.workspace)
+                    .background(DS.windowBackground)
+            }
+        }
+    }
+
+    private static func analysisFitDocument(failed: Bool) throws -> DavisDocument {
+        var state = ProjectState()
+        let tableID = try state.addTable(name: "Cooling data", rows: 6, columns: 3)
+        try state.setColumnName(table: tableID, column: 0, name: "Time")
+        try state.setColumnName(table: tableID, column: 1, name: "Temperature")
+        try state.setColumnName(table: tableID, column: 2, name: "Temperature error")
+        try state.setValues(table: tableID, column: 0, values: [1, 2, 3, 4, 5, 6])
+        try state.setValues(table: tableID, column: 1, values: [12, 10, 9, 6, 3, 2])
+        try state.setValues(table: tableID, column: 2, values: [0.2, 0.3, 0.3, 0.4, 0.4, 0.4])
+        try state.mask(table: tableID, column: 1, rows: 5..<6)
+        guard let columns = state.tables[tableID]?.columns else { throw EditError("Missing snapshot columns") }
+        let fit = FitSpec(input: .init(table: tableID, x: columns[0].id, y: columns[1].id, yError: columns[2].id),
+            model: .linear)
+        let doc = DavisDocument(state: state, workspace: WorkspaceState())
+        doc.workspace.open(.table(tableID), state: state)
+        let draft = AnalysisDraft(name: "Linear fit", spec: .fit(fit))
+        _ = draft.commit(into: doc.project, workspace: doc.workspace)
+        doc.workspace.presentAnalysis(draft)
+        if failed {
+            try doc.project.perform("Mask rows") { try $0.mask(table: tableID, column: 1, rows: 2..<5) }.get()
+        }
+        return doc
+    }
+
     /// `analysis-gauss`: Gaussian fit on `D_gauss`, matching `docs/mockups/02-analysis.png`.
     public static func analysisGaussSnapshotView() -> some View {
         let d = ReferenceData.D_gauss()

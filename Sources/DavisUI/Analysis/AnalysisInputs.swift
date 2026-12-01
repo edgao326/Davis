@@ -8,8 +8,14 @@ struct AnalysisInputReference {
     var selection: RowSet?
 
     init?(spec: DerivationSpec) {
+        if case .fit(let s) = spec {
+            self.init(table: s.input.table, columns: [s.input.x, s.input.y, s.uncertaintyColumn].compactMap { $0 },
+                rows: s.input.rows)
+            return
+        }
         if let input = spec.analysisDataRange {
-            self.init(table: input.table, columns: [input.x, input.y, input.yError].compactMap { $0 }, rows: input.rows)
+            let uncertainty = spec.isSignalMethod ? nil : input.yError
+            self.init(table: input.table, columns: [input.x, input.y, uncertainty].compactMap { $0 }, rows: input.rows)
             return
         }
         switch spec {
@@ -19,7 +25,9 @@ struct AnalysisInputReference {
             self.init(
                 table: s.input.table, columns: StudyRole.allCases.compactMap { s.input.roles[$0] },
                 rows: s.input.scope.rows, selection: s.input.scope.selection)
-        case .fft(let s): self.init(table: s.table, columns: [s.x, s.real, s.imaginary].compactMap { $0 })
+        case .fft(let s):
+            self.init(table: s.table, columns: [s.x, s.real, s.imaginary].compactMap { $0 },
+                rows: s.scope?.rows, selection: s.scope?.selection)
         case .correlate(let s): self.init(table: s.table, columns: [s.x, s.y].compactMap { $0 })
         case .convolve(let s): self.init(table: s.table, columns: [s.signal, s.response])
         default: return nil
@@ -42,7 +50,7 @@ extension DerivationSpec {
 
     var showsTableOutputOnly: Bool {
         switch self {
-        case .statistics, .frequencyCount, .correlate, .convolve: true
+        case .statistics, .frequencyCount, .fft, .correlate, .convolve: true
         default: false
         }
     }
@@ -116,8 +124,8 @@ extension CommandDefinitions {
             guard let range = resolveSetupDataRange(context) else { return nil }
             switch spec {
             case .fit(var s):
-                if case .column = s.weighting, s.input.table != range.table { s.weighting = .none }
-                if s.weighting == .yError, range.yError == nil { s.weighting = .none }
+                if case .column = s.weighting, s.input.table != range.table { return nil }
+                if s.weighting == .yError, range.yError == nil { return nil }
                 s.input = range
                 return .fit(s)
             case .fftFilter(var s): s.input = range; return .fftFilter(s)
@@ -128,11 +136,12 @@ extension CommandDefinitions {
             default: return nil
             }
         }
-        if case .fft(var s) = spec, let range = resolveDataRange(context) {
+        if case .fft(var s) = spec, let range = resolveSetupDataRange(context) {
             if s.table != range.table { s.imaginary = nil }
             s.table = range.table
             s.x = range.x
             s.real = range.y
+            s.scope = range.signalScope
             return .fft(s)
         }
         if case .study(let s) = spec, let method = StatisticsStudyMethod(rawValue: s.method.rawValue) {
@@ -163,5 +172,12 @@ extension CommandDefinitions {
             s.table = table; s.signal = columns[0]; s.response = columns[1]; return .convolve(s)
         default: return nil
         }
+    }
+}
+
+extension DataRange {
+    var signalScope: RowScope? {
+        let scope = RowScope(rows: rows, xMin: xMin, xMax: xMax)
+        return scope == .all ? nil : scope
     }
 }

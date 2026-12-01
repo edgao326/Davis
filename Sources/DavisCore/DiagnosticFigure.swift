@@ -79,37 +79,15 @@ public enum DiagnosticFigureRequest: Codable, Equatable {
         guard derivation.status == .ok, !DerivationEngine.inputsChanged(derivation, in: state) else {
             throw EditError("The fit is out of date. Rerun it before plotting its residuals.")
         }
-        let pairs: [(Double, Double)]
-        if let samples = result.fitDiagnostics?.samples {
-            pairs = zip(samples.x, samples.residuals).filter { $0.0.isFinite && $0.1.isFinite }
-        } else {
-            pairs = try legacyResiduals(for: derivation, fit: fit, result: result, in: state)
-        }
+        let samples = try DerivationEngine.FitRunner.savedSamples(
+            result, spec: fit, in: state, inputNames: derivation.inputNames)
+        let pairs = zip(samples.x, samples.residuals).filter { $0.0.isFinite && $0.1.isFinite }
         guard !pairs.isEmpty else { throw EditError("This fit has no usable residuals.") }
         let x = table.columns.first { $0.id == fit.input.x }?.axisTitle ?? "Row number"
         let y = response.unit.isEmpty ? "Residual (observed − fitted)" : "Residual (\(response.unit))"
         return DiagnosticFigureData(xTitle: x, yTitle: y, x: pairs.map(\.0), y: pairs.map(\.1))
     }
 
-    private static func legacyResiduals(
-        for derivation: Derivation, fit: FitSpec, result: AnalysisResult, in state: ProjectState
-    ) throws -> [(Double, Double)] {
-        let input = try DerivationEngine.resolve(state, fit.input, names: derivation.inputNames)
-        let (model, names, _) = try DerivationEngine.FitRunner.makeModel(fit.model)
-        let parameters = result.parameters.map(\.value)
-        guard parameters.count == names.count, parameters.allSatisfy(\.isFinite) else {
-            throw EditError("This fit has no usable coefficients.")
-        }
-        let sigma = try DerivationEngine.FitRunner.weightingSigma(state, fit, input, names: derivation.inputNames)
-        return zip(input.x, input.y).enumerated().compactMap { index, pair -> (Double, Double)? in
-            let (x, observed) = pair
-            if let sigma, sigma.indices.contains(index), !sigma[index].isFinite || sigma[index] <= 0 {
-                return nil
-            }
-            let residual = observed - model.value(x, parameters)
-            return x.isFinite && residual.isFinite ? (x, residual) : nil
-        }
-    }
 }
 
 public struct DiagnosticFigureData: Equatable {

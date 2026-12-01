@@ -73,6 +73,7 @@ public enum DS {
         public static let sampleTitleHeight: CGFloat = 28
         public static let parameterName: CGFloat = 56
         public static let parameterFixed: CGFloat = 34
+        public static let residualPreviewHeight: CGFloat = 88
         public static let paletteTop: CGFloat = 60
     }
 

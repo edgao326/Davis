@@ -4,6 +4,7 @@ import SwiftUI
 struct AnalysisFitInput: View {
     let draft: AnalysisDraft
     let fit: FitSpec
+    let table: DavisCore.Table?
 
     var body: some View {
         let hasRange = fit.input.xMin != nil || fit.input.xMax != nil
@@ -75,30 +76,53 @@ struct AnalysisFitInput: View {
         }
 
         LabeledRow(String(localized: "Weighting")) {
-            let wTag: Int = {
-                switch fit.weighting {
-                case .none: return 0
-                case .yError: return 1
-                case .poisson: return 2
-                case .column: return 0
-                }
-            }()
             Picker(
                 "",
                 selection: Binding(
-                    get: { wTag },
-                    set: { tag in
+                    get: { fit.weighting },
+                    set: { weighting in
                         var u = fit
-                        u.weighting = tag == 1 ? .yError : (tag == 2 ? .poisson : .none)
+                        u.weighting = weighting
                         draft.spec = .fit(u)
                     })
             ) {
-                Text(String(localized: "None")).tag(0)
-                Text(String(localized: "Y error bars")).tag(1)
-                Text(String(localized: "Poisson")).tag(2)
+                Text(String(localized: "None (equal weights)")).tag(FitWeighting.none)
+                if fit.input.yError != nil || fit.weighting == .yError {
+                    Text(String(localized: "Y error bars")).tag(FitWeighting.yError)
+                }
+                Text(String(localized: "Poisson counts")).tag(FitWeighting.poisson)
+                ForEach(uncertaintyColumns, id: \.id) { column in
+                    Text(String(localized: "σ: \(column.name)")).tag(FitWeighting.column(column.id))
+                }
+                if case .column(let id) = fit.weighting, !uncertaintyColumns.contains(where: { $0.id == id }) {
+                    Text(String(localized: "Missing uncertainty column")).tag(FitWeighting.column(id))
+                }
             }
             .labelsHidden()
+            .accessibilityLabel(String(localized: "Weighting"))
             .controlSize(.small)
+        }
+        Text(weightingHint)
+            .font(DS.Fonts.status)
+            .foregroundStyle(DS.secondaryLabel)
+    }
+
+    private var uncertaintyColumns: [Column] {
+        (table?.columns ?? []).filter { column in
+            guard column.id != fit.input.x, column.id != fit.input.y,
+                column.id != fit.input.yError, column.role != .xError
+            else { return false }
+            if case .number = column.values { return true }
+            return false
+        }
+    }
+
+    private var weightingHint: String {
+        switch fit.weighting {
+        case .none: return String(localized: "All usable points have equal weight. X error bars do not affect the fit.")
+        case .poisson: return String(localized: "For positive counts, σ = √Y. Zero and negative counts are excluded.")
+        case .yError, .column:
+            return String(localized: "Enter positive Y standard uncertainties (σ). The fit weights each point by 1/σ².")
         }
     }
 }

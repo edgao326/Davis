@@ -1,8 +1,7 @@
 import DavisCore
 import SwiftUI
 
-/// Parameter table (Value, Fixed, ± Error) and collapsed Options disclosure for
-/// fit analyses, matching `docs/mockups/02-analysis.png`.
+/// Starting values, fixed parameters, and advanced fit settings.
 struct FitParameterTable: View {
     @Binding var fit: FitSpec
     let result: AnalysisResult?
@@ -27,12 +26,10 @@ struct FitParameterTable: View {
             HStack(spacing: DS.Space.xs) {
                 Text(String(localized: "Parameter"))
                     .frame(width: DS.Size.parameterName, alignment: .leading)
-                Text(String(localized: "Value"))
+                Text(String(localized: "Starting value"))
                     .frame(maxWidth: .infinity, alignment: .trailing)
                 Text(String(localized: "Fixed"))
                     .frame(width: DS.Size.parameterFixed, alignment: .center)
-                Text(String(localized: "± Error"))
-                    .frame(width: DS.Size.parameterName, alignment: .trailing)
             }
             .font(DS.Fonts.dataMeta)
             .foregroundStyle(DS.secondaryLabel)
@@ -83,7 +80,6 @@ struct FitParameterTable: View {
 
     private func parameterRow(index: Int, name: String) -> some View {
         let fittedVal = result?.parameters.indices.contains(index) == true ? result?.parameters[index].value : nil
-        let fittedErr = result?.parameters.indices.contains(index) == true ? result?.parameters[index].error : nil
         let currentVal = (fit.initial?.indices.contains(index) == true ? fit.initial?[index] : nil) ?? fittedVal ?? 1.0
         let isFixed = fit.fixed.indices.contains(index) ? fit.fixed[index] : false
 
@@ -98,7 +94,9 @@ struct FitParameterTable: View {
                 value: Binding(
                     get: { currentVal },
                     set: { newVal in
-                        var arr = fit.initial ?? Array(repeating: 1.0, count: parameterNames.count)
+                        var arr = parameterNames.indices.map { i in
+                            fit.initial?[safe: i] ?? result?.parameters[safe: i]?.value ?? 1
+                        }
                         while arr.count <= index { arr.append(1.0) }
                         arr[index] = newVal
                         fit.initial = arr
@@ -106,6 +104,7 @@ struct FitParameterTable: View {
                 format: .number.precision(.significantDigits(4))
             )
             .textFieldStyle(.plain)
+            .accessibilityLabel(String(localized: "Starting value for \(name)"))
             .font(DS.Fonts.status)
             .multilineTextAlignment(.trailing)
             .frame(maxWidth: .infinity)
@@ -128,16 +127,7 @@ struct FitParameterTable: View {
             .controlSize(.small)
             .frame(width: DS.Size.parameterFixed)
 
-            Text(fittedErr.map { formatSig($0) } ?? "—")
-                .font(DS.Fonts.status)
-                .foregroundStyle(DS.secondaryLabel)
-                .frame(width: DS.Size.parameterName, alignment: .trailing)
         }
-    }
-
-    private func formatSig(_ v: Double) -> String {
-        guard v.isFinite else { return "—" }
-        return String(format: "%.4g", v).replacingOccurrences(of: "-", with: "\u{2212}")
     }
 
     static func parameterNames(for model: FitModelSpec) -> [String] {

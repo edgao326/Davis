@@ -38,10 +38,13 @@ public struct FitProblem {
 
 public struct FitModel {
     public var parameterNames: [String]
+    public var gradient: ((_ x: Double, _ p: [Double]) -> [Double])?
     public var value: (_ x: Double, _ p: [Double]) -> Double
 
-    public init(parameterNames: [String], value: @escaping (_ x: Double, _ p: [Double]) -> Double) {
+    public init(parameterNames: [String], gradient: ((Double, [Double]) -> [Double])? = nil,
+                value: @escaping (_ x: Double, _ p: [Double]) -> Double) {
         self.parameterNames = parameterNames
+        self.gradient = gradient
         self.value = value
     }
 }
@@ -70,9 +73,10 @@ public struct FitOutcome {
     public var r2: Double
     public var iterations: Int
     public var status: FitStatus
+    public var hasCovariance: Bool
 
     public init(parameters: [Double], errors: [Double], covariance: Matrix2D, chi2: Double,
-                dof: Int, r2: Double, iterations: Int, status: FitStatus) {
+                dof: Int, r2: Double, iterations: Int, status: FitStatus, hasCovariance: Bool = true) {
         self.parameters = parameters
         self.errors = errors
         self.covariance = covariance
@@ -81,11 +85,15 @@ public struct FitOutcome {
         self.r2 = r2
         self.iterations = iterations
         self.status = status
+        self.hasCovariance = hasCovariance
     }
 }
 
 public enum Fitting {
     public static func fit(_ problem: FitProblem, _ options: FitOptions) -> FitOutcome {
+        if let sigma = problem.sigma, sigma.count != problem.x.count {
+            return failure(parameters: problem.initial, message: "uncertainties must match the input rows")
+        }
         switch options.algorithm {
         case .scaledLevenbergMarquardt:
             return LevenbergMarquardt.fit(problem, options, scaled: true)
@@ -132,7 +140,13 @@ public enum Fitting {
 
     static func failure(parameters: [Double], message: String) -> FitOutcome {
         FitOutcome(parameters: parameters, errors: [], covariance: Matrix2D(rows: 0, columns: 0),
-                   chi2: .nan, dof: 0, r2: .nan, iterations: 0, status: .failed(message))
+                   chi2: .nan, dof: 0, r2: .nan, iterations: 0, status: .failed(message), hasCovariance: false)
+    }
+
+    public static func weight(forSigma sigma: Double) -> Double? {
+        guard sigma.isFinite, sigma > 0 else { return nil }
+        let weight = 1 / (sigma * sigma)
+        return weight.isFinite && weight > 0 ? weight : nil
     }
 
     static func rSquared(y: [Double], weights: [Double]?, chi2: Double) -> Double {
@@ -166,10 +180,9 @@ enum FitMath {
             let yv = problem.y[index]
             guard xv.isFinite, yv.isFinite else { continue }
             var weight = 1.0
-            if let sigma = problem.sigma, index < sigma.count {
-                let s = sigma[index]
-                guard s.isFinite, s > 0 else { continue }
-                weight = 1 / (s * s)
+            if let sigma = problem.sigma {
+                guard let inverseVariance = Fitting.weight(forSigma: sigma[index]) else { continue }
+                weight = inverseVariance
             }
             x.append(xv)
             y.append(yv)
@@ -202,6 +215,15 @@ enum FitMath {
 
     static func jacobian(model: FitModel, x: [Double], parameters: [Double], free: [Int]) -> Matrix2D {
         var result = Matrix2D(rows: x.count, columns: free.count)
+        if let gradient = model.gradient {
+            for row in x.indices {
+                let values = gradient(x[row], parameters)
+                for (column, index) in free.enumerated() {
+                    result[row, column] = values[index]
+                }
+            }
+            return result
+        }
         for (column, parameterIndex) in free.enumerated() {
             let step = 1e-6 * max(abs(parameters[parameterIndex]), 1e-6)
             var plus = parameters
@@ -243,7 +265,11 @@ enum FitMath {
         let equations = normalEquations(model: problem.model, prepared: prepared, parameters: parameters)
         let freeCount = prepared.free.count
         var covariance = Matrix2D(rows: problem.initial.count, columns: problem.initial.count)
-        if let inverse = LinearAlgebra.inverse(equations.matrix) {
+        let inverse = LinearAlgebra.inverse(equations.matrix)
+        let hasCovariance = inverse.map { matrix in
+            matrix.values.allSatisfy(\.isFinite) && (0..<freeCount).allSatisfy { matrix[$0, $0] >= 0 }
+        } ?? false
+        if let inverse, hasCovariance {
             for row in 0..<freeCount {
                 for column in 0..<freeCount {
                     covariance[prepared.free[row], prepared.free[column]] = inverse[row, column]
@@ -260,12 +286,12 @@ enum FitMath {
         let factor = scaleErrors && dof > 0 ? sqrt(chi2 / Double(dof)) : 1
         var errors = [Double](repeating: 0, count: problem.initial.count)
         for index in prepared.free {
-            errors[index] = sqrt(max(0, covariance[index, index])) * factor
+            errors[index] = hasCovariance ? sqrt(covariance[index, index]) * factor : .nan
         }
         return FitOutcome(parameters: parameters, errors: errors, covariance: covariance,
                           chi2: chi2, dof: dof,
                           r2: Fitting.rSquared(y: prepared.y, weights: prepared.weights, chi2: chi2),
-                          iterations: iterations, status: status)
+                          iterations: iterations, status: status, hasCovariance: hasCovariance)
     }
 }
 

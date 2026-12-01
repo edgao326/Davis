@@ -80,7 +80,7 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 | A | Function bar and workspace shell | implemented |
 | B | Live-analysis and result contracts | done |
 | C | Descriptive and inferential statistics | implemented |
-| D | Fit diagnostics and signal workflow | not started |
+| D | Fit diagnostics and signal workflow | implemented: weighted fit diagnostics and live FFT, filtering, and smoothing in the Analysis inspector |
 | E | Data preparation | implemented: file/clipboard preview and undoable masks in the function bar’s Data menu |
 | F | Statistical and diagnostic plots | implemented: grouped box, normal Q–Q and residual mappings with live figure sources |
 | G | Results notebook and portable export | implemented: linked and frozen blocks, source navigation, and Markdown with PNG assets |
@@ -109,6 +109,9 @@ The single notebook is an optional project field; its virtual editor tab is keye
 and never participates in folder edits.
 
 A result parameter with no value or error (such as the error of a median, stored as NaN) omits that key in `project.json`, because JSON has no NaN; before, saving a project with column statistics failed. Reading treats a missing key as NaN.
+
+Fit results (§6) can now include source-aligned diagnostics, and FFT settings can pin a row
+scope. Both additions are optional so existing projects still load with their previous defaults.
 
 Davis 2.0 text import (§9.2) uses logical records for quoted multiline cells and falls back to
 a detected tab, comma or semicolon for ragged rows when no consistent delimiter wins. This keeps

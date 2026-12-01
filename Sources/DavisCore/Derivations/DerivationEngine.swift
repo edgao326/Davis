@@ -103,8 +103,7 @@ public enum DerivationEngine {
         case .fit(let s):
             maybe(s.input.x)
             maybe(s.input.y)
-            maybe(s.input.yError)
-            if case .column(let id) = s.weighting { maybe(id) }
+            maybe(s.uncertaintyColumn)
         case .statistics(let s):
             for id in s.columns { maybe(id) }
         case .fft(let s):
@@ -114,11 +113,9 @@ public enum DerivationEngine {
         case .fftFilter(let s):
             maybe(s.input.x)
             maybe(s.input.y)
-            maybe(s.input.yError)
         case .smooth(let s):
             maybe(s.input.x)
             maybe(s.input.y)
-            maybe(s.input.yError)
         case .interpolate(let s):
             maybe(s.input.x)
             maybe(s.input.y)
@@ -203,10 +200,10 @@ public enum DerivationEngine {
             else { return }
             result.append((id, column.name))
         }
-        func rangeColumns(_ r: DataRange) {
+        func rangeColumns(_ r: DataRange, usesYError: Bool = true) {
             column(r.x, in: r.table)
             column(r.y, in: r.table)
-            column(r.yError, in: r.table)
+            if usesYError { column(r.yError, in: r.table) }
         }
         switch d.spec {
         case .columnFormula(let s):
@@ -229,16 +226,17 @@ public enum DerivationEngine {
         case .matrixFormula(let s):
             if let m = state.matrices[s.matrix] { result.append((s.matrix, m.name)) }
         case .fit(let s):
-            rangeColumns(s.input)
-            if case .column(let id) = s.weighting { column(id, in: s.input.table) }
+            column(s.input.x, in: s.input.table)
+            column(s.input.y, in: s.input.table)
+            column(s.uncertaintyColumn, in: s.input.table)
         case .statistics(let s):
             for id in s.columns { column(id, in: s.table) }
         case .fft(let s):
             column(s.real, in: s.table)
             column(s.imaginary, in: s.table)
             column(s.x, in: s.table)
-        case .fftFilter(let s): rangeColumns(s.input)
-        case .smooth(let s): rangeColumns(s.input)
+        case .fftFilter(let s): rangeColumns(s.input, usesYError: false)
+        case .smooth(let s): rangeColumns(s.input, usesYError: false)
         case .interpolate(let s): rangeColumns(s.input)
         case .integrate(let s): rangeColumns(s.input)
         case .differentiate(let s): rangeColumns(s.input)

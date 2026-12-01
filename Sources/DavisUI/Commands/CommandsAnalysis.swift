@@ -65,9 +65,9 @@ extension CommandDefinitions {
         registry.register(
             AppCommand(
                 id: "analysis.smooth", title: "Smooth…", menuPath: ["Analysis"], section: 1,
-                isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
+                isEnabled: { ctx in setupRangeAvailability(ctx) },
                 run: { ctx in
-                    guard let range = resolveDataRange(ctx) else { return }
+                    guard let range = resolveSetupDataRange(ctx) else { return }
                     openDraft(
                         name: String(localized: "Smooth"),
                         spec: .smooth(SmoothSpec(input: range, method: .savitzkyGolay(left: 2, right: 2, order: 2))),
@@ -77,9 +77,9 @@ extension CommandDefinitions {
         registry.register(
             AppCommand(
                 id: "analysis.fftFilter", title: "FFT Filter…", menuPath: ["Analysis"], section: 1,
-                isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
+                isEnabled: { ctx in setupRangeAvailability(ctx) },
                 run: { ctx in
-                    guard let range = resolveDataRange(ctx) else { return }
+                    guard let range = resolveSetupDataRange(ctx) else { return }
                     openDraft(
                         name: String(localized: "FFT filter"),
                         spec: .fftFilter(FFTFilterSpec(input: range, kind: .low, f1: 0.2)),
@@ -89,12 +89,12 @@ extension CommandDefinitions {
         registry.register(
             AppCommand(
                 id: "analysis.fft", title: "FFT…", menuPath: ["Analysis"], section: 1,
-                isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
+                isEnabled: { ctx in setupRangeAvailability(ctx) },
                 run: { ctx in
-                    guard let range = resolveDataRange(ctx) else { return }
+                    guard let range = resolveSetupDataRange(ctx) else { return }
                     openDraft(
                         name: String(localized: "FFT"),
-                        spec: .fft(FFTSpec(table: range.table, real: range.y, x: range.x)),
+                        spec: .fft(FFTSpec(table: range.table, real: range.y, x: range.x, scope: range.signalScope)),
                         context: ctx)
                 }))
 

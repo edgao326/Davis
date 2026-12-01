@@ -115,6 +115,11 @@ public struct AnalysisTab: View {
                 VStack(alignment: .leading, spacing: DS.Space.l) {
                     Text(draft.name)
                         .font(DS.Fonts.section)
+                    if let error = analysisIssue(draft) {
+                        Text(error)
+                            .font(DS.Fonts.status)
+                            .foregroundStyle(DS.systemRed)
+                    }
 
                     if draft.spec.isStudy && draft.derivationID != nil {
                         resultBlock(draft)
@@ -168,9 +173,24 @@ public struct AnalysisTab: View {
         }
     }
 
+    private func analysisIssue(_ draft: AnalysisDraft) -> String? {
+        if draft.derivationID == nil || draft.isDirty {
+            guard !draft.spec.isStudy else { return nil }
+            return workspace.analysisPreview?.errorMessage.map { String(localized: "Invalid preview: \($0)") }
+        }
+        guard let id = draft.derivationID, let stored = project.state.derivations[id],
+            case .failed(let message) = stored.status
+        else { return nil }
+        if stored.result != nil {
+            return String(localized: "Update failed: \(message) The previous result is out of date.")
+        }
+        return String(localized: "Update failed: \(message)")
+    }
+
     private func middleTitle(for spec: DerivationSpec) -> String {
         if case .fit = spec { return String(localized: "Model") }
         if case .study = spec { return String(localized: "Method") }
+        if spec.isSignalMethod { return String(localized: "Method") }
         return String(localized: "Parameters")
     }
 
@@ -178,7 +198,7 @@ public struct AnalysisTab: View {
         FigureInspectorGroup(title: String(localized: "Input")) {
             AnalysisInputSummary(draft: draft, project: project, workspace: workspace)
             if case .fit(let fit) = draft.spec {
-                AnalysisFitInput(draft: draft, fit: fit)
+                AnalysisFitInput(draft: draft, fit: fit, table: project.state.tables[fit.input.table])
             }
         }
     }
@@ -257,29 +277,34 @@ public struct AnalysisTab: View {
             if draft.derivationID == nil || draft.isDirty {
                 if let preview = workspace.analysisPreview {
                     if let error = preview.errorMessage {
-                        Text(draft.spec.isStudy ? error : String(localized: "Invalid preview: \(error)")).font(DS.Fonts.status)
-                            .foregroundStyle(draft.spec.isStudy ? DS.label : DS.systemRed)
-                        if let preflight = preview.studyPreflight, preflight.counts.total > 0,
-                           preflight.counts.used + preflight.counts.excluded.values.reduce(0, +) == preflight.counts.total
-                        {
-                            StudyRowCounts(counts: preflight.counts)
+                        if draft.spec.isStudy {
+                            Text(error).font(DS.Fonts.status).foregroundStyle(DS.label)
+                            if let preflight = preview.studyPreflight, preflight.counts.total > 0,
+                               preflight.counts.used + preflight.counts.excluded.values.reduce(0, +) == preflight.counts.total
+                            {
+                                StudyRowCounts(counts: preflight.counts)
+                            }
                         }
                     } else {
-                        resultValues(preview.result, heading: String(localized: "Preview"))
+                        resultValues(preview.result, heading: String(localized: "Preview"), spec: draft.spec)
                     }
                 } else {
                     Text(String(localized: "Preparing preview…")).font(DS.Fonts.status)
                 }
             } else if let stored {
-                if case .failed(let message) = stored.status {
-                    Text(String(localized: "Update failed: \(message)"))
-                        .font(DS.Fonts.status)
-                        .foregroundStyle(DS.systemRed)
+                if case .failed = stored.status {
                     if let previous = stored.result {
-                        resultValues(previous, heading: String(localized: "Previous result"))
+                        resultValues(previous, heading: String(localized: "Previous result · stale"), spec: stored.spec)
                     }
                 } else {
-                    resultValues(stored.result, heading: project.state.analysisState(of: stored.id)?.label ?? "")
+                    resultValues(stored.result, heading: project.state.analysisState(of: stored.id)?.label ?? "",
+                        spec: stored.spec)
+                    if stored.spec.isSignalMethod, let tableID = stored.output.tableID {
+                        Button(String(localized: "Open Output Table")) {
+                            workspace.open(.table(tableID), state: project.state)
+                        }
+                        .disabled(project.state.tables[tableID] == nil)
+                    }
                 }
                 if let card = project.state.results.first(where: { $0.derivation == stored.id }) {
                     Button(String(localized: "Add to Notebook")) {
@@ -291,11 +316,15 @@ public struct AnalysisTab: View {
         }
     }
 
-    private func resultValues(_ result: AnalysisResult?, heading: String) -> some View {
+    private func resultValues(_ result: AnalysisResult?, heading: String, spec: DerivationSpec) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.xs) {
             Text(heading).font(DS.Fonts.section)
             if let study = result?.study {
                 StudyResultSummary(result: study)
+            } else if let result, let diagnostics = result.fitDiagnostics {
+                FitResultSummary(result: result, diagnostics: diagnostics)
+            } else if let result, spec.isSignalMethod {
+                Group { SignalResultSummary(result: result) }.font(DS.Fonts.status)
             } else if let result {
                 let stats = result.statistics.sorted { $0.key < $1.key }.map {
                     "\($0.key) \(String(format: "%.5g", $0.value).replacingOccurrences(of: "-", with: "\u{2212}"))"
@@ -337,8 +366,9 @@ public struct AnalysisTab: View {
                 }
                 .controlSize(.small)
                 .buttonStyle(.borderedProminent)
-                .disabled(frozen || studyPreviewPending
-                          || workspace.analysisPreview?.errorMessage != nil || workspace.pendingAnalysisChange != nil)
+                .disabled(
+                    frozen || studyPreviewPending || workspace.analysisPreview?.errorMessage != nil || workspace.pendingAnalysisChange != nil
+                        || ((draft.derivationID == nil || draft.isDirty) && workspace.analysisPreview == nil))
             }
         }
         .padding(DS.Space.m)

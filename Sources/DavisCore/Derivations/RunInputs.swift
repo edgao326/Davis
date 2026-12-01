@@ -6,7 +6,7 @@ extension DerivationEngine {
     /// `xMin`/`xMax`. `x == nil` means the 1-based row number.
     static func resolve(
         _ state: ProjectState, _ range: DataRange,
-        names: [UUID: String]
+        names: [UUID: String], rowSelection: RowSet? = nil
     ) throws -> CurveData {
         guard let table = state.tables[range.table] else {
             throw EditError("The input table no longer exists.")
@@ -34,14 +34,18 @@ extension DerivationEngine {
         let masks = [masked(range.x), masked(range.y), masked(range.yError)]
         var data = CurveData(x: [], y: [], yError: yError == nil ? nil : [])
         for row in y.indices {
-            if masks.contains(where: { $0.contains(row) }) { continue }
-            if y[row].isNaN { continue }
-            let xValue = x?[row] ?? Double(row + 1)
-            if xValue.isNaN { continue }
-            if let e = yError, e[row].isNaN { continue }
             if let rows = range.rows, !rows.contains(row) { continue }
-            if let min = range.xMin, xValue < min { continue }
-            if let max = range.xMax, xValue > max { continue }
+            if let rowSelection, !rowSelection.contains(row) { continue }
+            let xValue = x?[row] ?? Double(row + 1)
+            if xValue.isFinite {
+                if let min = range.xMin, xValue < min { continue }
+                if let max = range.xMax, xValue > max { continue }
+            }
+            data.consideredRows += 1
+            guard xValue.isFinite, y[row].isFinite,
+                !masks.contains(where: { $0.contains(row) }),
+                yError?[row].isFinite ?? true
+            else { continue }
             data.sourceRows.append(row)
             data.x.append(xValue)
             data.y.append(y[row])
@@ -55,6 +59,7 @@ extension DerivationEngine {
         var y: [Double]
         var yError: [Double]?
         var sourceRows: [Int] = []
+        var consideredRows = 0
     }
 
     /// A numeric column's values, or the matching "no longer exists" error.

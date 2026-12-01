@@ -101,7 +101,7 @@ public enum FitErrorScaling: String, Codable, Equatable {
     case automatic, scaled, unscaled
 }
 
-public enum FitWeighting: Codable, Equatable {
+public enum FitWeighting: Codable, Hashable {
     case none
     case yError
     case poisson
@@ -126,6 +126,14 @@ public struct FitSpec: Codable, Equatable {
     public var errorScaling: FitErrorScaling = .automatic
     public var curve: FitCurveOutput = .sameX
     public var residuals = false
+
+    public var uncertaintyColumn: UUID? {
+        switch weighting {
+        case .none, .poisson: nil
+        case .yError: input.yError
+        case .column(let id): id
+        }
+    }
 
     public init(
         input: DataRange, model: FitModelSpec, initial: [Double]? = nil,
@@ -166,11 +174,12 @@ public struct FFTSpec: Codable, Equatable {
     public var inverse = false
     public var normalize = false
     public var shift = false
+    public var scope: RowScope?
 
     public init(
         table: UUID, real: UUID, imaginary: UUID? = nil, x: UUID? = nil,
         interval: Double? = nil, inverse: Bool = false, normalize: Bool = false,
-        shift: Bool = false
+        shift: Bool = false, scope: RowScope? = nil
     ) {
         self.table = table
         self.real = real
@@ -180,6 +189,7 @@ public struct FFTSpec: Codable, Equatable {
         self.inverse = inverse
         self.normalize = normalize
         self.shift = shift
+        self.scope = scope
     }
 }
 

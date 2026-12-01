@@ -33,7 +33,7 @@ struct AnalysisMiddleForm: View {
             statisticsForm(stats)
         case .frequencyCount(let spec):
             FrequencyCountForm(draft: draft, spec: spec, state: state)
-        case .columnFormula, .matrixFormula:
+        case .columnFormula, .matrixFormula, .study:
             EmptyView()
         }
     }

@@ -79,7 +79,7 @@ private func richState() throws -> ProjectState {
     var files = try ProjectCodec.encode(state, workspace: WorkspaceState())
     let manifest = try #require(files["manifest.json"])
     let text = String(decoding: manifest, as: UTF8.self)
-        .replacingOccurrences(of: "\"version\":1", with: "\"version\":2")
+        .replacingOccurrences(of: "\"version\":1", with: "\"version\":3")
     files["manifest.json"] = Data(text.utf8)
     #expect(throws: EditError.self) {
         try ProjectCodec.decode(files)

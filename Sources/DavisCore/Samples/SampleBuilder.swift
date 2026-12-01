@@ -95,6 +95,19 @@ public enum SampleBuilder {
             }
         }
         DerivationEngine.update(&state)
+        let containsStudy = state.derivations.values.contains {
+            if case .study = $0.spec { return true }
+            return false
+        }
+        if !containsStudy {
+            // The bundled 1.x fixtures keep their original package bytes.
+            for id in state.derivations.keys {
+                state.derivations[id]?.runRevision = 0
+                state.derivations[id]?.provenance = nil
+                state.derivations[id]?.result?.provenance = nil
+            }
+            for index in state.results.indices { state.results[index].result.provenance = nil }
+        }
         canonicalize(&state, workspace: &workspace, seed: seed)
         return (state, workspace)
     }
@@ -274,7 +287,23 @@ public enum SampleBuilder {
             case .frequencyCount(var s):
                 s.table = remap(s.table); s.column = remap(s.column)
                 return .frequencyCount(s)
+            case .study(var s):
+                s.input.table = remap(s.input.table)
+                for role in StudyRole.allCases {
+                    s.input.roles[role] = remapOpt(s.input.roles[role])
+                }
+                return .study(s)
             }
+        }
+
+        func remapProvenance(_ original: ResultProvenance?) -> ResultProvenance? {
+            guard var provenance = original else { return nil }
+            provenance.derivation = remap(provenance.derivation)
+            provenance.settings = remapSpec(provenance.settings)
+            let inputs = provenance.inputs.sorted { $0.value.name < $1.value.name }
+            provenance.inputs = [:]
+            for (id, input) in inputs { provenance.inputs[remap(id)] = input }
+            return provenance
         }
 
         var newDerivations: [UUID: Derivation] = [:]
@@ -297,6 +326,9 @@ public enum SampleBuilder {
                 newNames[remap(k)] = v
             }
             d.inputNames = newNames
+            d.provenance = remapProvenance(d.provenance)
+            let resultProvenance = remapProvenance(d.result?.provenance)
+            d.result?.provenance = resultProvenance
             newDerivations[d.id] = d
         }
         state.derivations = newDerivations
@@ -306,6 +338,7 @@ public enum SampleBuilder {
             var c = card
             c.id = remap(c.id)
             c.derivation = remapOpt(c.derivation)
+            c.result.provenance = remapProvenance(c.result.provenance)
             c.createdAt = fixedDate
             return c
         }

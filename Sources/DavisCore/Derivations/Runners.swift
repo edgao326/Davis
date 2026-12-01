@@ -3,7 +3,7 @@ import DavisNumerics
 import Foundation
 
 extension DerivationEngine {
-    static func evaluate(_ state: inout ProjectState, _ d: inout Derivation) throws {
+    static func evaluate(_ state: inout ProjectState, _ d: inout Derivation) throws -> DerivationSpec {
         switch d.spec {
         case .columnFormula(let s):
             try runColumnFormula(&state, s)
@@ -37,7 +37,10 @@ extension DerivationEngine {
             try runConvolve(&state, &d, s)
         case .frequencyCount(let s):
             try runFrequencyCount(&state, &d, s)
+        case .study(let s):
+            return .study(try runStudy(state, &d, s))
         }
+        return d.spec
     }
 
     private static func runColumnFormula(

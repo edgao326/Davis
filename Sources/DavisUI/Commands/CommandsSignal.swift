@@ -64,11 +64,13 @@ extension CommandDefinitions {
             guard case .success = outcome, let derivationID,
                 let derivation = project.state.derivations[derivationID]
             else { return }
-            let output = NodeRef.table(derivation.output.table)
-            if openInSplit {
-                workspace.openInSplit(output, state: project.state)
-            } else {
-                workspace.open(output, state: project.state)
+            if let table = derivation.output.tableID {
+                let output = NodeRef.table(table)
+                if openInSplit {
+                    workspace.openInSplit(output, state: project.state)
+                } else {
+                    workspace.open(output, state: project.state)
+                }
             }
             workspace.presentAnalysis(AnalysisDraft.from(derivation: derivation))
         }

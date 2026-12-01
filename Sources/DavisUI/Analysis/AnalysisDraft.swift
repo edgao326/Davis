@@ -148,7 +148,7 @@ public final class AnalysisDraft {
                 return AnalysisPreviewData(figureID: figID, result: d.result, errorMessage: msg)
             }
             var pts: [(Double, Double)] = []
-            if let table = copy.tables[d.output.table], d.output.columns.count >= 2,
+            if let tableID = d.output.tableID, let table = copy.tables[tableID], d.output.columns.count >= 2,
                 let xCol = table.columns.first(where: { $0.id == d.output.columns[0] }),
                 let yCol = table.columns.first(where: { $0.id == d.output.columns[1] }),
                 case .number(let xs) = xCol.values,
@@ -185,13 +185,12 @@ public final class AnalysisDraft {
             } else {
                 id = try state.addDerivation(name: draftName, spec: draftSpec)
             }
-            if state.derivations[id]?.live != draftLive {
-                state.derivations[id]?.live = draftLive
-            }
+            try state.setLive(id, draftLive)
             committedID = id
 
             if shouldAddCurve, let fid = figID, let deriv = state.derivations[id],
-                deriv.output.columns.count >= 2, let fig = state.figures[fid],
+                let outputTable = deriv.output.tableID, deriv.output.columns.count >= 2,
+                let fig = state.figures[fid],
                 let layer = fig.layers.first(where: { targetLayerID == nil || $0.id == targetLayerID })
             {
                 let xID = deriv.output.columns[0]
@@ -199,7 +198,7 @@ public final class AnalysisDraft {
                 let alreadyExists = fig.layers.contains { layer in
                     layer.series.contains { s in
                         if case .columns(let t, _, let y, _, _, _) = s.source {
-                            return t == deriv.output.table && y == yID
+                            return t == outputTable && y == yID
                         }
                         return false
                     }
@@ -208,7 +207,7 @@ public final class AnalysisDraft {
                     var curve = Series(
                         id: UUID(), label: draftName, kind: .line,
                         source: .columns(
-                            table: deriv.output.table, x: xID, y: yID,
+                            table: outputTable, x: xID, y: yID,
                             xError: nil, yError: nil, extra: []))
                     curve.style.line.color = FigureTheme.plain.ink
                     curve.style.line.width = FigureTheme.plain.lineWidth

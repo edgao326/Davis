@@ -30,7 +30,7 @@ extension SidebarTree {
         state: ProjectState, expanded: Set<UUID>, filter: String
     ) -> [(group: SidebarGroup, rows: [Row])] {
         let fitTables = Set(state.derivations.values.compactMap { derivation -> UUID? in
-            if case .fit = derivation.spec { return derivation.output.table }
+            if case .fit = derivation.spec { return derivation.output.tableID }
             return nil
         })
 

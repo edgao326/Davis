@@ -61,6 +61,8 @@ Updated by whoever is implementing. Keep it short and factual.
 | Post-1.0 | Top and right axis assignment | done | (this round) | Format ▸ Series assigns horizontal and vertical axes and shows secondary axes on assignment. Undo restores assignment and visibility; point dragging, zoom and pan use the assigned scales. |
 | Post-1.0 | Frequency count, signal commands, matrix row/column editing | done | (this round) | Analysis ▸ Frequency Count (live bins/quantity/sum/percent, automatic or fixed bins), Analysis ▸ Correlate/Autocorrelate/Convolve/Deconvolve on selected columns, Matrix ▸ Insert/Delete Rows and Columns and Clear from the cell, header and row-gutter context menus. Fixed: editors now rebind when switching table/matrix tabs in one pane, matrix selection statistics refresh after edits. `Scripts/test.sh` and native verification of each command. |
 
+| 2.0 B | Live-analysis contracts | done | (this round) | Typed study preflight and results, stable cards and provenance, distinct pause/freeze/failure, and a versioned save gate. Statistical methods and inspector forms follow in their own pieces. |
+
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 
 ### Post-1.0 statistics
@@ -76,7 +78,7 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 | Piece | Scope | State |
 |---|---|---|
 | A | Function bar and workspace shell | implemented |
-| B | Live-analysis and result contracts | not started |
+| B | Live-analysis and result contracts | done |
 | C | Descriptive and inferential statistics | not started |
 | D | Fit diagnostics and signal workflow | not started |
 | E | Data preparation | not started |
@@ -93,6 +95,10 @@ snapshots (including the 960 × 600 content area), and native keyboard access to
 ## Deviations
 
 Changes to anything fixed in `docs/` — what, where, why.
+
+Davis 2.0 extends architecture §6 with the result-only `DerivationSpec.study` case and
+optional study results/provenance. Under §9.1, packages containing a study write manifest
+version 2 so Davis 1.x rejects the unknown spec cleanly; other projects still write version 1.
 
 The approved post-1.0 3D plots extend the originally 2D scope (product design §4,
 architecture §4.3 and §11). Figures can carry an optional, single `Plot3D` alongside

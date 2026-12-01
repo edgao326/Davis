@@ -262,10 +262,8 @@ extension ProjectState {
             if uses || figure.plot3D?.source.dependency == node { result.append(.figure(figure.id)) }
         }
         for derivation in derivations.values {
-            if case .table(let id) = node,
-                derivation.output.table == id, derivation.output.matrix == nil
-            {
-                result.append(.table(derivation.output.table))
+            if let id = derivation.output.tableID, node == .table(id) {
+                result.append(.table(id))
             }
         }
         return result

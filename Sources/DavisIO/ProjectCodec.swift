@@ -26,7 +26,13 @@ public enum ProjectCodec {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
-        let manifest = Manifest(saved: ISO8601DateFormatter().string(from: savedDate))
+        let requiresV2 = state.derivations.values.contains {
+            if case .study = $0.spec { return true }
+            return false
+        }
+        let manifest = Manifest(
+            version: requiresV2 ? 2 : 1, app: requiresV2 ? "Davis 2.0" : "Davis 1.0",
+            saved: ISO8601DateFormatter().string(from: savedDate))
         files["manifest.json"] = try encoder.encode(manifest)
         files["workspace.json"] = try encoder.encode(workspace)
         let box = CodecDataFiles()
@@ -46,7 +52,7 @@ public enum ProjectCodec {
         else {
             throw EditError("This is not a Davis project.")
         }
-        guard manifest.version <= 1 else {
+        guard manifest.version <= 2 else {
             throw EditError("This project was saved by a newer version of Davis.")
         }
         guard let projectData = files["project.json"] else {

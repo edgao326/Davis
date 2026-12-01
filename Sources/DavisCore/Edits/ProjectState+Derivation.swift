@@ -4,7 +4,7 @@ extension ProjectState {
     /// The output column signature (name, kind) each spec writes, in order.
     public static func outputSignature(of spec: DerivationSpec) -> [(String, ColumnKind)] {
         switch spec {
-        case .columnFormula, .matrixFormula:
+        case .columnFormula, .matrixFormula, .study:
             return []
         case .fit(let s):
             var columns: [(String, ColumnKind)] = [("x", .number), ("fit", .number)]
@@ -76,9 +76,11 @@ extension ProjectState {
         guard spec.kindName == derivation.spec.kindName else {
             throw EditError("The analysis kind cannot be changed.")
         }
+        guard !derivation.frozen else {
+            throw EditError("A frozen analysis cannot be changed.")
+        }
         derivation.spec = spec
         derivation.inputRevisions = [:]
-        derivation.inputNames = [:]
         derivation.hasRun = false
         derivations[id] = derivation
         try syncOutputColumns(of: id)
@@ -106,8 +108,8 @@ extension ProjectState {
         default:
             if keepOutputs {
                 markOutputColumnsUser(derivation.output)
-            } else {
-                try? delete(.table(derivation.output.table))
+            } else if let table = derivation.output.tableID {
+                try? delete(.table(table))
             }
         }
     }
@@ -118,15 +120,16 @@ extension ProjectState {
             throw EditError("That analysis does not exist.")
         }
         derivations[id]?.live = false
+        derivations[id]?.frozen = true
         markOutputColumnsUser(derivation.output)
     }
 
     private mutating func markOutputColumnsUser(_ output: OutputTarget) {
-        guard var table = tables[output.table] else { return }
+        guard let id = output.tableID, var table = tables[id] else { return }
         for index in table.columns.indices where output.columns.contains(table.columns[index].id) {
             table.columns[index].source = .user
         }
-        tables[output.table] = table
+        tables[id] = table
     }
 
     private mutating func makeOutputTarget(
@@ -149,6 +152,8 @@ extension ProjectState {
                 throw EditError("That matrix does not exist.")
             }
             return OutputTarget(table: s.matrix, columns: [], matrix: s.matrix)
+        case .study:
+            return OutputTarget(table: owner, columns: [])
         default:
             let signature = Self.outputSignature(of: spec)
             let rows = inputRowCount(of: spec)
@@ -180,7 +185,7 @@ extension ProjectState {
         case .correlate(let s): tableID = s.table
         case .convolve(let s): tableID = s.table
         case .frequencyCount(let s): tableID = s.table
-        case .columnFormula, .matrixFormula: tableID = nil
+        case .columnFormula, .matrixFormula, .study: tableID = nil
         }
         return tableID.flatMap { tables[$0]?.rowCount } ?? 0
     }
@@ -220,7 +225,7 @@ extension DerivationSpec {
         return 0
     }
 
-    fileprivate var kindName: String {
+    var kindName: String {
         switch self {
         case .columnFormula: return "columnFormula"
         case .matrixFormula: return "matrixFormula"
@@ -235,6 +240,7 @@ extension DerivationSpec {
         case .correlate: return "correlate"
         case .convolve: return "convolve"
         case .frequencyCount: return "frequencyCount"
+        case .study: return "study"
         }
     }
 }

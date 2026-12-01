@@ -7,17 +7,21 @@ public struct AnalysisResult: Codable, Equatable {
     public var message: String
     /// Covariance matrix (row-major) when the analysis produces one.
     public var covariance: [Double]?
+    public var study: StudyResult?
+    public var provenance: ResultProvenance?
 
     public init(
         title: String, parameters: [ParameterResult] = [],
         statistics: [String: Double] = [:], message: String = "",
-        covariance: [Double]? = nil
+        covariance: [Double]? = nil, study: StudyResult? = nil, provenance: ResultProvenance? = nil
     ) {
         self.title = title
         self.parameters = parameters
         self.statistics = statistics
         self.message = message
         self.covariance = covariance
+        self.study = study
+        self.provenance = provenance
     }
 }
 

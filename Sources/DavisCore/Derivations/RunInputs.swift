@@ -78,7 +78,7 @@ extension DerivationEngine {
         _ state: inout ProjectState, _ target: OutputTarget,
         _ values: [ColumnValues]
     ) {
-        guard var table = state.tables[target.table] else { return }
+        guard let tableID = target.tableID, var table = state.tables[tableID] else { return }
         let rows = values.map { $0.count }.max() ?? 0
         if table.rowCount != rows {
             table.rowCount = rows
@@ -93,7 +93,7 @@ extension DerivationEngine {
             table.columns[ci].values = resized(values[index], count: rows)
             table.columns[ci].revision += 1
         }
-        state.tables[target.table] = table
+        state.tables[tableID] = table
     }
 
     static func resized(_ values: ColumnValues, count: Int) -> ColumnValues {

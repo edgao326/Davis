@@ -35,12 +35,12 @@ public enum DerivationEngine {
     /// column another derivation outputs.
     static func dependencies(in state: ProjectState) -> [UUID: Set<UUID>] {
         var producerOf: [UUID: UUID] = [:]  // output column/matrix id → derivation id
-        for d in state.derivations.values {
+        for d in state.derivations.values where d.live && !d.frozen {
             for columnID in d.output.columns { producerOf[columnID] = d.id }
             if let matrix = d.output.matrix { producerOf[matrix] = d.id }
         }
         var graph: [UUID: Set<UUID>] = [:]
-        for d in state.derivations.values {
+        for d in state.derivations.values where d.live && !d.frozen {
             for (inputID, _) in inputColumns(of: d, in: state) {
                 if let producer = producerOf[inputID], producer != d.id {
                     graph[producer, default: []].insert(d.id)
@@ -76,16 +76,17 @@ public enum DerivationEngine {
     /// counts as `missingRevision` (recorded once, then the derivation stays
     /// failed but quiet until another input changes).
     static func isStale(_ state: ProjectState, _ id: UUID) -> Bool {
-        guard let d = state.derivations[id], d.live else { return false }
+        guard let d = state.derivations[id], d.live, !d.frozen else { return false }
+        if d.status == .failed(cycleMessage) { return true }
+        return inputsChanged(d, in: state)
+    }
+
+    static func inputsChanged(_ d: Derivation, in state: ProjectState) -> Bool {
         guard d.hasRun else { return true }
         let required = requiredInputs(of: d, in: state)
-        if required.isEmpty {
-            // Nothing to compare but old recordings: a deleted referenced
-            // column already got its marker on the failed run.
-            return d.inputRevisions.values.contains { $0 != missingRevision }
-        }
-        for inputID in required {
-            let current = revision(of: inputID, in: state) ?? missingRevision
+        for inputID in required.union(d.inputRevisions.keys) {
+            let current = required.contains(inputID)
+                ? revision(of: inputID, in: state) ?? missingRevision : missingRevision
             let recorded = d.inputRevisions[inputID] ?? missingRevision
             if current != recorded { return true }
         }
@@ -138,6 +139,8 @@ public enum DerivationEngine {
             maybe(s.response)
         case .frequencyCount(let s):
             maybe(s.column)
+        case .study(let s):
+            for id in studyRoleIDs(s) { maybe(id) }
         case .columnFormula, .matrixFormula:
             break  // references resolve by name; found inputs already in `ids`
         }
@@ -247,6 +250,8 @@ public enum DerivationEngine {
             column(s.response, in: s.table)
         case .frequencyCount(let s):
             column(s.column, in: s.table)
+        case .study(let s):
+            for id in studyRoleIDs(s) { column(id, in: s.input.table) }
         }
         return result
     }
@@ -254,51 +259,69 @@ public enum DerivationEngine {
     // MARK: - Running
 
     private static func runDerivation(state: inout ProjectState, id: UUID) {
-        guard var d = state.derivations[id] else { return }
-        let inputs = inputColumns(of: d, in: state)
+        guard var d = state.derivations[id], d.live, !d.frozen else { return }
+        var snapshot: [UUID: ResultProvenance.Input] = [:]
+        for (inputID, name) in inputColumns(of: d, in: state) {
+            snapshot[inputID] = ResultProvenance.Input(name: name, revision: revision(of: inputID, in: state) ?? 0)
+        }
+        let previousResult = d.result
         do {
-            try evaluate(&state, &d)
+            let spec = try evaluate(&state, &d)
             d.status = .ok
+            d.runRevision += 1
+            let provenance = ResultProvenance(
+                derivation: id, method: spec.provenanceMethod, inputs: snapshot, settings: spec,
+                rowScope: spec.provenanceScope, runRevision: d.runRevision)
+            d.provenance = provenance
+            d.result?.provenance = provenance
+            recordCard(for: d, in: &state)
         } catch let error as EditError {
             d.status = .failed(error.message)
+            d.result = previousResult
         } catch {
             d.status = .failed(error.localizedDescription)
+            d.result = previousResult
         }
-        for (inputID, name) in inputs {
-            d.inputRevisions[inputID] = revision(of: inputID, in: state) ?? missingRevision
-            d.inputNames[inputID] = name
-        }
-        // Inputs that vanished keep a marker so they go quiet once reported.
-        for inputID in requiredInputs(of: d, in: state) where revision(of: inputID, in: state) == nil {
-            d.inputRevisions[inputID] = missingRevision
-        }
-        d.hasRun = true
-        recordCard(for: d, in: &state)
+        recordInputs(for: &d, in: state)
         state.derivations[id] = d
     }
 
     private static func fail(_ state: inout ProjectState, _ id: UUID, message: String) {
-        guard var d = state.derivations[id], d.live else { return }
+        guard var d = state.derivations[id], d.live, !d.frozen else { return }
+        recordInputs(for: &d, in: state)
+        d.status = .failed(message)
+        state.derivations[id] = d
+    }
+
+    private static func recordInputs(for d: inout Derivation, in state: ProjectState) {
+        d.inputRevisions = [:]
         let inputs = inputColumns(of: d, in: state)
         for (inputID, name) in inputs {
             d.inputRevisions[inputID] = revision(of: inputID, in: state) ?? missingRevision
             d.inputNames[inputID] = name
         }
-        d.status = .failed(message)
+        for id in requiredInputs(of: d, in: state) where d.inputRevisions[id] == nil {
+            d.inputRevisions[id] = missingRevision
+        }
         d.hasRun = true
-        state.results.removeAll { $0.derivation == id }
-        state.derivations[id] = d
     }
 
     /// Adds or replaces the derivation's result card.
     private static func recordCard(for d: Derivation, in state: inout ProjectState) {
         guard let result = d.result else { return }
-        let card = ResultCard(
-            derivation: d.id, title: result.title, result: result, createdAt: Date())
         if let index = state.results.firstIndex(where: { $0.derivation == d.id }) {
-            state.results[index] = card
+            state.results[index].title = result.title
+            state.results[index].result = result
         } else {
-            state.results.append(card)
+            state.results.append(ResultCard(
+                derivation: d.id, title: result.title, result: result, createdAt: Date()))
         }
+    }
+
+    private static func studyRoleIDs(_ spec: StudySpec) -> [UUID] {
+        guard let descriptor = StudyRunnerRegistry.shared.descriptor(for: spec.method) else {
+            return spec.input.roles.sorted { $0.key.rawValue < $1.key.rawValue }.map(\.value)
+        }
+        return descriptor.roles.compactMap { spec.input.roles[$0.role] }
     }
 }

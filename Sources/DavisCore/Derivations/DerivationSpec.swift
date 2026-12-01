@@ -14,6 +14,7 @@ public enum DerivationSpec: Codable, Equatable {
     case correlate(CorrelateSpec)
     case convolve(ConvolveSpec)
     case frequencyCount(FrequencyCountSpec)
+    case study(StudySpec)
 }
 
 public struct ColumnFormulaSpec: Codable, Equatable {

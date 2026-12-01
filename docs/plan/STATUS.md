@@ -69,6 +69,22 @@ The Statistics menu and table toolbar expose live column/row summaries, quartile
 and Pearson/Spearman correlation. The new tools skip masks and non-finite data; correlation uses
 aligned row pairs. The numerical, derivation and command registry tests pass.
 
+## Davis 2.0
+
+Implementation status for the [student-friendly analysis plan](davis-2/02-build-pieces.md).
+
+| Piece | Scope | State |
+|---|---|---|
+| A | Function bar and workspace shell | not started |
+| B | Live-analysis and result contracts | not started |
+| C | Descriptive and inferential statistics | not started |
+| D | Fit diagnostics and signal workflow | not started |
+| E | Data preparation | not started |
+| F | Statistical and diagnostic plots | not started |
+| G | Results notebook and portable export | not started |
+| H | Learning content and sample lab | not started |
+| I | Integrate and validate the student workflow | not started |
+
 ## Deviations
 
 Changes to anything fixed in `docs/` — what, where, why.

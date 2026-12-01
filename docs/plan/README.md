@@ -12,6 +12,17 @@ project owner. Each part file is a complete brief for the model that implements 
 
 Each part depends on all earlier parts. Do not start a part before the previous one is reviewed.
 
+## Davis 2.0 · Student-friendly analysis
+
+The upgrade builds on the shipped app and post-1.0 additions, not just the original four parts.
+These briefs define the first-release scope and the parallel implementation tracks:
+
+1. [OriginPro gap analysis and student priorities](davis-2/00-gap-analysis.md)
+2. [Workspace, function bar and analysis UX](davis-2/01-ux-direction.md)
+3. [Implementation pieces, dependencies and acceptance checks](davis-2/02-build-pieces.md)
+
+Track implementation in [Status](STATUS.md#davis-20).
+
 ## Documents and who needs them
 
 | Document | Part 1 | Part 2 | Part 3 | Part 4 |

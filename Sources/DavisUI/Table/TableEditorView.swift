@@ -190,6 +190,7 @@ public struct TableEditorView: View {
             let text = adapter.copyText(of: grid.selection)
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
+            PastePreviewClipboard.shared.refresh()
             if cut { adapter.gridDeleteSelection(grid) }
         }
         actions.paste = { transposed in

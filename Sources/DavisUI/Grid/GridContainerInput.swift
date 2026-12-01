@@ -138,6 +138,7 @@ extension GridBodyView {
         }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
+        PastePreviewClipboard.shared.refresh()
     }
 
 }

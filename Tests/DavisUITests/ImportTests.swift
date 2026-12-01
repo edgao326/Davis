@@ -1,12 +1,44 @@
+import AppKit
 import DavisCore
 import DavisIO
 import Foundation
+import Observation
 import Testing
 
 @testable import DavisUI
 
 @Suite("ImportPreviewModelTests")
 struct ImportPreviewModelTests {
+    @MainActor
+    @Test func pastePreviewObservesClipboardChangesAndHandlesStaleInvocations() async throws {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let clipboard = PastePreviewClipboard(pasteboard: pasteboard)
+        let registry = CommandRegistry()
+        CommandDefinitions.preparationCommands(into: registry, clipboard: clipboard)
+        let command = try #require(registry.command("edit.pastePreview"))
+        let workspace = WorkspaceModel()
+        let context = CommandContext(project: ProjectModel(), workspace: workspace, window: nil)
+
+        await confirmation("Clipboard changes invalidate command availability") { changed in
+            withObservationTracking {
+                #expect(!command.isEnabled(context).isEnabled)
+            } onChange: { changed() }
+            pasteboard.clearContents()
+            #expect(pasteboard.setString("12\t15", forType: .string))
+            clipboard.refresh()
+        }
+        #expect(command.isEnabled(context).isEnabled)
+        #expect(CommandRegistry.run(command.id, registry: registry, context: context))
+        #expect(workspace.importModel?.preview?.totalRowCount == 1)
+
+        workspace.importModel = nil
+        pasteboard.clearContents()
+        command.run(context)
+        #expect(workspace.importModel == nil)
+        #expect(!workspace.hint.isEmpty)
+        #expect(!command.isEnabled(context).isEnabled)
+    }
     private func numbers(_ column: Column) -> [Double] {
         guard case .number(let a) = column.values else { return [] }
         return a

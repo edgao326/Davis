@@ -149,6 +149,7 @@ public struct ProjectWindow: View {
         .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
         .focusedSceneValue(\.commandContext, context)
         .onAppear {
+            PastePreviewClipboard.shared.startMonitoring()
             CommandRunner.registerContext(for: document) { context }
             if !document.pendingImportURLs.isEmpty {
                 let urls = document.pendingImportURLs
@@ -162,6 +163,9 @@ public struct ProjectWindow: View {
                     run("file.importData")
                 }
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            PastePreviewClipboard.shared.refresh()
         }
         .onDisappear { CommandRunner.unregisterContext(for: document) }
         .onChange(of: project.revision) { _, _ in

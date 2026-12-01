@@ -1,4 +1,5 @@
 import DavisCore
+import Foundation
 import Testing
 
 @Test func notebookOrderAndIdentitySurviveEditsAndUndo() throws {
@@ -19,6 +20,32 @@ import Testing
     session.undo()
     #expect(session.state.notebook?.blocks.map(\.id) == [second, first])
     #expect(session.state.notebook?.blocks.last?.content == .prose("Use the same interval."))
+}
+
+@Test func notebookDetectsStaleResultsDownstreamOfAFailedAnalysis() throws {
+    var state = ProjectState()
+    let table = try state.addTable(name: "Measurements", rows: 4, columns: 2)
+    try state.setValues(table: table, column: 0, values: [0, 1, 2, 3])
+    try state.setValues(table: table, column: 1, values: [3, 4, 6, 7])
+    let columns = try #require(state.tables[table]?.columns.map(\.id))
+    func linearFit(table: UUID, columns: [UUID]) -> DerivationSpec {
+        .fit(FitSpec(input: DataRange(table: table, x: columns[0], y: columns[1]), model: .linear))
+    }
+    let upstream = try state.addDerivation(name: "Trend", spec: linearFit(table: table, columns: columns))
+    DerivationEngine.update(&state)
+    let output = try #require(state.derivations[upstream]?.output)
+    let upstreamName = try #require(state.derivations[upstream]?.name)
+    let outputTable = try #require(output.tableID)
+    let downstream = try state.addDerivation(
+        name: "Trend of derived values", spec: linearFit(table: outputTable, columns: output.columns))
+    DerivationEngine.update(&state)
+    let card = try #require(state.results.first { $0.derivation == downstream })
+    let source = NotebookBlock.Source.result(card.id)
+    #expect(state.notebookStatus(for: source) == .live)
+    try state.delete(.table(table))
+    DerivationEngine.update(&state)
+    #expect(state.analysisState(of: downstream) == .live)
+    #expect(state.notebookStatus(for: source) == .stale("Refresh or restore the upstream analysis “\(upstreamName)”."))
 }
 
 @Test func liveResultNotebookBlockDoesNotRepublishAndFreezeSurvivesSourceLoss() throws {

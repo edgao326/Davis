@@ -127,14 +127,25 @@ extension ProjectState {
         return sources.contains(.paused) ? .paused : .live
     }
 
-    private func notebookAnalysisStatus(_ id: UUID) -> NotebookLinkStatus {
+    private func notebookAnalysisStatus(_ id: UUID, visiting: Set<UUID> = []) -> NotebookLinkStatus {
+        guard !visiting.contains(id) else { return .stale("The source analyses refer to each other.") }
         switch analysisState(of: id) {
-        case .live:
-            if let d = derivations[id], DerivationEngine.inputsChanged(d, in: self) {
+        case .live, .paused:
+            guard let d = derivations[id] else { return .unavailable("The analysis was removed.") }
+            if DerivationEngine.inputsChanged(d, in: self) {
                 return .stale("Refresh the analysis.")
             }
-            return .live
-        case .paused: return .paused
+            let inputs = DerivationEngine.requiredInputs(of: d, in: self)
+            let upstream = derivations.values.filter { producer in
+                producer.id != id && (!inputs.isDisjoint(with: producer.output.columns)
+                    || producer.output.matrix.map(inputs.contains) == true)
+            }.sorted { $0.id.uuidString < $1.id.uuidString }
+            for producer in upstream {
+                if !notebookAnalysisStatus(producer.id, visiting: visiting.union([id])).canCapture {
+                    return .stale("Refresh or restore the upstream analysis “\(producer.name)”.")
+                }
+            }
+            return d.live ? .live : .paused
         case .frozen: return .frozen
         case .stale: return .stale("Inputs changed while the analysis was paused.")
         case .failed(let message, _): return .stale(message)

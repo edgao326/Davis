@@ -112,12 +112,21 @@ extension ProjectState {
     public mutating func mask(table id: UUID, column: Int, rows: Range<Int>) throws {
         var t = try tableOrThrow(id)
         try checkColumn(t, column)
-        for r in rows {
-            try checkRow(t, r)
-            t.columns[column].masked.insert(r)
+        if let last = rows.last {
+            try checkRow(t, rows.lowerBound)
+            try checkRow(t, last)
         }
-        t.columns[column].revision += 1
+        Self.addMasks(rows.isEmpty ? IndexSet() : IndexSet(integersIn: rows), to: &t.columns[column])
         tables[id] = t
+    }
+
+    static func addMasks(_ rows: IndexSet, to column: inout Column) {
+        if !rows.isEmpty {
+            let existing = column.masked.ranges.reduce(into: IndexSet()) { $0.insert(integersIn: $1) }
+            column.masked.ranges.append(contentsOf: rows.subtracting(existing).map { $0..<($0 + 1) })
+            column.masked.ranges.sort { $0.lowerBound < $1.lowerBound }
+        }
+        column.revision += 1
     }
 
     public mutating func unmask(table id: UUID, column: Int, rows: Range<Int>) throws {

@@ -36,7 +36,8 @@ extension SampleBuilder {
     static func buildTwoYAxes(tableOnly: Bool) -> (ProjectState, WorkspaceState, UInt64) {
         let s = ReferenceData.S02()
         var state = ProjectState()
-        let tid = (try? state.addTable(name: "Table1", rows: s.x1.count, columns: 4)) ?? UUID()
+        let rowCount = s.x1.count
+        let tid = (try? state.addTable(name: "Table1", rows: rowCount, columns: 4)) ?? UUID()
         state.tables[tid]?.columns[0].name = "X1"
         state.tables[tid]?.columns[0].role = .x
         state.tables[tid]?.columns[0].values = .number(s.x1)
@@ -45,10 +46,10 @@ extension SampleBuilder {
         state.tables[tid]?.columns[1].values = .number(s.y1)
         state.tables[tid]?.columns[2].name = "X2"
         state.tables[tid]?.columns[2].role = .x
-        state.tables[tid]?.columns[2].values = .number(s.x2)
+        state.tables[tid]?.columns[2].values = ProjectState.resized(.number(s.x2), count: rowCount)
         state.tables[tid]?.columns[3].name = "Y2"
         state.tables[tid]?.columns[3].role = .y
-        state.tables[tid]?.columns[3].values = .number(s.y2)
+        state.tables[tid]?.columns[3].values = ProjectState.resized(.number(s.y2), count: rowCount)
 
         if tableOnly {
             return (state, singleTableWorkspace(tableID: tid), 1102)

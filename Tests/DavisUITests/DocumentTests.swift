@@ -28,6 +28,16 @@ import Testing
     #expect(readFiles["workspace.json"] != nil)
 }
 
+@Test(arguments: SampleCatalog.all.map(\.id) + SampleBuilder.tutorialVariantIDs)
+func bundledSampleDecodesThroughDocumentReadPath(id: String) throws {
+    let url = try #require(SampleCatalog.packageURL(for: id))
+    let wrapper = try FileWrapper(url: url)
+    var files: [String: Data] = [:]
+    DavisDocument.collectFiles(wrapper, into: &files)
+    let decoded = try ProjectCodec.decode(files)
+    #expect(decoded.warnings.isEmpty)
+}
+
 /// The same flow through the built executable's flag (Accept: --selftest-save
 /// prints "ok"). Serialized suite: spawning a `Process` races with
 /// swift-testing's parallel runner.

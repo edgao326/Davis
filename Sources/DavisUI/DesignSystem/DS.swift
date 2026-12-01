@@ -64,6 +64,7 @@ public enum DS {
         public static let handbookDefaultWidth: CGFloat = 900
         public static let handbookDefaultHeight: CGFloat = 640
         public static let readingColumn: CGFloat = 680
+        public static let notebookFigurePreviewHeight: CGFloat = 220
         public static let compactPicker: CGFloat = 130
         public static let mediumPicker: CGFloat = 160
         public static let widePicker: CGFloat = 180

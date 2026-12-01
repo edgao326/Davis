@@ -109,7 +109,7 @@ struct NotebookView: View {
                 } else if status.canCapture, case .figure(let id) = source,
                     let figure = project.state.figures[id]
                 {
-                    figurePreview(NotebookReport.figurePNG(figure, in: project.state, dpi: 72), title: figure.name)
+                    figurePreview(NotebookReport.figurePNG(figure, in: project.state, dpi: 144), title: figure.name)
                 }
             case .frozen(let source, let snapshot):
                 linkedHeader(source, status: .frozen) { EmptyView() }
@@ -125,7 +125,9 @@ struct NotebookView: View {
 
     @ViewBuilder private func figurePreview(_ png: Data, title: String) -> some View {
         if let image = NSImage(data: png) {
-            Image(nsImage: image).resizable().scaledToFit().accessibilityLabel(title)
+            Image(nsImage: image).resizable().scaledToFit()
+                .frame(maxHeight: DS.Size.notebookFigurePreviewHeight, alignment: .leading)
+                .accessibilityLabel(title)
         }
     }
 

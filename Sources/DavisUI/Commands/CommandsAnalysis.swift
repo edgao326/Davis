@@ -39,14 +39,14 @@ extension CommandDefinitions {
             AppCommand(
                 id: "analysis.fit.multipeak", title: "Multi-Peak Fit…",
                 menuPath: ["Analysis"], section: 0,
-                isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
+                isEnabled: { ctx in setupRangeAvailability(ctx) },
                 run: { ctx in openAnalysisDraft(model: .multiGauss(peaks: 2), context: ctx) }))
 
         registry.register(
             AppCommand(
                 id: "analysis.fit.wizard", title: "Fit Wizard…",
                 menuPath: ["Analysis"], section: 0,
-                isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
+                isEnabled: { ctx in setupRangeAvailability(ctx) },
                 run: { ctx in openAnalysisDraft(model: .linear, context: ctx) }))
 
         registry.register(
@@ -55,7 +55,7 @@ extension CommandDefinitions {
                 menuPath: ["Analysis"],
                 shortcut: KeyboardShortcut("f", modifiers: [.command, .shift]),
                 shortcutText: "⇧⌘F", section: 0,
-                isEnabled: { ctx in resolveDataRange(ctx) == nil ? needsSeriesOrY : .enabled },
+                isEnabled: { ctx in setupRangeAvailability(ctx) },
                 run: { ctx in
                     openAnalysisDraft(
                         model: .custom(expression: "y0 + A*exp(-x/t)", parameters: ["y0", "A", "t"]),
@@ -157,14 +157,18 @@ extension CommandDefinitions {
                 run: { ctx in ctx.workspace.activeTool = .translateHorizontal }))
     }
 
-    private struct FigureAnalysisSource {
+    struct FigureAnalysisSource {
         let figureID: UUID
         let layerID: UUID
         let series: Series
         let range: DataRange
+
+        var origin: AnalysisFigureOrigin {
+            AnalysisFigureOrigin(id: figureID, layer: layerID, series: series.id)
+        }
     }
 
-    private static func figureAnalysisSource(_ ctx: CommandContext) -> FigureAnalysisSource? {
+    static func figureAnalysisSource(_ ctx: CommandContext) -> FigureAnalysisSource? {
         guard case .figure(let fid) = ctx.activeItem, let figure = ctx.state.figures[fid],
             figure.plot3D == nil
         else { return nil }
@@ -217,39 +221,37 @@ extension CommandDefinitions {
     }
 
     public static func runQuickFit(model: FitModelSpec, context: CommandContext) {
-        guard let draft = makeFitDraft(model: model, context: context) else { return }
-        draft.commit(into: context.project, workspace: context.workspace)
-        showAnalysis(draft, context: context)
+        guard let range = resolveDataRange(context) else { return }
+        let draft = makeFitDraft(model: model, range: range, source: figureAnalysisSource(context))
+        let project = context.project
+        context.workspace.requestAnalysisChange { workspace in
+            draft.commit(into: project, workspace: workspace)
+            workspace.presentAnalysis(draft)
+        }
     }
 
     private static func openAnalysisDraft(model: FitModelSpec, context: CommandContext) {
-        guard let draft = makeFitDraft(model: model, context: context) else { return }
-        showAnalysis(draft, context: context)
+        guard let range = resolveSetupDataRange(context) else { return }
+        let draft = makeFitDraft(model: model, range: range, source: figureAnalysisSource(context))
+        context.workspace.requestAnalysisChange { $0.presentAnalysis(draft) }
     }
 
-    private static func makeFitDraft(model: FitModelSpec, context: CommandContext) -> AnalysisDraft? {
-        let source = figureAnalysisSource(context)
-        guard let range = source?.range ?? resolveDataRange(context) else { return nil }
+    private static func makeFitDraft(
+        model: FitModelSpec, range: DataRange, source: FigureAnalysisSource?
+    ) -> AnalysisDraft {
         var fit = FitSpec(input: range, model: model)
         fit.curve = .uniform(points: 100)
         if range.yError != nil { fit.weighting = .yError }
         return AnalysisDraft(
-            name: model.displayName, spec: .fit(fit), targetFigureID: source?.figureID, targetLayerID: source?.layerID,
+            name: model.displayName, spec: .fit(fit), origin: source?.origin,
             xAxis: source?.series.xAxis ?? .bottom, yAxis: source?.series.yAxis ?? .left)
     }
 
     private static func openDraft(name: String, spec: DerivationSpec, context: CommandContext) {
-        let figID: UUID? = {
-            if case .figure(let id) = context.workspace.activeItem { return id }
-            return nil
-        }()
-        let draft = AnalysisDraft(name: name, spec: spec, targetFigureID: figID)
-        showAnalysis(draft, context: context)
-    }
-
-    private static func showAnalysis(_ draft: AnalysisDraft, context: CommandContext) {
-        context.workspace.analysisDraft = draft
-        context.workspace.inspectorVisible = true
-        context.workspace.inspectorTab = "Analysis"
+        let source = figureAnalysisSource(context)
+        let draft = AnalysisDraft(
+            name: name, spec: spec, origin: source?.origin,
+            xAxis: source?.series.xAxis ?? .bottom, yAxis: source?.series.yAxis ?? .left)
+        context.workspace.requestAnalysisChange { $0.presentAnalysis(draft) }
     }
 }

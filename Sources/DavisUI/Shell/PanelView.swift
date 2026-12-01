@@ -55,15 +55,9 @@ public struct PanelView: View {
                             ResultCardRow(
                                 card: card,
                                 onEditAnalysis: card.derivation.flatMap { did in
-                                    guard let d = project.state.derivations[did] else { return nil }
+                                    guard project.state.derivations[did] != nil else { return nil }
                                     return {
-                                        let figID: UUID? = {
-                                            if case .figure(let id) = workspace.activeItem { return id }
-                                            return nil
-                                        }()
-                                        workspace.analysisDraft = AnalysisDraft.from(derivation: d, targetFigureID: figID)
-                                        workspace.inspectorVisible = true
-                                        workspace.inspectorTab = "Analysis"
+                                        workspace.requestAnalysisResult(did, project: project)
                                     }
                                 },
                                 onDelete: { deleteCard(card) }

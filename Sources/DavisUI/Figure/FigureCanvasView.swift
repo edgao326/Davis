@@ -43,6 +43,7 @@ public final class FigureCanvasNSView: NSView, CanvasToolContext {
         tools[.peakPicker] = PeakPickerTool(context: self) { [weak self] centres in
             guard let self else { return }
             if !centres.isEmpty, let draft = self.workspace.analysisDraft,
+                draft.targetFigureID == self.figureID,
                 case .fit(var fit) = draft.spec
             {
                 fit.centres = centres

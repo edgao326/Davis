@@ -20,24 +20,65 @@ public final class AnalysisDraft {
     public var customFunctions: [CustomFitFunction] = []
     public var lastResult: AnalysisResult?
     public var lastError: String?
+    let figureOrigin: AnalysisFigureOrigin?
+    private var baseline: Settings
+
+    private struct Settings: Equatable {
+        var name: String
+        var spec: DerivationSpec
+        var live: Bool
+        var addCurve: Bool
+    }
+
+    private var settings: Settings {
+        Settings(name: name, spec: spec, live: live, addCurve: addCurveToFigure)
+    }
+
+    var isDirty: Bool { baseline != settings }
 
     private static let customFunctionsKey = "davis.customFitFunctions"
 
-    public init(
+    public convenience init(
         derivationID: UUID? = nil, name: String, spec: DerivationSpec,
         live: Bool = true, targetFigureID: UUID? = nil, targetLayerID: UUID? = nil,
+        xAxis: HorizontalAxis = .bottom, yAxis: VerticalAxis = .left
+    ) {
+        self.init(
+            derivationID: derivationID, name: name, spec: spec, live: live, origin: nil,
+            targetFigureID: targetFigureID, targetLayerID: targetLayerID, xAxis: xAxis, yAxis: yAxis)
+    }
+
+    init(
+        derivationID: UUID? = nil, name: String, spec: DerivationSpec,
+        live: Bool = true, origin: AnalysisFigureOrigin?,
+        targetFigureID: UUID? = nil, targetLayerID: UUID? = nil,
         xAxis: HorizontalAxis = .bottom, yAxis: VerticalAxis = .left
     ) {
         self.derivationID = derivationID
         self.name = name
         self.spec = spec
         self.live = live
-        self.targetFigureID = targetFigureID
-        self.targetLayerID = targetLayerID
+        self.targetFigureID = origin?.id ?? targetFigureID
+        self.targetLayerID = origin?.layer ?? targetLayerID
         self.xAxis = xAxis
         self.yAxis = yAxis
+        self.figureOrigin = origin
+        self.baseline = Settings(name: name, spec: spec, live: live, addCurve: true)
         self.customFunctions = Self.loadCustomFunctions()
     }
+
+    convenience init(
+        derivation: Derivation, origin: AnalysisFigureOrigin?,
+        xAxis: HorizontalAxis, yAxis: VerticalAxis
+    ) {
+        self.init(
+            derivationID: derivation.id, name: derivation.name, spec: derivation.spec,
+            live: derivation.live, origin: origin, xAxis: xAxis, yAxis: yAxis)
+        lastResult = derivation.result
+        if case .failed(let message) = derivation.status { lastError = message }
+    }
+
+    var initialDataRange: DataRange? { baseline.spec.analysisDataRange }
 
     public static func from(derivation: Derivation, targetFigureID: UUID? = nil) -> AnalysisDraft {
         let draft = AnalysisDraft(
@@ -136,7 +177,7 @@ public final class AnalysisDraft {
         let shouldAddCurve = addCurveToFigure
         let figID = targetFigureID
 
-        _ = project.perform(draftName) { state in
+        let outcome = project.perform(draftName) { state in
             let id: UUID
             if let existing = committedID, state.derivations[existing] != nil {
                 try state.updateDerivation(existing, spec: draftSpec)
@@ -179,6 +220,7 @@ public final class AnalysisDraft {
             }
         }
 
+        guard case .success = outcome else { return nil }
         if let id = committedID {
             self.derivationID = id
             if let d = project.state.derivations[id] {
@@ -189,6 +231,8 @@ public final class AnalysisDraft {
                     self.lastError = nil
                 }
             }
+            baseline = settings
+            workspace.analysisOrigins[id] = figureOrigin
             workspace.analysisPreview = nil
         }
         return committedID
@@ -205,6 +249,8 @@ public final class AnalysisDraft {
         } else {
             self.lastError = nil
         }
+        addCurveToFigure = baseline.addCurve
+        baseline = settings
     }
 
     public func saveCurrentCustomFunction() {

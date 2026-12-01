@@ -9,7 +9,11 @@ public struct AnalysisTab: View {
     public let project: ProjectModel
     public let workspace: WorkspaceModel
 
-    @State private var previewTask: Task<Void, Never>?
+    private struct PreviewRequest: Equatable {
+        let spec: DerivationSpec
+        let revision: Int
+        let needed: Bool
+    }
 
     public init(figureID: UUID?, project: ProjectModel, workspace: WorkspaceModel) {
         self.figureID = figureID
@@ -19,16 +23,44 @@ public struct AnalysisTab: View {
 
     public var body: some View {
         let _ = project.revision
-        if let draft = workspace.analysisDraft {
-            analysisContent(draft)
-        } else {
-            emptyState
+        VStack(spacing: 0) {
+            if workspace.pendingAnalysisChange != nil {
+                replacementPrompt
+                Divider()
+            }
+            switch workspace.analysisPresentation {
+            case .draft(let draft):
+                analysisContent(draft).id(ObjectIdentifier(draft))
+            case .result(let id):
+                if project.state.derivations[id] != nil, let draft = workspace.analysisDraft {
+                    analysisContent(draft).id(ObjectIdentifier(draft))
+                } else {
+                    Text(String(localized: "This analysis is no longer available."))
+                        .font(DS.Fonts.status)
+                        .padding(DS.Space.m)
+                }
+            case nil:
+                emptyState
+            }
         }
+    }
+
+    private var replacementPrompt: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s) {
+            Text(String(localized: "Replace this draft? Unsaved changes will be discarded."))
+                .font(DS.Fonts.body)
+            HStack {
+                Button(String(localized: "Keep Draft")) { workspace.finishAnalysisChange(replace: false) }
+                Button(String(localized: "Replace Draft")) { workspace.finishAnalysisChange(replace: true) }
+            }
+            .controlSize(.small)
+        }
+        .padding(DS.Space.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var emptyState: some View {
         let context = CommandContext(project: project, workspace: workspace, window: nil)
-        let hasData = CommandDefinitions.resolveDataRange(context) != nil
         let quickItems: [(String, String)] = [
             ("analysis.quickFit.linear", String(localized: "Linear")),
             ("analysis.quickFit.poly", String(localized: "Polynomial")),
@@ -46,7 +78,7 @@ public struct AnalysisTab: View {
                     .font(DS.Fonts.section)
                     .foregroundStyle(DS.label)
                 Text(
-                    hasData
+                    CommandDefinitions.resolveDataRange(context) != nil
                         ? String(localized: "Run a fit on the selected data, or use the Analysis menu.")
                         : String(localized: "Select a series or a Y column to run a fit.")
                 )
@@ -55,6 +87,7 @@ public struct AnalysisTab: View {
 
                 VStack(alignment: .leading, spacing: DS.Space.xs) {
                     ForEach(quickItems, id: \.0) { id, label in
+                        let available = CommandRegistry.standard.command(id)?.isEnabled(context)
                         Button {
                             CommandRegistry.run(id, registry: .standard, context: context)
                         } label: {
@@ -62,7 +95,7 @@ public struct AnalysisTab: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .controlSize(.small)
-                        .disabled(!hasData)
+                        .disabled(available?.isEnabled != true)
                     }
                 }
                 Spacer()
@@ -73,7 +106,10 @@ public struct AnalysisTab: View {
     }
 
     private func analysisContent(_ draft: AnalysisDraft) -> some View {
-        VStack(spacing: 0) {
+        let preview = PreviewRequest(
+            spec: draft.spec, revision: project.revision,
+            needed: draft.derivationID == nil || draft.isDirty)
+        return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: DS.Space.l) {
                     Text(draft.name)
@@ -82,11 +118,17 @@ public struct AnalysisTab: View {
                     inputBlock(draft)
 
                     FigureInspectorGroup(title: middleTitle(for: draft.spec)) {
-                        AnalysisMiddleForm(
-                            draft: draft, state: project.state,
-                            onPickCentres: {
-                                workspace.activeTool = .peakPicker
-                            })
+                        if let form = CommandDefinitions.featureAnalysisForms.first(where: { $0.matches(draft.spec) }) {
+                            form.makeMethodView(draft, project.state)
+                        } else {
+                            AnalysisMiddleForm(
+                                draft: draft, state: project.state,
+                                onPickCentres: draft.targetFigureID == nil ? nil : {
+                                    if workspace.openAnalysisFigure(draft, state: project.state) {
+                                        workspace.activeTool = .peakPicker
+                                    }
+                                })
+                        }
                     }
 
                     outputBlock(draft)
@@ -102,13 +144,12 @@ public struct AnalysisTab: View {
         }
         .toggleStyle(.checkbox)
         .controlSize(.small)
-        .onAppear {
-            if draft.derivationID == nil {
-                schedulePreview(draft)
-            }
-        }
-        .onChange(of: draft.spec) { _, _ in
-            schedulePreview(draft)
+        .task(id: preview) { @MainActor in
+            workspace.analysisPreview = nil
+            guard preview.needed else { return }
+            try? await Task.sleep(for: .milliseconds(100))
+            guard !Task.isCancelled, workspace.analysisDraft === draft else { return }
+            workspace.analysisPreview = draft.computePreview(in: project.state)
         }
     }
 
@@ -117,116 +158,11 @@ public struct AnalysisTab: View {
         return String(localized: "Parameters")
     }
 
-    @ViewBuilder
     private func inputBlock(_ draft: AnalysisDraft) -> some View {
         FigureInspectorGroup(title: String(localized: "Input")) {
-            if let names = statisticsInput(for: draft.spec) {
-                LabeledRow(String(localized: "Columns")) {
-                    Text(names).font(DS.Fonts.status)
-                }
-            } else {
-                LabeledRow(String(localized: "Series")) {
-                    Text(seriesSummary(for: draft.spec))
-                        .font(DS.Fonts.status)
-                        .lineLimit(1)
-                }
-            }
-
+            AnalysisInputSummary(draft: draft, project: project, workspace: workspace)
             if case .fit(let fit) = draft.spec {
-                let hasRange = fit.input.xMin != nil || fit.input.xMax != nil
-                LabeledRow(String(localized: "Range")) {
-                    VStack(alignment: .leading, spacing: DS.Space.xs) {
-                        Picker(
-                            "",
-                            selection: Binding(
-                                get: { hasRange },
-                                set: { useSelected in
-                                    var updated = fit
-                                    if useSelected {
-                                        if let fid = figureID, let r = workspace.figureRanges[fid] {
-                                            updated.input.xMin = r.minX
-                                            updated.input.xMax = r.maxX
-                                        } else {
-                                            updated.input.xMin = 0
-                                            updated.input.xMax = 10
-                                        }
-                                    } else {
-                                        updated.input.xMin = nil
-                                        updated.input.xMax = nil
-                                    }
-                                    draft.spec = .fit(updated)
-                                })
-                        ) {
-                            Text(String(localized: "All")).tag(false)
-                            Text(String(localized: "Selected range")).tag(true)
-                        }
-                        .pickerStyle(.radioGroup)
-                        .labelsHidden()
-                        .controlSize(.small)
-
-                        if hasRange {
-                            HStack(spacing: DS.Space.xs) {
-                                Text(String(localized: "From"))
-                                    .font(DS.Fonts.dataMeta)
-                                    .foregroundStyle(DS.secondaryLabel)
-                                TextField(
-                                    "",
-                                    value: Binding(
-                                        get: { fit.input.xMin ?? 0 },
-                                        set: { v in
-                                            var u = fit
-                                            u.input.xMin = v
-                                            draft.spec = .fit(u)
-                                        }),
-                                    format: .number)
-                                    .textFieldStyle(.roundedBorder)
-                                    .controlSize(.small)
-                                Text(String(localized: "To"))
-                                    .font(DS.Fonts.dataMeta)
-                                    .foregroundStyle(DS.secondaryLabel)
-                                TextField(
-                                    "",
-                                    value: Binding(
-                                        get: { fit.input.xMax ?? 10 },
-                                        set: { v in
-                                            var u = fit
-                                            u.input.xMax = v
-                                            draft.spec = .fit(u)
-                                        }),
-                                    format: .number)
-                                    .textFieldStyle(.roundedBorder)
-                                    .controlSize(.small)
-                            }
-                        }
-                    }
-                }
-
-                LabeledRow(String(localized: "Weighting")) {
-                    let wTag: Int = {
-                        switch fit.weighting {
-                        case .none: return 0
-                        case .yError: return 1
-                        case .poisson: return 2
-                        case .column: return 0
-                        }
-                    }()
-                    Picker(
-                        "",
-                        selection: Binding(
-                            get: { wTag },
-                            set: { tag in
-                                var u = fit
-                                u.weighting = tag == 1 ? .yError : (tag == 2 ? .poisson : .none)
-                                draft.spec = .fit(u)
-                            })
-                    ) {
-                        Text(String(localized: "None")).tag(0)
-                        Text(String(localized: "Y error bars")).tag(1)
-                        Text(String(localized: "Poisson")).tag(2)
-                    }
-                    .labelsHidden()
-                    .controlSize(.small)
-                }
+                AnalysisFitInput(draft: draft, fit: fit)
             }
         }
     }
@@ -275,7 +211,7 @@ public struct AnalysisTab: View {
                             draft.spec = .fit(u)
                         }))
                     .controlSize(.small)
-            } else if statisticsInput(for: draft.spec) != nil {
+            } else if draft.spec.showsTableOutputOnly {
                 Text(String(localized: "Results table"))
                     .font(DS.Fonts.status)
                     .foregroundStyle(DS.secondaryLabel)
@@ -293,23 +229,43 @@ public struct AnalysisTab: View {
     @ViewBuilder
     private func resultBlock(_ draft: AnalysisDraft) -> some View {
         let stored = draft.derivationID.flatMap { project.state.derivations[$0] }
-        let committed = stored?.spec == draft.spec ? stored : nil
-        let error: String? = {
-            if case .failed(let message)? = committed?.status { return message }
-            return committed == nil ? draft.lastError : nil
-        }()
         FigureInspectorGroup(title: String(localized: "Result")) {
-            if let err = error {
-                Text(err)
+            if draft.derivationID == nil || draft.isDirty {
+                if let preview = workspace.analysisPreview {
+                    if let error = preview.errorMessage {
+                        Text(String(localized: "Invalid preview: \(error)"))
+                            .font(DS.Fonts.status)
+                            .foregroundStyle(DS.systemRed)
+                    } else {
+                        resultValues(preview.result, heading: String(localized: "Preview"))
+                    }
+                } else {
+                    Text(String(localized: "Preparing preview…")).font(DS.Fonts.status)
+                }
+            } else if let stored {
+                if case .failed(let message) = stored.status {
+                    Text(String(localized: "Update failed: \(message)"))
+                        .font(DS.Fonts.status)
+                        .foregroundStyle(DS.systemRed)
+                    if let previous = stored.result {
+                        resultValues(previous, heading: String(localized: "Previous result"))
+                    }
+                } else {
+                    resultValues(stored.result, heading: stored.live ? String(localized: "Live") : String(localized: "Paused"))
+                }
+            }
+        }
+    }
+
+    private func resultValues(_ result: AnalysisResult?, heading: String) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.xs) {
+            Text(heading).font(DS.Fonts.section)
+            if let result {
+                let stats = result.statistics.sorted { $0.key < $1.key }.map {
+                    "\($0.key) \(String(format: "%.5g", $0.value).replacingOccurrences(of: "-", with: "\u{2212}"))"
+                }
+                Text((stats + [result.message]).filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(DS.Fonts.status)
-                    .foregroundStyle(DS.systemRed)
-            } else if let res = committed?.result ?? draft.lastResult {
-                let statsText = res.statistics.sorted(by: { $0.key < $1.key }).map { stat in
-                    "\(stat.key) \(String(format: "%.5g", stat.value).replacingOccurrences(of: "-", with: "\u{2212}"))"
-                }.joined(separator: " · ")
-                Text(statsText.isEmpty ? res.message : (res.message.isEmpty ? statsText : "\(statsText) · \(res.message)"))
-                    .font(DS.Fonts.status)
-                    .foregroundStyle(DS.label)
             } else {
                 Text(String(localized: "Not run yet."))
                     .font(DS.Fonts.status)
@@ -318,18 +274,6 @@ public struct AnalysisTab: View {
         }
     }
 
-    private func statisticsInput(for spec: DerivationSpec) -> String? {
-        let (table, columns): (UUID, [UUID])
-        switch spec {
-        case .statistics(let stats): (table, columns) = (stats.table, stats.columns)
-        case .frequencyCount(let stats): (table, columns) = (stats.table, [stats.column])
-        default: return nil
-        }
-        let names = columns.compactMap { id in
-            project.state.tables[table]?.columns.first { $0.id == id }?.name
-        }
-        return names.isEmpty ? String(localized: "Missing columns") : names.joined(separator: ", ")
-    }
 
     private func footerBlock(_ draft: AnalysisDraft) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s) {
@@ -350,10 +294,13 @@ public struct AnalysisTab: View {
                 .disabled(draft.derivationID == nil)
 
                 Button(primaryActionTitle(for: draft.spec)) {
-                    draft.commit(into: project, workspace: workspace)
+                    if draft.commit(into: project, workspace: workspace) != nil {
+                        workspace.presentAnalysis(draft)
+                    }
                 }
                 .controlSize(.small)
                 .buttonStyle(.borderedProminent)
+                .disabled(workspace.analysisPreview?.errorMessage != nil || workspace.pendingAnalysisChange != nil)
             }
         }
         .padding(DS.Space.m)
@@ -364,32 +311,4 @@ public struct AnalysisTab: View {
         return String(localized: "Run")
     }
 
-    private func seriesSummary(for spec: DerivationSpec) -> String {
-        let range: DataRange? = {
-            switch spec {
-            case .fit(let f): return f.input
-            case .fftFilter(let f): return f.input
-            case .smooth(let s): return s.input
-            case .interpolate(let i): return i.input
-            case .integrate(let i): return i.input
-            case .differentiate(let d): return d.input
-            default: return nil
-            }
-        }()
-        if let r = range, let table = project.state.tables[r.table] {
-            let yName = table.columns.first(where: { $0.id == r.y })?.name ?? "y"
-            return "\(yName) (\(table.name))"
-        }
-        return String(localized: "Selected data")
-    }
-
-    private func schedulePreview(_ draft: AnalysisDraft) {
-        previewTask?.cancel()
-        previewTask = Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(100))
-            guard !Task.isCancelled else { return }
-            let preview = draft.computePreview(in: project.state)
-            workspace.analysisPreview = preview
-        }
-    }
 }

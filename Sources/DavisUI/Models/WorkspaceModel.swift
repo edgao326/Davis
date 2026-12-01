@@ -63,7 +63,11 @@ public final class WorkspaceModel {
     /// Active X data range per figure, set by the Range tool and offered to analyses.
     public var figureRanges: [UUID: FigureDataRange] = [:]
     /// Active uncommitted analysis draft shown in the Analysis inspector tab.
-    public var analysisDraft: AnalysisDraft?
+    public internal(set) var analysisDraft: AnalysisDraft?
+    var analysisPresentation: AnalysisPresentation?
+    var pendingAnalysisChange: ((WorkspaceModel) -> Void)?
+    var analysisOrigins: [UUID: AnalysisFigureOrigin] = [:]
+    var analysisSourceSelection: TableAnalysisSourceSelection?
     /// Non-committed preview curve overlay drawn on the active figure canvas.
     public var analysisPreview: AnalysisPreviewData?
     /// Actions exposed by the focused figure editor (zoom, rescale).

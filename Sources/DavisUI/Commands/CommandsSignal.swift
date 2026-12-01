@@ -54,19 +54,23 @@ extension CommandDefinitions {
     /// Adds a live derivation, opens its output table (beside the source
     /// when the window is wide enough) and shows it in the Analysis tab.
     static func runTableAnalysis(_ ctx: CommandContext, title: String, spec: DerivationSpec) {
-        var derivationID: UUID?
-        _ = ctx.project.perform(title) { state in
-            derivationID = try state.addDerivation(name: title, spec: spec)
+        let project = ctx.project
+        let openInSplit = (ctx.window?.frame.width ?? 0) >= DS.Size.analysisOutputSplitWidth
+        ctx.workspace.requestAnalysisChange { workspace in
+            var derivationID: UUID?
+            let outcome = project.perform(title) { state in
+                derivationID = try state.addDerivation(name: title, spec: spec)
+            }
+            guard case .success = outcome, let derivationID,
+                let derivation = project.state.derivations[derivationID]
+            else { return }
+            let output = NodeRef.table(derivation.output.table)
+            if openInSplit {
+                workspace.openInSplit(output, state: project.state)
+            } else {
+                workspace.open(output, state: project.state)
+            }
+            workspace.presentAnalysis(AnalysisDraft.from(derivation: derivation))
         }
-        guard let derivationID, let derivation = ctx.state.derivations[derivationID] else { return }
-        let output = derivation.output.table
-        if (ctx.window?.frame.width ?? 0) >= 1100 {
-            ctx.workspace.openInSplit(.table(output), state: ctx.state)
-        } else {
-            ctx.workspace.open(.table(output), state: ctx.state)
-        }
-        ctx.workspace.analysisDraft = AnalysisDraft.from(derivation: derivation)
-        ctx.workspace.inspectorVisible = true
-        ctx.workspace.inspectorTab = "Analysis"
     }
 }

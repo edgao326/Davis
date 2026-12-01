@@ -129,8 +129,8 @@ extension SnapshotScenes {
         doc.workspace.selection = .figure(fid)
         doc.workspace.inspectorVisible = true
         doc.workspace.inspectorTab = "Analysis"
-        doc.workspace.analysisDraft = AnalysisDraft(
-            name: name, spec: specBuilder(range), targetFigureID: fid)
+        doc.workspace.presentAnalysis(AnalysisDraft(
+            name: name, spec: specBuilder(range), targetFigureID: fid))
         return InspectorHost(workspace: doc.workspace, project: doc.project)
             .frame(width: 300, height: 620)
             .background(DS.windowBackground)

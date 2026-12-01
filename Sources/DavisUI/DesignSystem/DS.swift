@@ -46,6 +46,7 @@ public enum DS {
         public static let formulaLine: CGFloat = 17
         public static let windowMinWidth: CGFloat = 960
         public static let windowMinHeight: CGFloat = 600
+        public static let analysisOutputSplitWidth: CGFloat = 1100
         public static let paletteWidth: CGFloat = 560
         public static let roleBar: CGFloat = 2
         public static let hairline: CGFloat = 1

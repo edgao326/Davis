@@ -53,6 +53,7 @@ public struct TableEditorView: View {
                 adapter.grid = grid
                 grid.onEditingChanged = { isEditing = $0 }
                 installActions()
+                applyAnalysisSourceSelection()
             }
             .overlay {
                 if isEmpty && !isEditing {
@@ -74,6 +75,9 @@ public struct TableEditorView: View {
             selectMatch(in: currentMatches())
         }
         .onAppear { installActions() }
+        .onChange(of: workspace.analysisSourceSelection, initial: true) { _, _ in
+            applyAnalysisSourceSelection()
+        }
         .onDisappear { uninstallActions() }
         .onChange(of: workspace.sheetRequest) {
             if workspace.sheetRequest != nil {
@@ -89,6 +93,15 @@ public struct TableEditorView: View {
         .background(DS.textBackground)
         .onChange(of: adapter.rowCount) { updateHint() }
         .onAppear { updateHint() }
+    }
+
+    private func applyAnalysisSourceSelection() {
+        guard let source = workspace.analysisSourceSelection, source.table == tableID,
+            workspace.activeItem == .table(tableID), let grid = adapter.grid
+        else { return }
+        workspace.analysisSourceSelection = nil
+        grid.selection = source.selection
+        if let point = source.selection.activeCell { grid.scrollTo(point) }
     }
 
     private func currentMatches() -> [TableMatch] {

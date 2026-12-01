@@ -5,7 +5,7 @@ import SwiftUI
 struct AnalysisMiddleForm: View {
     @Bindable var draft: AnalysisDraft
     let state: ProjectState
-    let onPickCentres: () -> Void
+    let onPickCentres: (() -> Void)?
 
     var body: some View {
         switch draft.spec {
@@ -105,7 +105,8 @@ struct AnalysisMiddleForm: View {
                         in: 1...8
                     )
                     .controlSize(.small)
-                    Button(String(localized: "Pick Centres"), action: onPickCentres)
+                    Button(String(localized: "Pick Centres")) { onPickCentres?() }
+                        .disabled(onPickCentres == nil)
                         .controlSize(.small)
                 }
             }

@@ -17,13 +17,8 @@ public enum StandInEditors {
                         )
                         .id(node.id))
                 },
-                inspector: { tab, node, project, workspace in
-                    if tab == "Analysis" {
-                        return AnyView(
-                            AnalysisTab(
-                                figureID: nil, project: project, workspace: workspace))
-                    }
-                    return AnyView(
+                inspector: { _, node, project, workspace in
+                    AnyView(
                         TableInspector(
                             tableID: node.id, workspace: workspace,
                             project: project))
@@ -71,11 +66,6 @@ public enum StandInEditors {
                         return AnyView(
                             FigureDataTab(
                                 figureID: node.id, workspace: workspace, project: project))
-                    }
-                    if tab == "Analysis" {
-                        return AnyView(
-                            AnalysisTab(
-                                figureID: node.id, project: project, workspace: workspace))
                     }
                     return AnyView(
                         FigureInspector(

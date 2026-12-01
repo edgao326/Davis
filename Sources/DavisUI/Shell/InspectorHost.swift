@@ -56,13 +56,15 @@ public struct InspectorHost: View {
 
     private func currentTabs() -> [String] {
         let _ = project.revision
+        let hasAnalysis = workspace.analysisPresentation != nil
         if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D != nil {
-            return ["Format"]
+            return hasAnalysis ? ["Format", "Analysis"] : ["Format"]
         }
         guard let node = workspace.activeItem,
             let registration = EditorRegistry.registration(for: node)
-        else { return [] }
-        return registration.inspectorTabs
+        else { return hasAnalysis ? ["Analysis"] : [] }
+        let tabs = registration.inspectorTabs
+        return hasAnalysis && !tabs.contains("Analysis") ? tabs + ["Analysis"] : tabs
     }
 
     private func syncTab(tabs: [String]) {
@@ -73,7 +75,9 @@ public struct InspectorHost: View {
 
     @ViewBuilder
     private func inspectorContent(tabs: [String]) -> some View {
-        if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D != nil {
+        if workspace.inspectorTab == "Analysis", tabs.contains("Analysis") {
+            AnalysisTab(figureID: nil, project: project, workspace: workspace)
+        } else if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D != nil {
             Plot3DInspector(figureID: id, project: project)
         } else if let node = workspace.activeItem,
             let registration = EditorRegistry.registration(for: node)

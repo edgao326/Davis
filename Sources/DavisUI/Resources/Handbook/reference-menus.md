@@ -1,7 +1,7 @@
 ---
 title: Menus
 summary: Every menu command in Davis, grouped by menu bar item.
-keywords: menus, commands, file, edit, view, table, plot, figure, analysis, window, help
+keywords: menus, commands, file, edit, view, table, plot, figure, analysis, statistics, window, help
 ---
 
 Every menu command is also available from the command palette (**⌘K**).
@@ -116,8 +116,6 @@ Every menu command is also available from the command palette (**⌘K**).
 | Unmask | Table | — |
 | Clear All Masks | Table | — |
 | Dimensions… | Table | — |
-| Column Statistics | Table ▸ Statistics | — |
-| Row Statistics | Table ▸ Statistics | — |
 | Convert to Matrix | Table | — |
 
 ## Matrix
@@ -205,11 +203,21 @@ To use a secondary scale, select a series and choose **Top** or **Right** under
 | Differentiate | Analysis | — |
 | Vertical | Analysis ▸ Translate | — |
 | Horizontal | Analysis ▸ Translate | — |
-| Frequency Count | Analysis | — |
 | Correlate | Analysis | — |
 | Autocorrelate | Analysis | — |
 | Convolve | Analysis | — |
 | Deconvolve | Analysis | — |
+
+## Statistics
+
+| Command | Path | Shortcut |
+|---|---|---|
+| Column Statistics | Statistics | — |
+| Row Statistics | Statistics | — |
+| Quartiles | Statistics | — |
+| Frequency Count | Statistics | — |
+| Pearson Correlation | Statistics | — |
+| Spearman Correlation | Statistics | — |
 
 ## Window
 

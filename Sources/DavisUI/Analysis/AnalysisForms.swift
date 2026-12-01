@@ -365,12 +365,20 @@ struct AnalysisMiddleForm: View {
 
     @ViewBuilder
     private func statisticsForm(_ stats: StatisticsSpec) -> some View {
-        LabeledRow(String(localized: "Kind")) {
-            Picker("", selection: Binding(get: { stats.kind }, set: { var u = stats; u.kind = $0; draft.spec = .statistics(u) })) {
-                Text(String(localized: "Columns")).tag(StatisticsKind.columns)
-                Text(String(localized: "Rows")).tag(StatisticsKind.rows)
+        if stats.kind == .columns || stats.kind == .rows {
+            LabeledRow(String(localized: "Kind")) {
+                Picker("", selection: Binding(get: { stats.kind }, set: { var u = stats; u.kind = $0; draft.spec = .statistics(u) })) {
+                    Text(String(localized: "Columns")).tag(StatisticsKind.columns)
+                    Text(String(localized: "Rows")).tag(StatisticsKind.rows)
+                }
+                .labelsHidden().controlSize(.small)
             }
-            .labelsHidden().controlSize(.small)
+        } else {
+            Text(stats.kind == .quartiles
+                 ? String(localized: "Quartiles use linear interpolation between sorted values.")
+                 : String(localized: "Only rows with two unmasked, finite values are included."))
+                .font(DS.Fonts.status)
+                .foregroundStyle(DS.secondaryLabel)
         }
     }
 }

@@ -19,14 +19,14 @@ public enum HandbookGenerator {
             "---",
             "title: Menus",
             "summary: Every menu command in Davis, grouped by menu bar item.",
-            "keywords: menus, commands, file, edit, view, table, plot, figure, analysis, window, help",
+            "keywords: menus, commands, file, edit, view, table, plot, figure, analysis, statistics, window, help",
             "---",
             "",
             "Every menu command is also available from the command palette (**⌘K**).",
             "",
         ]
         let all = CommandRegistry.standard.commands
-        let order = ["File", "Edit", "View", "Table", "Matrix", "Plot", "Figure", "Analysis", "Window", "Help"]
+        let order = ["File", "Edit", "View", "Table", "Matrix", "Plot", "Figure", "Analysis", "Statistics", "Window", "Help"]
         for top in order {
             let group = all.filter { $0.menuPath.first == top }
             guard !group.isEmpty else { continue }

@@ -25,6 +25,14 @@ extension ProjectState {
                     ("Row", .number), ("n", .number), ("Mean", .number), ("SD", .number),
                     ("Variance", .number), ("Sum", .number), ("Min", .number), ("Max", .number),
                 ]
+            case .quartiles:
+                return [
+                    ("Column", .text), ("n", .number), ("Min", .number), ("Q1", .number),
+                    ("Median", .number), ("Q3", .number), ("Max", .number), ("IQR", .number),
+                ]
+            case .pearson, .spearman:
+                let coefficient = s.kind == .pearson ? "Pearson r" : "Spearman ρ"
+                return [("Column 1", .text), ("Column 2", .text), ("n", .number), (coefficient, .number)]
             }
         case .fft(let s):
             let xName = s.inverse ? "Time" : "Frequency"
@@ -162,7 +170,7 @@ extension ProjectState {
         let tableID: UUID?
         switch spec {
         case .fit(let s): tableID = s.input.table
-        case .statistics(let s): tableID = s.table
+        case .statistics: return 0
         case .fft(let s): tableID = s.table
         case .fftFilter(let s): tableID = s.input.table
         case .smooth(let s): tableID = s.input.table

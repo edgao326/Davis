@@ -275,15 +275,20 @@ whole table. In a figure, you can also click a point and press Delete to mask it
 
 ### 4.7 Statistics
 
-Select one or more numeric columns and choose **Table ▸ Statistics ▸ Column Statistics** or
-**Row Statistics**. Davis reports n, mean, standard deviation, standard error, minimum,
-quartiles, median, maximum and sum, skipping empty and masked cells. The result is a live card
-in the Results panel that updates when the data changes.
+Select numeric column headers and open **Statistics** in the menu bar or table toolbar.
+The same tools are available by right-clicking a column header.
 
-To see how a column is distributed, select it and choose **Analysis ▸ Frequency Count**. The
-live output table lists each bin's start (Bins), its count (Quantity), the running total (Sum) and
-the running percentage (Percent). Bins are automatic; clear **Automatic** in the Analysis tab to
-set the begin, end and bin width.
+- **Column Statistics** summarizes each selected column. **Row Statistics** summarizes each
+  row across the selected columns. Both include count, mean, sample standard deviation,
+  variance, sum, minimum and maximum. Column Statistics also reports standard error and median.
+- **Quartiles** reports minimum, Q1, median, Q3, maximum and the interquartile range (Q3 − Q1).
+- **Pearson Correlation** compares two columns for a linear relationship. **Spearman
+  Correlation** compares their ranks, averaging tied ranks. Both use only rows with two usable
+  values. A constant column or fewer than two pairs leaves the coefficient blank.
+- **Frequency Count** bins one numeric column and lists each bin's start, count, running total
+  and running percentage. Turn off **Automatic** in the Analysis inspector to set the bins.
+
+The tools skip empty, masked and non-finite cells. Their output tables update as source data changes.
 
 For a quick look, the status bar always shows count, sum, mean, standard deviation, minimum and
 maximum of the selected cells.

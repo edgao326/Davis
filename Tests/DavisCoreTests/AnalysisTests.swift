@@ -82,6 +82,35 @@ private func column(_ p: ProjectState, _ d: Derivation, _ index: Int) -> [Double
     #expect(column(p, d, 7) == [4, 5, 6])
 }
 
+@Test func quartilesRespectMasksAndRowRange() throws {
+    var (p, t, x, y) = stateWithTable(x: [1, 2, 3, 4, 100], y: [9, 99, .nan, 3, 6])
+    try p.mask(table: t, column: 1, rows: 1..<2)
+    let d = try run(&p, .statistics(.init(table: t, columns: [x, y], rows: 0..<4, kind: .quartiles)))
+    #expect(p.tables[d.output.table]?.columns.map(\.name) == ["Column", "n", "Min", "Q1", "Median", "Q3", "Max", "IQR"])
+    #expect(column(p, d, 1) == [4, 2])
+    #expect(column(p, d, 3) == [1.75, 4.5])
+    #expect(column(p, d, 4) == [2.5, 6])
+    #expect(column(p, d, 7) == [1.5, 3])
+}
+
+@Test func correlationRecomputesWithColumnEditsAndMasks() throws {
+    var (p, t, x, y) = stateWithTable(x: [1, 50, 3, 4, 5], y: [2, .nan, 6, 98, 10])
+    try p.mask(table: t, column: 1, rows: 3..<4)
+    let d = try run(&p, .statistics(.init(table: t, columns: [x, y], kind: .pearson)))
+    #expect(column(p, d, 2) == [3])
+    #expect(abs(column(p, d, 3)[0] - 1) < 1e-12)
+
+    try p.setValues(table: t, column: 1, values: [10, .nan, 6, 98, 2])
+    DerivationEngine.update(&p)
+    #expect(abs(column(p, d, 3)[0] + 1) < 1e-12)
+
+    try p.mask(table: t, column: 0, rows: 0..<4)
+    DerivationEngine.update(&p)
+    #expect(column(p, d, 2) == [1])
+    #expect(column(p, d, 3)[0].isNaN)
+    #expect(p.derivations[d.id]?.result?.message == "At least two paired values are needed.")
+}
+
 @Test func fftAnalysisMatchesGoldenN8() throws {
     let object = Goldens.object("fft.n8")
     let input = Goldens.doubleArray(object["input"])

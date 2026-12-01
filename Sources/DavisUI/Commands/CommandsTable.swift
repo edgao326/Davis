@@ -326,49 +326,6 @@ extension CommandDefinitions {
                 menuPath: ["Table"], section: 7,
                 isEnabled: { ctx in activeTable(ctx) != nil ? .enabled : needsTable },
                 run: { ctx in ctx.workspace.sheetRequest = .dimensions }))
-        // Statistics ▸ (context menus; creates a derivation and opens its
-        // output table beside the source when the window is wide enough).
-        for (idSuffix, title, kind) in [
-            ("statisticsColumns", "Column Statistics", StatisticsKind.columns),
-            ("statisticsRows", "Row Statistics", StatisticsKind.rows),
-        ] {
-            r.register(
-                AppCommand(
-                    id: "table.\(idSuffix)",
-                    title: String(localized: .init(stringLiteral: title)),
-                    menuPath: ["Table", "Statistics"],
-                    unlisted: true,
-                    isEnabled: { ctx in activeTable(ctx) != nil ? .enabled : needsTable },
-                    run: { ctx in
-                        guard let id = activeTable(ctx) else { return }
-                        var output: UUID?
-                        _ = ctx.project.perform(
-                            String(localized: .init(stringLiteral: title))
-                        ) { state in
-                            guard let table = state.tables[id] else { return }
-                            var columns = selectedColumns(ctx).map {
-                                table.columns[$0].id
-                            }
-                            if columns.isEmpty || kind == .rows {
-                                columns = table.columns.map { $0.id }
-                            }
-                            let derivation = try state.addDerivation(
-                                name: String(localized: .init(stringLiteral: title)),
-                                spec: .statistics(
-                                    StatisticsSpec(
-                                        table: id, columns: columns, kind: kind)))
-                            output = state.derivations[derivation]?.output.table
-                        }
-                        if let output {
-                            if (ctx.window?.frame.width ?? 0) >= 1100 {
-                                ctx.workspace.openInSplit(
-                                    .table(output), state: ctx.state)
-                            } else {
-                                ctx.workspace.open(.table(output), state: ctx.state)
-                            }
-                        }
-                    }))
-        }
         r.register(
             AppCommand(
                 id: "table.convertToMatrix", title: String(localized: "Convert to Matrix"),

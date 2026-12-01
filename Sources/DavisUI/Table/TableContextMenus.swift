@@ -105,7 +105,7 @@ extension TableGridAdapter {
         menu.addItem(
             submenu(
                 String(localized: "Statistics"),
-                ["table.statisticsColumns", "table.statisticsRows", "analysis.frequencyCount"]))
+                CommandRegistry.standard.menuItems("Statistics").map(\.id)))
         menu.addItem(
             submenu(
                 String(localized: "Signal"),

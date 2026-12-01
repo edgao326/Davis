@@ -1,14 +1,17 @@
 ---
 title: Statistics
-summary: Summary statistics for columns and rows.
-keywords: statistics, frequency count, bins, distribution, mean, median, standard deviation, sd, quartiles, percentile, min, max
+summary: Summarize and compare numeric columns using the Statistics menu.
+keywords: statistics, frequency count, bins, distribution, mean, standard deviation, quartiles, percentile, correlation, Pearson, Spearman
 ---
 
-Select one or more numeric columns and choose **Analysis ▸ Column Statistics** or **Row Statistics**.
+Select one or more numeric column headers, then open **Statistics** in the menu bar, the table toolbar, or the column header's context menu.
 
-Davis reports n, mean, standard deviation, standard error, minimum, quartiles, median, maximum, and sum, skipping empty and masked cells. The result is a live card in the Results panel.
+- **Column Statistics** summarizes each selected numeric column; **Row Statistics** summarizes each row across those columns. Both report count, mean, sample standard deviation, variance, sum, minimum and maximum. Column Statistics also lists standard error and median.
+- **Quartiles** reports the minimum, first quartile, median, third quartile, maximum, and interquartile range (Q3 − Q1). It interpolates linearly between sorted values.
+- **Pearson Correlation** measures linear association; **Spearman Correlation** measures rank association, averaging ranks for ties. Select two numeric columns. Only rows with two usable values count; a constant column or fewer than two pairs leaves the coefficient blank.
+- **Frequency Count** bins one selected numeric column. The table shows bin starts, counts, running totals, and running percentages. Clear **Automatic** in the Analysis inspector to set your own bins.
 
-To see how values are distributed, select one column and choose **Analysis ▸ Frequency Count**. The live table lists each bin's start, its count, the running total, and the running percentage. Clear **Automatic** in the Analysis tab to set the begin, end, and bin width.
+These tools skip empty, masked and non-finite values. Output tables update when source data changes.
 
 The status bar also shows quick statistics for the current selection.
 

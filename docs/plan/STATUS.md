@@ -63,6 +63,12 @@ Updated by whoever is implementing. Keep it short and factual.
 
 (Add a row per milestone as you go. State: not started · in progress · done · blocked.)
 
+### Post-1.0 statistics
+
+The Statistics menu and table toolbar expose live column/row summaries, quartiles, frequency count,
+and Pearson/Spearman correlation. The new tools skip masks and non-finite data; correlation uses
+aligned row pairs. The numerical, derivation and command registry tests pass.
+
 ## Deviations
 
 Changes to anything fixed in `docs/` — what, where, why.

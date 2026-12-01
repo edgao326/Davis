@@ -192,13 +192,14 @@ public struct ProjectWindow: View {
             context: context)
     }
 
-    /// `NavigationSplitView` supplies the native leading sidebar toggle button.
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .primaryAction) { createMenu }
         toolbarGroupSpacer
         ToolbarItem(placement: .primaryAction) { projectActions.labelStyle(.iconOnly) }
         toolbarGroupSpacer
-        if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D == nil {
+        if case .table = workspace.activeItem {
+            ToolbarItem(placement: .primaryAction) { StatisticsToolbarMenu(context: context) }
+        } else if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D == nil {
             ToolbarItem(placement: .primaryAction) { figureTools }
             toolbarGroupSpacer
         }

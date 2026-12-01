@@ -46,7 +46,21 @@ public enum Statistics {
 
     public static func percentile(_ values: [Double], _ p: Double) -> Double {
         guard p >= 0, p <= 100 else { return .nan }
-        let sorted = values.filter { !$0.isNaN }.sorted()
+        return percentile(sorted: values.filter { !$0.isNaN }.sorted(), p)
+    }
+
+    /// The five-number summary of finite data, using linear interpolation (R type 7).
+    public static func quartiles(_ values: [Double]) -> (
+        n: Int, min: Double, q1: Double, median: Double, q3: Double, max: Double
+    ) {
+        let sorted = values.filter(\.isFinite).sorted()
+        return (
+            sorted.count, sorted.first ?? .nan, percentile(sorted: sorted, 25),
+            percentile(sorted: sorted, 50), percentile(sorted: sorted, 75), sorted.last ?? .nan
+        )
+    }
+
+    private static func percentile(sorted: [Double], _ p: Double) -> Double {
         guard !sorted.isEmpty else { return .nan }
         if sorted.count == 1 { return sorted[0] }
         let rank = p / 100.0 * Double(sorted.count - 1)
@@ -56,6 +70,56 @@ public enum Statistics {
         if low == high { return sorted[low] }
         let fraction = rank - Double(low)
         return sorted[low] * (1 - fraction) + sorted[high] * fraction
+    }
+
+    /// Correlation of finite row pairs. Spearman applies Pearson to average ranks for ties.
+    /// The coefficient is NaN with fewer than two pairs or a constant input.
+    public static func correlation(
+        _ x: [Double], _ y: [Double], ranked: Bool = false
+    ) -> (n: Int, coefficient: Double) {
+        let pairs = zip(x, y).filter { $0.0.isFinite && $0.1.isFinite }
+        guard pairs.count >= 2 else { return (pairs.count, .nan) }
+        var a = pairs.map { $0.0 }, b = pairs.map { $0.1 }
+        if ranked {
+            a = averageRanks(a)
+            b = averageRanks(b)
+        }
+        a = centered(a)
+        b = centered(b)
+        var xx = 0.0, yy = 0.0, xy = 0.0
+        for (u, v) in zip(a, b) {
+            xx += u * u
+            yy += v * v
+            xy += u * v
+        }
+        guard xx > 0, yy > 0 else { return (pairs.count, .nan) }
+        return (pairs.count, min(1, max(-1, xy / (sqrt(xx) * sqrt(yy)))))
+    }
+
+    private static func centered(_ values: [Double]) -> [Double] {
+        guard let origin = values.first else { return values }
+        let scale = values.reduce(0) { max($0, abs($1)) }
+        guard scale > 0 else { return values }
+        let shifted = values.map { value in
+            let delta = value - origin
+            return delta.isFinite ? delta / scale : value / scale - origin / scale
+        }
+        let mean = shifted.reduce(0, +) / Double(shifted.count)
+        return shifted.map { $0 - mean }
+    }
+
+    private static func averageRanks(_ values: [Double]) -> [Double] {
+        let order = values.indices.sorted { values[$0] < values[$1] }
+        var ranks = [Double](repeating: 0, count: order.count)
+        var start = 0
+        while start < order.count {
+            var end = start + 1
+            while end < order.count, values[order[start]] == values[order[end]] { end += 1 }
+            let rank = (Double(start) + Double(end - 1)) / 2
+            for i in start..<end { ranks[order[i]] = rank }
+            start = end
+        }
+        return ranks
     }
 
     public static func histogram(_ values: [Double], begin: Double, end: Double, binSize: Double) -> [Int] {

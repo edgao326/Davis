@@ -2,7 +2,7 @@ import DavisCore
 import Foundation
 
 /// SciDAVis table analyses that act on the selected columns and write a live
-/// output table: Frequency Count, Correlate, Autocorrelate, Convolve and
+/// output table: Correlate, Autocorrelate, Convolve and
 /// Deconvolve. Each opens its output beside the source and its settings in
 /// the Analysis tab.
 extension CommandDefinitions {
@@ -26,9 +26,6 @@ extension CommandDefinitions {
                         guard columns.count == count else { return }
                         runTableAnalysis(ctx, title: title, spec: spec(table, columns))
                     }))
-        }
-        register("analysis.frequencyCount", String(localized: "Frequency Count"), count: 1, one) {
-            .frequencyCount(FrequencyCountSpec(table: $0, column: $1[0]))
         }
         register("analysis.correlate", String(localized: "Correlate"), count: 2, two) {
             .correlate(CorrelateSpec(table: $0, x: $1[0], y: $1[1]))

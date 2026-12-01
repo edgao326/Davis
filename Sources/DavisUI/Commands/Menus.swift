@@ -175,7 +175,7 @@ struct CommandMenuButton: View {
     }
 }
 
-/// Plot, Figure, Analysis, Window, and Help additions — nested because
+/// Plot, Figure, Analysis, Statistics, Window, and Help additions — nested because
 /// `CommandsBuilder` caps the number of top-level command groups.
 struct AuxCommands: Commands {
     @FocusedValue(\.commandContext) var context: CommandContext?
@@ -189,6 +189,9 @@ struct AuxCommands: Commands {
         }
         CommandMenu("Analysis") {
             MenuSection(items: menuCommands("Analysis") { _ in true }, context: context)
+        }
+        CommandMenu("Statistics") {
+            MenuSection(items: CommandRegistry.standard.menuItems("Statistics"), context: context)
         }
         CommandGroup(replacing: .windowSize) {
             MenuSection(
@@ -206,5 +209,19 @@ struct AuxCommands: Commands {
         _ include: (AppCommand) -> Bool
     ) -> [AppCommand] {
         CommandRegistry.standard.menuItems(menu).filter(include)
+    }
+}
+
+struct StatisticsToolbarMenu: View {
+    let context: CommandContext
+
+    var body: some View {
+        Menu {
+            MenuSection(items: CommandRegistry.standard.menuItems("Statistics"), context: context)
+        } label: {
+            Label(String(localized: "Statistics"), systemImage: "chart.bar")
+                .labelStyle(.titleAndIcon)
+        }
+        .help(String(localized: "Summarize or compare numeric columns"))
     }
 }

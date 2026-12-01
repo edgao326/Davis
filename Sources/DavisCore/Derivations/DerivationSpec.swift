@@ -139,7 +139,7 @@ public struct FitSpec: Codable, Equatable {
 }
 
 public enum StatisticsKind: String, Codable, Equatable {
-    case columns, rows
+    case columns, rows, quartiles, pearson, spearman
 }
 
 public struct StatisticsSpec: Codable, Equatable {

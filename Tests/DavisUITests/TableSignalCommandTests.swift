@@ -80,6 +80,38 @@ struct TableSignalCommandTests {
         #expect(percent.last == 100)
     }
 
+    @Test func statisticsMenuExposesSummariesAndBothCorrelations() throws {
+        let (project, workspace, source) = try makeTable()
+        let ctx = CommandContext(project: project, workspace: workspace, window: nil)
+        let registry = CommandRegistry.standard
+        #expect(registry.menuItems("Statistics").map(\.id) == [
+            "table.statisticsColumns", "table.statisticsRows", "statistics.quartiles",
+            "analysis.frequencyCount", "statistics.pearson", "statistics.spearman",
+        ])
+        try project.perform("Make third column text") {
+            try $0.setColumnType(table: source, column: 2, type: "text")
+        }.get()
+        workspace.tableSelection = .columns([0, 2], active: 2)
+        #expect(registry.command("statistics.pearson")?.isEnabled(ctx).isEnabled == false)
+        let quartiles = try run("statistics.quartiles", ctx)
+        #expect(project.state.tables[quartiles.output.table]?.rowCount == 1)
+        let sourceTable = try #require(project.state.tables[source])
+        let numericIDs = sourceTable.columns.prefix(2).map(\.id)
+
+        for (id, kind, columnName) in [
+            ("statistics.pearson", StatisticsKind.pearson, "Pearson r"),
+            ("statistics.spearman", StatisticsKind.spearman, "Spearman ρ"),
+        ] {
+            workspace.panes = [.init(tabs: [.table(source)], activeTab: .table(source))]
+            workspace.tableSelection = .columns([0, 1], active: 1)
+            let d = try run(id, ctx)
+            let table = try #require(project.state.tables[d.output.table])
+            #expect(table.columns.map(\.name) == ["Column 1", "Column 2", "n", columnName])
+            #expect(d.result?.statistics["n"] == 4)
+            #expect(d.spec == .statistics(.init(table: source, columns: numericIDs, kind: kind)))
+        }
+    }
+
     @Test func matrixRowAndColumnCommandsEditTheSelection() throws {
         var state = ProjectState()
         let id = try state.addMatrix(name: "M", rows: 3, columns: 3)

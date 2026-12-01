@@ -390,10 +390,13 @@ Set up…"), Run, Stop. Output goes to the Console tab of the panel.
 
 ## 12. Analysis
 
+The **Statistics** menu and labeled table toolbar control expose Column Statistics,
+Row Statistics, Quartiles, Frequency Count, Pearson Correlation and Spearman Correlation.
+The column header context menu uses the same commands.
+
 **Menu tree** (toolbar Analyze and the Analysis menu are identical):
 
 ```
-Statistics ▸   Column Statistics · Row Statistics
 Quick Fit ▸    Linear · Polynomial… · Exponential Decay ▸ (First, Second, Third Order) ·
                Exponential Growth · Boltzmann (Sigmoidal) · Gaussian · Lorentzian ·
                Multi-Peak ▸ (Gaussian…, Lorentzian…)

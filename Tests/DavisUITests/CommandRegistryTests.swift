@@ -161,7 +161,7 @@ private let registry = CommandRegistry.standard
 }
 
 @Test func menuPathsAreKnown() {
-    let menus = ["File", "Edit", "View", "Table", "Matrix", "Plot", "Figure", "Analysis", "Window", "Help"]
+    let menus = ["File", "Edit", "View", "Table", "Matrix", "Plot", "Figure", "Analysis", "Statistics", "Window", "Help"]
     for command in registry.commands {
         #expect(
             menus.contains(command.topMenu),

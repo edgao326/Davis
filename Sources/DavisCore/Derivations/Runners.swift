@@ -112,12 +112,15 @@ extension DerivationEngine {
                 let values = try numeric(
                     state, table: s.table, column: id,
                     names: d.inputNames)
-                let columnName = table.columns.first(where: { $0.id == id })?.name ?? "?"
-                let usable = values.enumerated().filter { offset, _ in
-                    s.rows?.contains(offset) ?? true
-                }.map { $0.element }
-                let q = Statistics.summary(usable.filter { !$0.isNaN })
-                names.append(columnName)
+                let column = table.columns.first { $0.id == id }
+                let usable = values.enumerated().map { offset, value -> Double in
+                    guard s.rows?.contains(offset) ?? true,
+                        column?.masked.contains(offset) != true, value.isFinite
+                    else { return .nan }
+                    return value
+                }
+                let q = Statistics.summary(usable)
+                names.append(column?.name ?? "?")
                 numbers.append([
                     Double(q.n), q.mean, q.sd, q.variance, q.se, q.sum,
                     q.min, Double(q.iMin), q.max, Double(q.iMax), q.median,
@@ -148,15 +151,20 @@ extension DerivationEngine {
                 : "Column statistics of \(table.name)"
             d.result = AnalysisResult(title: title, parameters: params, statistics: stats)
         case .rows:
-            let arrays = try s.columns.map {
-                try numeric(state, table: s.table, column: $0, names: d.inputNames)
+            let arrays = try s.columns.map { id in
+                let values = try numeric(state, table: s.table, column: id, names: d.inputNames)
+                let mask = table.columns.first(where: { $0.id == id })?.masked ?? RowSet()
+                return (values, mask)
             }
             var rowIndex: [Double] = []
             var numbers: [[Double]] = []
             for row in 0..<table.rowCount {
                 if let rows = s.rows, !rows.contains(row) { continue }
-                let values = arrays.compactMap { row < $0.count ? $0[row] : nil }
-                    .filter { !$0.isNaN }
+                let values = arrays.compactMap { values, mask -> Double? in
+                    guard values.indices.contains(row), !mask.contains(row), values[row].isFinite
+                    else { return nil }
+                    return values[row]
+                }
                 guard !values.isEmpty else { continue }
                 let q = Statistics.summary(values)
                 rowIndex.append(Double(row + 1))
@@ -168,6 +176,10 @@ extension DerivationEngine {
             d.result = AnalysisResult(
                 title: "Row statistics of \(table.name)",
                 statistics: ["rows": Double(rowIndex.count)])
+        case .quartiles:
+            try runQuartiles(&state, &d, s, table: table)
+        case .pearson, .spearman:
+            try runCoefficient(&state, &d, s, table: table)
         }
     }
 

@@ -120,10 +120,16 @@ public struct AnalysisTab: View {
     @ViewBuilder
     private func inputBlock(_ draft: AnalysisDraft) -> some View {
         FigureInspectorGroup(title: String(localized: "Input")) {
-            LabeledRow(String(localized: "Series")) {
-                Text(seriesSummary(for: draft.spec))
-                    .font(DS.Fonts.status)
-                    .lineLimit(1)
+            if let names = statisticsInput(for: draft.spec) {
+                LabeledRow(String(localized: "Columns")) {
+                    Text(names).font(DS.Fonts.status)
+                }
+            } else {
+                LabeledRow(String(localized: "Series")) {
+                    Text(seriesSummary(for: draft.spec))
+                        .font(DS.Fonts.status)
+                        .lineLimit(1)
+                }
             }
 
             if case .fit(let fit) = draft.spec {
@@ -269,6 +275,10 @@ public struct AnalysisTab: View {
                             draft.spec = .fit(u)
                         }))
                     .controlSize(.small)
+            } else if statisticsInput(for: draft.spec) != nil {
+                Text(String(localized: "Results table"))
+                    .font(DS.Fonts.status)
+                    .foregroundStyle(DS.secondaryLabel)
             } else {
                 Toggle(
                     String(localized: "Add curve to figure"),
@@ -282,12 +292,18 @@ public struct AnalysisTab: View {
 
     @ViewBuilder
     private func resultBlock(_ draft: AnalysisDraft) -> some View {
+        let stored = draft.derivationID.flatMap { project.state.derivations[$0] }
+        let committed = stored?.spec == draft.spec ? stored : nil
+        let error: String? = {
+            if case .failed(let message)? = committed?.status { return message }
+            return committed == nil ? draft.lastError : nil
+        }()
         FigureInspectorGroup(title: String(localized: "Result")) {
-            if let err = draft.lastError {
+            if let err = error {
                 Text(err)
                     .font(DS.Fonts.status)
                     .foregroundStyle(DS.systemRed)
-            } else if let res = draft.lastResult {
+            } else if let res = committed?.result ?? draft.lastResult {
                 let statsText = res.statistics.sorted(by: { $0.key < $1.key }).map { stat in
                     "\(stat.key) \(String(format: "%.5g", stat.value).replacingOccurrences(of: "-", with: "\u{2212}"))"
                 }.joined(separator: " · ")
@@ -300,6 +316,19 @@ public struct AnalysisTab: View {
                     .foregroundStyle(DS.secondaryLabel)
             }
         }
+    }
+
+    private func statisticsInput(for spec: DerivationSpec) -> String? {
+        let (table, columns): (UUID, [UUID])
+        switch spec {
+        case .statistics(let stats): (table, columns) = (stats.table, stats.columns)
+        case .frequencyCount(let stats): (table, columns) = (stats.table, [stats.column])
+        default: return nil
+        }
+        let names = columns.compactMap { id in
+            project.state.tables[table]?.columns.first { $0.id == id }?.name
+        }
+        return names.isEmpty ? String(localized: "Missing columns") : names.joined(separator: ", ")
     }
 
     private func footerBlock(_ draft: AnalysisDraft) -> some View {

@@ -2,6 +2,29 @@ import Testing
 import DavisNumerics
 import DavisTestSupport
 
+@Test func quartilesUseLinearInterpolationOfFiniteValues() {
+    let q = Statistics.quartiles([10, .nan, 2, .infinity, 6, 4])
+    #expect(q.n == 4)
+    #expect([q.min, q.q1, q.median, q.q3, q.max] == [2, 3.5, 5, 7, 10])
+    #expect(Statistics.quartiles([]).q1.isNaN)
+    #expect(Statistics.quartiles([5]).q3 == 5)
+}
+
+@Test func correlationsUseAlignedFinitePairsAndAverageTiedRanks() {
+    let x: [Double] = [1, 1, 99, 2, 3, .infinity, 10]
+    let y: [Double] = [1, 3, .nan, 2, 4, 99]
+    let pearson = Statistics.correlation(x, y)
+    let spearman = Statistics.correlation(x, y, ranked: true)
+    #expect(pearson.n == 4 && spearman.n == 4)
+    #expect(abs(pearson.coefficient - 0.674199862463242) < 1e-12)
+    #expect(abs(spearman.coefficient - 0.632455532033676) < 1e-12)
+    #expect(Statistics.correlation([0, 0], [1, 2]).coefficient.isNaN)
+    #expect(Statistics.correlation([1, .nan], [0, 2], ranked: true).coefficient.isNaN)
+    let big = Double.greatestFiniteMagnitude
+    #expect(abs(Statistics.correlation([-big, 0, big], [big, 0, -big]).coefficient + 1) < 1e-12)
+    #expect(abs(Statistics.correlation([1e15, 1e15 + 1, 1e15 + 2], [1, 2, 3]).coefficient - 1) < 1e-12)
+}
+
 @Test func invalidStatisticsBoundsDoNotIndexOrAllocate() {
     #expect(Statistics.percentile([], 50).isNaN)
     for percentile in [-1, 101, Double.nan, .infinity] {

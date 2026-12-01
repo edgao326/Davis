@@ -59,7 +59,8 @@ public enum FigureLayout {
                 height: layer.frame.height * pageSize.height)
             frames.append(f)
 
-            let (bRange, lRange, tRange, rRange) = resolveRanges(layer: layer, data: data)
+            let (bRange, lRange, tRange, rRange) = resolveRanges(
+                layer: layer, data: data, diagnosticTable: figure.diagnosticSource?.tableID)
             ranges.append((bRange, lRange, tRange, rRange))
 
             let bTicks = AxisTicks.resolve(

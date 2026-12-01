@@ -184,6 +184,7 @@ extension ProjectState {
                 kind: .line, table: table, x: source.referenceXID, y: zero,
                 xError: nil, yError: nil, index: 1, theme: .modern)
             line.style.line.dash = .dashed
+            line.style.line.color = FigureTheme.modern.ink
             layer.series.append(line)
         }
         layer.series.append(series)

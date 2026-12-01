@@ -4,7 +4,7 @@ import Foundation
 
 extension FigureLayout {
     static func resolveRanges(
-        layer: Layer, data: DataProvider
+        layer: Layer, data: DataProvider, diagnosticTable: UUID? = nil
     ) -> (bottom: (Double, Double), left: (Double, Double), top: (Double, Double), right: (Double, Double)) {
         var horizontal = [AxisExtent(axis: layer.bottom), AxisExtent(axis: layer.top)]
         var vertical = [AxisExtent(axis: layer.left), AxisExtent(axis: layer.right)]
@@ -13,6 +13,12 @@ extension FigureLayout {
             let y = series.yAxis == .left ? 0 : 1
             guard horizontal[x].axis.autoRange || vertical[y].axis.autoRange else { continue }
             includeSeries(series, data: data, x: &horizontal[x], y: &vertical[y])
+            if series.kind == .scatter, case .columns(let table, _, _, _, _, _) = series.source,
+                table == diagnosticTable
+            {
+                horizontal[x].padEdges = true
+                vertical[y].padEdges = true
+            }
         }
         return (horizontal[0].range, vertical[0].range, horizontal[1].range, vertical[1].range)
     }
@@ -92,6 +98,7 @@ extension FigureLayout {
 
     private struct AxisExtent {
         let axis: Axis
+        var padEdges = false
         private var lo = Double.infinity
         private var hi = -Double.infinity
 
@@ -128,6 +135,12 @@ extension FigureLayout {
                 let lower = min(lo, max(Double.leastNonzeroMagnitude, pow(10.0, lowDec)))
                 let upper = max(hi, min(Double.greatestFiniteMagnitude, pow(10.0, adjustedHigh)))
                 return (lower < upper ? lower : lower.nextDown, upper)
+            }
+            if padEdges, hi > lo {
+                let padding = (hi - lo) * 0.02
+                if (lo - padding).isFinite, (hi + padding).isFinite {
+                    return Ticks.niceRange(min: lo - padding, max: hi + padding)
+                }
             }
             return Ticks.niceRange(min: lo, max: hi)
         }

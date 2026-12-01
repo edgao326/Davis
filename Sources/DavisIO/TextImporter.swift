@@ -61,6 +61,7 @@ public struct ParsedImportedColumn {
     public var column: Column
     public var kind: ImportedColumnKind
     public var unreadableRows: Set<Int>
+    public var missingRows: Set<Int>
 }
 
 /// One imported column plus the count of fields that did not parse.
@@ -153,12 +154,11 @@ extension TextImporter {
         _ data: Data, options: TextImportOptions,
         maxRows: Int? = nil
     ) throws -> RawImportedTable {
-        let text = decode(data, options: options)
-        var lines = splitLines(text)
+        var text = decode(data, options: options)
         if options.skipLines > 0 {
-            lines = Array(lines.dropFirst(options.skipLines))
+            text = splitLines(text).dropFirst(options.skipLines).joined(separator: "\n")
         }
-        lines = lines.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        let lines = records(text, separator: options.separator)
         guard !lines.isEmpty else { throw EditError("The file contains no data.") }
         var rows = lines.map {
             splitFields(
@@ -172,8 +172,8 @@ extension TextImporter {
             rows = Array(rows.dropFirst())
         }
         let totalRowCount = rows.count
-        if let maxRows { rows = Array(rows.prefix(max(0, maxRows))) }
         let columnCount = max(rows.map { $0.count }.max() ?? 0, names.count)
+        if let maxRows { rows = Array(rows.prefix(max(0, maxRows))) }
         guard columnCount > 0 else { throw EditError("The file contains no data.") }
         return RawImportedTable(
             headers: names, rows: rows, totalRowCount: totalRowCount,
@@ -193,7 +193,8 @@ extension TextImporter {
         func number(_ s: String) -> Double? {
             var t = s
             if options.decimal == .comma { t = t.replacingOccurrences(of: ",", with: ".") }
-            return Double(t)
+            guard let value = Double(t), value.isFinite else { return nil }
+            return value
         }
         let kind: ImportedColumnKind
         if let typeOverride {
@@ -217,6 +218,7 @@ extension TextImporter {
         let columnName = cleanName.isEmpty ? Naming.columnName(at: index) : cleanName
         let role: ColumnRole = roleOverride ?? (columnCount > 1 && index == 0 ? .x : .y)
         var unreadableRows: Set<Int> = []
+        let missingRows = Set(fields.indices.filter { missingOrEmpty(fields[$0]) })
         switch kind {
         case .date:
             var values: [Double] = []
@@ -235,7 +237,7 @@ extension TextImporter {
                 id: UUID(), name: columnName, role: role,
                 values: .date(values), format: .date(pattern: "yyyy-MM-dd HH:mm:ss"))
             return ParsedImportedColumn(
-                column: column, kind: .date, unreadableRows: unreadableRows)
+                column: column, kind: .date, unreadableRows: unreadableRows, missingRows: missingRows)
         case .number:
             var values: [Double] = []
             values.reserveCapacity(fields.count)
@@ -253,14 +255,14 @@ extension TextImporter {
                 id: UUID(), name: columnName, role: role,
                 values: .number(values))
             return ParsedImportedColumn(
-                column: column, kind: .number, unreadableRows: unreadableRows)
+                column: column, kind: .number, unreadableRows: unreadableRows, missingRows: missingRows)
         case .text:
             let values = fields.map { missingOrEmpty($0) ? "" : $0 }
             let column = Column(
                 id: UUID(), name: columnName, role: role,
                 values: .text(values), format: .text)
             return ParsedImportedColumn(
-                column: column, kind: .text, unreadableRows: [])
+                column: column, kind: .text, unreadableRows: [], missingRows: missingRows)
         }
     }
 

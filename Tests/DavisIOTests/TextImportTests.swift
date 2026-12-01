@@ -98,6 +98,34 @@ private func numbers(_ table: ImportedTable, _ column: Int) -> [Double] {
     #expect(numbers(table, 0) == [1, 3])
 }
 
+@Test func quotedMultilineFieldsAndBlankSpreadsheetRows() throws {
+    let text = "Note\tValue\r\n\"first\r\nsecond\"\t2\r\n\t\r\nlast\tNA"
+    let data = Data(text.utf8)
+    let options = TextImporter.detect(data)
+    #expect(options.separator == .tab)
+    #expect(options.firstRowIsHeader)
+    let table = try TextImporter.read(data, options: options)
+    #expect(table.rowCount == 3)
+    #expect(table.columns[0].column.values == .text(["first\r\nsecond", "", "last"]))
+    #expect(table.columns[1].column.values == .number([2, .nan, .nan]))
+    let parsed = TextImporter.parseColumn(
+        index: 0, fields: ["", "NA", "oops", "4"], name: "Value", options: options,
+        columnCount: 1, typeOverride: .number)
+    #expect(parsed.missingRows == [0, 1])
+    #expect(parsed.unreadableRows == [2])
+}
+
+@Test func raggedHeaderAndLateFieldsAreNotLost() throws {
+    let data = Data("Label,Value\na,1\nb\nc,3,4".utf8)
+    let options = TextImporter.detect(data)
+    #expect(options.separator == .comma)
+    #expect(options.skipLines == 0)
+    let preview = try TextImporter.readRaw(data, options: options, maxRows: 1)
+    #expect(preview.columnCount == 3)
+    #expect(preview.rows == [["a", "1"]])
+    #expect(preview.totalRowCount == 3)
+}
+
 @Test func naValuesBecomeEmpty() throws {
     let table = try importText("x,y\n1,NA\n2,3\n")
     let y = numbers(table, 1)

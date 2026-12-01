@@ -22,6 +22,7 @@ struct DavisAppMain: App {
                 }
         }
         .defaultLaunchBehavior(.suppressed)
+        .windowResizability(.contentMinSize)
         .commands { DavisCommands() }
 
         Window(String(localized: "Welcome to Davis"), id: "welcome") {

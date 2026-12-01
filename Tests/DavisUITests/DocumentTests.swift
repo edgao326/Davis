@@ -82,8 +82,16 @@ struct SelftestFlag {
     #expect(document.project.state.tables.values.first?.name == "Table1")
 }
 
-@MainActor
-@Test func loadedProjectWindowLaysOutWithChangingPanes() throws {
+@MainActor @Test func projectWindowReportsItsDesignMinimumToTheHost() {
+    let document = DavisDocument()
+    let host = NSHostingController(rootView: ProjectWindow(document: document))
+    let minimum = host.sizeThatFits(in: .zero)
+
+    #expect(minimum.width == DS.Size.windowMinWidth)
+    #expect(minimum.height == DS.Size.windowMinHeight)
+}
+
+@MainActor @Test func loadedProjectWindowLaysOutWithChangingPanes() throws {
     StandInEditors.register()
     let url = try #require(SampleCatalog.packageURL(for: "matrix-contour"))
     let decoded = try ProjectCodec.read(from: url)

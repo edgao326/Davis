@@ -139,6 +139,7 @@ public struct ProjectWindow: View {
             }
         }
         .functionCurvePresentation(context)
+        .frame(minWidth: DS.Size.windowMinWidth, minHeight: DS.Size.windowMinHeight)
         .background(WindowAccessor(document: document))
         .onGeometryChange(for: Bool.self) { geometry in
             geometry.size.width <= DS.Size.windowMinWidth

@@ -134,11 +134,11 @@ public struct ImportSheet: View {
                     .labelsHidden()
                     .pickerStyle(.menu)
                 }
-                Rectangle()
-                    .fill(DS.separator)
-                    .frame(height: DS.Size.hairline)
-                    .padding(.vertical, DS.Space.xs)
                 if !model.isClipboard {
+                    Rectangle()
+                        .fill(DS.separator)
+                        .frame(height: DS.Size.hairline)
+                        .padding(.vertical, DS.Space.xs)
                     Toggle(
                         String(localized: "Remember these options"),
                         isOn: $model.rememberOptions

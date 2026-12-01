@@ -1,3 +1,4 @@
+import AppKit
 import DavisCore
 import DavisIO
 import SwiftUI
@@ -48,6 +49,7 @@ struct ImportPreviewGrid: View {
                 .font(DS.Fonts.dataHeader)
                 .foregroundStyle(DS.label)
                 .lineLimit(1)
+                .help(col.column.axisTitle)
             HStack(spacing: DS.Space.xs) {
                 Menu {
                     Button(String(localized: "Numeric")) {
@@ -86,7 +88,7 @@ struct ImportPreviewGrid: View {
             }
         }
         .padding(.horizontal, DS.Size.gridCellPadding)
-        .frame(width: DS.Size.gridColumn, height: DS.Size.gridHeader, alignment: .leading)
+        .frame(width: columnWidth(col), height: DS.Size.gridHeader, alignment: .leading)
         .background(DS.gridHeaderFill)
         .overlay(alignment: .bottom) {
             Rectangle()
@@ -134,13 +136,21 @@ struct ImportPreviewGrid: View {
             .lineLimit(1)
             .padding(.horizontal, DS.Size.gridCellPadding)
             .frame(
-                width: DS.Size.gridColumn, height: DS.Size.gridRow,
+                width: columnWidth(col), height: DS.Size.gridRow,
                 alignment: isNumeric ? .trailing : .leading
             )
             .background(unreadable ? DS.unreadableCellFill : Color.clear)
             .overlay(alignment: .trailing) {
                 Rectangle().fill(DS.gridLine).frame(width: DS.Size.hairline)
             }
+    }
+
+    private func columnWidth(_ column: ImportPreviewColumn) -> CGFloat {
+        let standard = DS.Size.gridColumn
+        guard !column.column.unit.isEmpty else { return standard }
+        let textWidth = (column.column.axisTitle as NSString)
+            .size(withAttributes: [.font: DS.NSFonts.dataHeader]).width
+        return min(standard * 2, max(standard, ceil(textWidth) + DS.Size.gridCellPadding * 2))
     }
 
     private func formattedValue(_ column: Column, row: Int) -> String {

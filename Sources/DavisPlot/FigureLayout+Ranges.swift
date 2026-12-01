@@ -53,6 +53,7 @@ extension FigureLayout {
                 y.include(Double(bin.count))
             }
         case .box:
+            y.padEdges = true
             for box in BoxStatistics.columns(for: series, data: data) {
                 x.include(box.position - 0.5)
                 x.include(box.position + 0.5)

@@ -3,6 +3,34 @@ import DavisPlot
 import Foundation
 import Testing
 
+@Test func groupedBoxAutoRangeKeepsExtremeOutlierMarkersInsidePlot() throws {
+    var state = ProjectState()
+    let table = try state.addTable(name: "Data", rows: 6, columns: 2)
+    let values: [Double] = [0, 6, 7, 8, 9, 20]
+    state.tables[table]?.columns[0].values = .number(values)
+    state.tables[table]?.columns[1].values = .text(Array(repeating: "Control", count: values.count))
+    let columns = try #require(state.tables[table]?.columns)
+    let id = try state.addDiagnosticFigure(
+        .groupedBox(table: table, response: columns[0].id, group: columns[1].id, scope: .all))
+    var figure = try #require(state.figures[id])
+    let outliers = try #require(BoxStatistics.compute(values)).outliers
+    #expect(outliers == [0, 20])
+    let geometry = try #require(SceneBuilder.build(figure, data: state).layers.first)
+    for value in outliers {
+        let center = try #require(geometry.left.toPlot(value))
+        let strokeRadius = (4.0 + 0.75) / 2
+        #expect(center - strokeRadius >= geometry.plotRect.minY)
+        #expect(center + strokeRadius <= geometry.plotRect.maxY)
+    }
+
+    figure.layers[0].left.autoRange = false
+    figure.layers[0].left.min = 0
+    figure.layers[0].left.max = 20
+    let manual = try #require(SceneBuilder.build(figure, data: state).layers.first)
+    #expect(manual.left.domainMin == 0)
+    #expect(manual.left.domainMax == 20)
+}
+
 @Test func diagnosticFiguresRenderAndExportLiveGroupedLabelsAndZeroLine() throws {
     var state = ProjectState()
     let table = try state.addTable(name: "Data", rows: 4, columns: 3)

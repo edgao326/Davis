@@ -45,6 +45,8 @@ extension SnapshotScenes {
             DerivationEngine.update(&state)
             request = .residuals(fit: fit)
         default:
+            table.columns[1].values = .number(Array(y.dropLast()) + [20])
+            state.tables[tid] = table
             request = .groupedBox(table: tid, response: response, group: groups, scope: .all)
         }
         guard let figure = try? state.addDiagnosticFigure(request) else { return nil }

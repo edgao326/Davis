@@ -17,6 +17,10 @@ Every analysis in the **Explore** and **Analyze** menus starts from a question. 
 | Is there evidence of a difference among groups? | A number column and a group column | One-way ANOVA |
 | Is one category associated with another? | Two category columns | Chi-square test of a contingency table |
 
+Each question is a command: **Explore ▸ Summarize** and **Summarize by Group…**, and **Analyze ▸ Compare with a Value…**, **Compare Two Groups…**, **Compare Groups…** and **Test Association…**.
+
+[Explore ▸ Summarize by Group…](davis://command/study.summarizeByGroup) [Analyze ▸ Compare Two Groups…](davis://command/study.compareTwoGroups) [Analyze ▸ Compare Groups…](davis://command/study.compareGroups) [Analyze ▸ Test Association…](davis://command/study.testAssociation)
+
 ## Why a question first
 
 The same pair of columns can answer different questions. Reaction times with each hand can be summarised by hand, compared between hands, or plotted against trial number. Naming the question first makes the result answer it.

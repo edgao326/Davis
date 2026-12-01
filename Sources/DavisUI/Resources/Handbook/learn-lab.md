@@ -48,10 +48,10 @@ Choose **Analyze ▸ Fit a Relationship…**, pick the model the physics predict
 
 ## 7. Write and export the report
 
-Write the conclusion with the numbers, their uncertainties and the counts. Export with **Report ▸ Export Results…** so the method and settings travel with the numbers. See [Writing a supported conclusion](learn-reporting).
+Select the fit result and choose **Report ▸ Add to Notebook**, then add the figure the same way. Open the Notebook with **Report ▸ Open Notebook** and write the conclusion with the numbers, their uncertainties and the counts. Freeze the blocks when the numbers are final, then choose **Report ▸ Export Notebook…** for a Markdown report with its figures; the method, settings and counts travel with the numbers. See [Writing a supported conclusion](learn-reporting).
 
-[Report ▸ Export Results…](davis://command/file.exportResults)
+[Report ▸ Add to Notebook](davis://command/report.addToNotebook) [Report ▸ Open Notebook](davis://command/view.notebook) [Report ▸ Export Notebook…](davis://command/file.exportNotebook)
 
 ## Try it on new data
 
-`pilot-spring.csv` (mass and extension of a spring) and `pilot-reaction.csv` (reaction times with each hand) are in the sample data. Use the same steps: a straight-line fit for the spring, a comparison of two groups for the reaction times.
+`pilot-spring.csv` (mass and extension of a spring) and `pilot-reaction.csv` (reaction times with each hand) are in the sample data. Use the same steps: a straight-line fit for the spring, and **Analyze ▸ Compare Two Groups…** for the reaction times.

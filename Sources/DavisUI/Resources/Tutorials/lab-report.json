@@ -63,8 +63,8 @@
     },
     {
       "id": 9,
-      "instruction": "Choose Report ▸ Export Results… to save the result with its method, settings and counts. Then repeat the lab on pilot-spring.csv: the same steps work on data you have not seen.",
-      "detail": "Why? An exported result carries the model, weighting, rows used and warnings with the numbers, so the report can be checked against the analysis that made it.",
+      "instruction": "Choose Report ▸ Add to Notebook for the fit and the figure, then Report ▸ Export Notebook… to save a report with its method, settings and counts. Then repeat the lab on pilot-spring.csv: the same steps work on data you have not seen.",
+      "detail": "Why? An exported report carries the model, weighting, rows used and warnings with the numbers, so the report can be checked against the analysis that made it.",
       "check": { "kind": "manual" },
       "perform": null
     }

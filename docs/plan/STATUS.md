@@ -95,8 +95,8 @@ snapshots (including the 960 × 600 content area), and native keyboard access to
 Piece H adds the Cooling Lab sample, four lab CSVs (two pilots for an unseen-data run), the
 tutorial "From measurements to a report" with a `columnHasRole` check, and a Learn handbook
 section on choosing an analysis, uncertainty, missing data, fit checks, relationships and
-reporting, with `study.*` help topics for the inspector. Wording follows the plan's menu names;
-recheck it when C, D and G land. No student trial has been run.
+reporting, with `study.*` help topics for the inspector. Wording uses the commands of C, E and G as they
+landed; recheck the fit-diagnostics wording when D lands. No student trial has been run.
 
 ## Deviations
 

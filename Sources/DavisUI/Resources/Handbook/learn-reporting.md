@@ -26,8 +26,8 @@ A conclusion is supported when a reader can see what you measured, how you analy
 
 ## Results stay linked
 
-A result in Davis is live: change a value in the table and it updates. When the numbers in your report are final, freeze the result so it no longer changes. Export with **Report ▸ Export Results…**; the file carries the method, settings and counts with the numbers.
+A result in Davis is live: change a value in the table and it updates. Add results and figures to the Notebook with **Report ▸ Add to Notebook**; a linked block updates with them and can take you back to its data. When the numbers in your report are final, choose **Freeze** on a block so it keeps a fixed copy. **Report ▸ Export Notebook…** writes a Markdown report with its figures and carries the method, settings and counts with the numbers. Davis does not export a block whose analysis is out of date, so a report never shows numbers the data no longer give. **Report ▸ Export Results…** saves the results alone.
 
-[Report ▸ Export Results…](davis://command/file.exportResults)
+[Report ▸ Add to Notebook](davis://command/report.addToNotebook) [Report ▸ Export Notebook…](davis://command/file.exportNotebook) [Report ▸ Export Results…](davis://command/file.exportResults)
 
 See [Estimates and uncertainty](learn-uncertainty).

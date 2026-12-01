@@ -162,7 +162,7 @@ lab (plan piece H). Every step's detail starts with a short "Why?" at the point 
 | 6 | Analyze ▸ Fit a Relationship…, Exponential decay, weighted by the Y error column. | `fitUsesWeighting` |
 | 7 | Read y0 and τ with their standard errors, then the residuals. | `manual` |
 | 8 | Write the conclusion in a note: numbers, uncertainties, counts, residual check. | `itemExists(note)` |
-| 9 | Report ▸ Export Results…; repeat on `pilot-spring.csv`. | `manual` |
+| 9 | Report ▸ Add to Notebook and Export Notebook…; repeat on `pilot-spring.csv`. | `manual` |
 
 ## 4. Samples
 

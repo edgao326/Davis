@@ -108,6 +108,8 @@ an open notebook tab write manifest version 2 so Davis 1.x rejects features it c
 The single notebook is an optional project field; its virtual editor tab is keyed by the project root
 and never participates in folder edits.
 
+A result parameter with no value or error (such as the error of a median, stored as NaN) omits that key in `project.json`, because JSON has no NaN; before, saving a project with column statistics failed. Reading treats a missing key as NaN.
+
 Davis 2.0 text import (§9.2) uses logical records for quoted multiline cells and falls back to
 a detected tab, comma or semicolon for ragged rows when no consistent delimiter wins. This keeps
 blank spreadsheet fields and uneven rows in the same preview for both file import and clipboard.

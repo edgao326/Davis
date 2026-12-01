@@ -41,6 +41,25 @@ public struct ParameterResult: Codable, Equatable {
     }
 }
 
+extension ParameterResult {
+    private enum CodingKeys: String, CodingKey { case name, value, error }
+
+    /// JSON has no NaN; a value or error with none (such as the error of a median) is omitted.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        value = try c.decodeIfPresent(Double.self, forKey: .value) ?? .nan
+        error = try c.decodeIfPresent(Double.self, forKey: .error) ?? .nan
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(name, forKey: .name)
+        if value.isFinite { try c.encode(value, forKey: .value) }
+        if error.isFinite { try c.encode(error, forKey: .error) }
+    }
+}
+
 public struct ResultCard: Codable, Equatable, Identifiable {
     public var id: UUID
     public var derivation: UUID?

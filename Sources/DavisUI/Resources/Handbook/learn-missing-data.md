@@ -10,7 +10,7 @@ An empty cell, or `NA`, `NaN` or `-` in an imported file, is missing. Davis leav
 
 ## Excluding a value on purpose
 
-If you know a reading is wrong, for example the thermometer slipped, mask it in the table instead of deleting it. The value stays visible but is left out of analyses, and results count it as excluded. Write down why in your report.
+If you know a reading is wrong, for example the thermometer slipped, mask it instead of deleting it: select the cells and choose Table ▸ Mask, or use [Data ▸ Prepare Data…](davis://command/table.prepare) to mask every value outside a range. Prepare Data shows how many rows a rule will exclude before you apply it, and Undo removes it. The value stays visible but is left out of analyses, and results count it as excluded. Write down why in your report.
 
 ## Outliers
 

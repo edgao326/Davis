@@ -14,11 +14,11 @@ A beaker of hot water cools for ten minutes and its temperature is read every 30
 
 ## 1. Bring the data in
 
-Choose [Data ▸ Import…](davis://command/file.importData) and open `cooling-lab.csv`. The preview shows the separator, the column types and the first rows before anything is added. You can also paste from a spreadsheet with Data ▸ Paste. See [Importing data](tables-importing).
+Choose [Data ▸ Import…](davis://command/file.importData) and open `cooling-lab.csv`. The preview shows the separator, the column types and the first rows before anything is added. You can also copy cells from a spreadsheet and choose [Data ▸ Paste with Preview…](davis://command/edit.pastePreview). See [Importing data](tables-importing).
 
 ## 2. Check units, types and roles
 
-Put the unit in each column name, such as `Time (s)`; graphs take their axis titles from it. Check that each column is a number column, and give the uncertainty column the Y Error role. See [Columns](tables-columns).
+In the preview each column shows its detected type and a Unit field. Keep the unit in the column name, such as `Time (s)`, or type it in the Unit field; graphs take their axis titles from the column. Check that each column is a number column, and give the uncertainty column the Y Error role. See [Columns](tables-columns).
 
 ## 3. Look before you analyse
 

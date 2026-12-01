@@ -81,7 +81,7 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 | B | Live-analysis and result contracts | done |
 | C | Descriptive and inferential statistics | not started |
 | D | Fit diagnostics and signal workflow | not started |
-| E | Data preparation | not started |
+| E | Data preparation | implemented: file/clipboard preview and undoable masks; A's Data bar integration pending |
 | F | Statistical and diagnostic plots | not started |
 | G | Results notebook and portable export | not started |
 | H | Learning content and sample lab | not started |
@@ -99,6 +99,10 @@ Changes to anything fixed in `docs/` — what, where, why.
 Davis 2.0 extends architecture §6 with the result-only `DerivationSpec.study` case and
 optional study results/provenance. Under §9.1, packages containing a study write manifest
 version 2 so Davis 1.x rejects the unknown spec cleanly; other projects still write version 1.
+
+Davis 2.0 text import (§9.2) uses logical records for quoted multiline cells and falls back to
+a detected tab, comma or semicolon for ragged rows when no consistent delimiter wins. This keeps
+blank spreadsheet fields and uneven rows in the same preview for both file import and clipboard.
 
 The approved post-1.0 3D plots extend the originally 2D scope (product design §4,
 architecture §4.3 and §11). Figures can carry an optional, single `Plot3D` alongside

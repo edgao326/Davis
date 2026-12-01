@@ -19,6 +19,8 @@ struct TableSheets: View {
             DimensionsSheet(tableID: tableID, project: project)
         case .goToCell:
             GoToCellSheet(tableID: tableID, workspace: workspace, project: project)
+        case .prepare(let selection):
+            PreparationSheet(selection: selection, project: project)
         }
     }
 }

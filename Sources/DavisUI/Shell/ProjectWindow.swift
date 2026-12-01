@@ -96,15 +96,14 @@ public struct ProjectWindow: View {
                 model: model,
                 onCancel: { workspace.importModel = nil },
                 onImport: {
-                    let target: UUID?
-                    if case .table(let id)? = workspace.activeItem {
-                        target = id
-                    } else {
-                        target = nil
-                    }
                     var affected: [UUID] = []
-                    _ = project.perform(String(localized: "Import Data")) { state in
-                        affected = try model.apply(to: &state, targetTable: target)
+                    let action = model.isClipboard ? String(localized: "Paste with Preview") : String(localized: "Import Data")
+                    let result = project.perform(action) { state in
+                        affected = try model.apply(to: &state, targetTable: model.targetTableID)
+                    }
+                    if case .failure(let error) = result {
+                        model.applyError = error.message
+                        return
                     }
                     if let first = affected.first {
                         workspace.open(.table(first), state: project.state)

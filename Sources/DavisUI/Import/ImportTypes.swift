@@ -76,6 +76,8 @@ public struct ImportPreviewColumn {
     public var kind: ImportedColumnKind
     public var unreadableRows: Set<Int>
     public var totalUnreadable: Int
+    public var missingRows: Set<Int>
+    public var totalMissing: Int
 }
 
 /// Live preview state for the active file (first 100 rows).
@@ -85,4 +87,6 @@ public struct ImportPreview {
     public var totalRowCount: Int
     public var totalUnreadable: Int
     public var hasHeader: Bool
+
+    public var totalMissing: Int { columns.reduce(0) { $0 + $1.totalMissing } }
 }

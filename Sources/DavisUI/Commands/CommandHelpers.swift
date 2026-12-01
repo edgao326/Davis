@@ -95,14 +95,14 @@ public enum CommandHelpers {
             return ImportFile(name: base, data: data)
         }
         guard !files.isEmpty else { return }
-        let hasTarget: Bool
-        if case .table = workspace.activeItem {
-            hasTarget = true
+        let target: UUID?
+        if case .table(let id) = workspace.activeItem {
+            target = id
         } else {
-            hasTarget = false
+            target = nil
         }
         workspace.importModel = ImportPreviewModel(
-            files: files, hasTargetTable: hasTarget)
+            files: files, targetTableID: target)
     }
 
     /// Loads dropped `NSItemProvider` file URLs and opens `ImportSheet`.

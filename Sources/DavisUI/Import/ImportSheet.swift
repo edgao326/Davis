@@ -6,6 +6,7 @@ import SwiftUI
 /// preview on the right with per-column type and role menus, summary footer.
 public struct ImportSheet: View {
     @Bindable var model: ImportPreviewModel
+    @State private var unitColumn = 0
     let onCancel: () -> Void
     let onImport: () -> Void
 
@@ -44,7 +45,7 @@ public struct ImportSheet: View {
     private var optionsPane: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.Space.m) {
-                Text(String(localized: "Import Data"))
+                Text(model.isClipboard ? String(localized: "Paste with Preview") : String(localized: "Import Data"))
                     .font(DS.Fonts.section)
                 InspectorRow(label: String(localized: "Import as")) {
                     Picker(String(localized: "Import as"), selection: $model.mode) {
@@ -56,6 +57,7 @@ public struct ImportSheet: View {
                     .labelsHidden()
                     .pickerStyle(.menu)
                 }
+                columnUnitOptions
                 InspectorRow(label: String(localized: "Separator")) {
                     Picker(String(localized: "Separator"), selection: $model.separatorChoice) {
                         ForEach(SeparatorChoice.allCases, id: \.self) { choice in
@@ -136,12 +138,14 @@ public struct ImportSheet: View {
                     .fill(DS.separator)
                     .frame(height: DS.Size.hairline)
                     .padding(.vertical, DS.Space.xs)
-                Toggle(
-                    String(localized: "Remember these options"),
-                    isOn: $model.rememberOptions
-                )
-                .toggleStyle(.checkbox)
-                .font(DS.Fonts.control)
+                if !model.isClipboard {
+                    Toggle(
+                        String(localized: "Remember these options"),
+                        isOn: $model.rememberOptions
+                    )
+                    .toggleStyle(.checkbox)
+                    .font(DS.Fonts.control)
+                }
             }
             .padding(DS.Space.l)
             .controlSize(.small)
@@ -198,7 +202,9 @@ public struct ImportSheet: View {
                 Text(model.footerSummary)
                     .font(DS.Fonts.control)
                     .foregroundStyle(DS.secondaryLabel)
-                    .lineLimit(1)
+                if let error = model.applyError {
+                    Text(error).font(DS.Fonts.control).foregroundStyle(DS.systemRed)
+                }
                 if let note = model.detectionNote {
                     Text(note)
                         .font(DS.Fonts.dataMeta)
@@ -209,11 +215,36 @@ public struct ImportSheet: View {
             Spacer()
             Button(String(localized: "Cancel"), action: onCancel)
                 .keyboardShortcut(.cancelAction)
-            Button(String(localized: "Import"), action: onImport)
+            Button(model.isClipboard ? String(localized: "Paste") : String(localized: "Import"), action: onImport)
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.preview == nil)
         }
         .padding(.horizontal, DS.Space.l)
         .padding(.vertical, DS.Space.m)
+    }
+
+    @ViewBuilder private var columnUnitOptions: some View {
+        if let columns = model.preview?.columns, !columns.isEmpty {
+            InspectorRow(label: String(localized: "Column")) {
+                Picker(String(localized: "Column"), selection: $unitColumn) {
+                    ForEach(columns, id: \.index) { column in
+                        Text(column.column.name).tag(column.index)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+            }
+            InspectorRow(label: String(localized: "Unit")) {
+                TextField(
+                    String(localized: "e.g. °C"), text: Binding(
+                        get: { model.unitOverrides[unitColumn, default: ""] },
+                        set: { model.unitOverrides[unitColumn] = $0 }))
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel(String(localized: "Column unit"))
+            }
+            .onChange(of: columns.count) { _, count in
+                if unitColumn >= count { unitColumn = 0 }
+            }
+        }
     }
 }

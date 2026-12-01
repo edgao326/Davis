@@ -71,6 +71,29 @@ struct ImportPreviewModelTests {
         #expect(numbers(model.preview!.columns[0].column) == [1.5, 3.5])
     }
 
+    @Test func fileAndClipboardUseSamePreviewAndApplyOverrides() throws {
+        let text = "Code\tTemperature\r\n001\tNA\r\n002\t18.5\r\n003\t19.5"
+        let file = ImportFile(name: "Measurements", data: Data(text.utf8))
+        let imported = ImportPreviewModel(files: [file], useSavedDefaults: false)
+        let pasted = ImportPreviewModel(clipboardText: text)
+        for model in [imported, pasted] {
+            #expect(model.preview?.columns.map(\.kind) == [.number, .number])
+            #expect(model.preview?.totalMissing == 1)
+            #expect(model.preview?.columns[1].missingRows == [0])
+            model.setColumnKind(.text, at: 0)
+            model.setColumnRole(.label, at: 0)
+            model.unitOverrides = [1: " °C "]
+            let preview = try #require(model.preview)
+            var state = ProjectState()
+            let id = try #require(try model.apply(to: &state, targetTable: nil).first)
+            let table = try #require(state.tables[id])
+            #expect(table.columns.map(\.values) == preview.columns.map { $0.column.values })
+            #expect(table.columns[0].values == .text(["001", "002", "003"]))
+            #expect(table.columns[0].role == .label)
+            #expect(table.columns[1].unit == "°C")
+        }
+    }
+
     @Test func allFourImportModes() throws {
         let data = Data("a,b\n10,20\n30,40\n".utf8)
         let file = ImportFile(name: "extra", data: data)

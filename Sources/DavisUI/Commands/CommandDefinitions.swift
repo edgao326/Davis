@@ -14,6 +14,7 @@ public enum CommandDefinitions {
     public static func registerAll(into registry: CommandRegistry) {
         fileCommands(into: registry)
         editCommands(into: registry)
+        preparationCommands(into: registry)
         viewCommands(into: registry)
         tableCommands(into: registry)
         matrixCommands(into: registry)

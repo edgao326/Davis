@@ -25,6 +25,8 @@ public final class ImportPreviewModel: Identifiable {
 
     public let files: [ImportFile]
     public let hasTargetTable: Bool
+    public let targetTableID: UUID?
+    public let isClipboard: Bool
     public var activeFileIndex: Int = 0 {
         didSet {
             guard activeFileIndex != oldValue else { return }
@@ -47,10 +49,12 @@ public final class ImportPreviewModel: Identifiable {
 
     public var typeOverrides: [Int: ImportedColumnKind] = [:] { didSet { refreshPreview() } }
     public var roleOverrides: [Int: ColumnRole] = [:] { didSet { refreshPreview() } }
+    public var unitOverrides: [Int: String] = [:] { didSet { refreshPreview() } }
 
     public private(set) var detectedOptions = TextImportOptions()
     public private(set) var preview: ImportPreview?
     public private(set) var errorMessage: String?
+    var applyError: String?
 
     private let defaults: UserDefaults
 
@@ -58,10 +62,14 @@ public final class ImportPreviewModel: Identifiable {
         files: [ImportFile],
         hasTargetTable: Bool = false,
         defaults: UserDefaults = .standard,
-        useSavedDefaults: Bool = true
+        useSavedDefaults: Bool = true,
+        targetTableID: UUID? = nil,
+        isClipboard: Bool = false
     ) {
         self.files = files
-        self.hasTargetTable = hasTargetTable
+        self.hasTargetTable = hasTargetTable || targetTableID != nil
+        self.targetTableID = targetTableID
+        self.isClipboard = isClipboard
         self.defaults = defaults
         if let first = files.first {
             detectedOptions = TextImporter.detect(first.data)
@@ -71,7 +79,7 @@ public final class ImportPreviewModel: Identifiable {
             mergeRepeatedSeparators = detectedOptions.mergeRepeatedSeparators
         }
         if useSavedDefaults, let saved = Self.loadSaved(from: defaults) {
-            mode = hasTargetTable ? saved.mode : .newTable
+            mode = self.hasTargetTable ? saved.mode : .newTable
             separatorChoice = saved.separatorChoice
             customSeparator = saved.customSeparator
             skipLines = saved.skipLines
@@ -86,11 +94,16 @@ public final class ImportPreviewModel: Identifiable {
         refreshPreview()
     }
 
+    public convenience init(clipboardText: String, targetTableID: UUID? = nil) {
+        self.init(
+            files: [ImportFile(name: String(localized: "Pasted Data"), data: Data(clipboardText.utf8))],
+            useSavedDefaults: false, targetTableID: targetTableID, isClipboard: true)
+    }
+
     public var activeFile: ImportFile? {
         files[safe: activeFileIndex]
     }
 
-    /// Resolves the UI options into a `TextImportOptions` for `data`.
     public func effectiveOptions(for data: Data) -> TextImportOptions {
         var options = TextImportOptions()
         let detected = TextImporter.detect(data)
@@ -127,10 +140,11 @@ public final class ImportPreviewModel: Identifiable {
     public func resetOverrides() {
         typeOverrides = [:]
         roleOverrides = [:]
+        unitOverrides = [:]
     }
 
-    /// Recomputes the live preview for the active file.
     public func refreshPreview() {
+        applyError = nil
         guard let file = activeFile else {
             preview = nil
             errorMessage = String(localized: "No file selected.")
@@ -139,32 +153,20 @@ public final class ImportPreviewModel: Identifiable {
         let options = effectiveOptions(for: file.data)
         do {
             let fullRaw = try TextImporter.readRaw(file.data, options: options)
-            let names = fullRaw.columnNames
             let previewRows = Array(fullRaw.rows.prefix(Self.maxPreviewRows))
-            var columns: [ImportPreviewColumn] = []
-            var totalUnreadable = 0
-            for c in 0..<fullRaw.columnCount {
-                let allFields = fullRaw.rows.map { c < $0.count ? $0[c] : "" }
-                let fullParsed = TextImporter.parseColumn(
-                    index: c, fields: allFields,
-                    name: names[c],
-                    options: options, columnCount: fullRaw.columnCount,
-                    typeOverride: typeOverrides[c],
-                    roleOverride: roleOverrides[c])
-                let previewUnreadable = Set(
-                    fullParsed.unreadableRows.filter { $0 < Self.maxPreviewRows })
-                totalUnreadable += fullParsed.unreadableRows.count
-                let slicedColumn = sliceColumn(fullParsed.column, limit: Self.maxPreviewRows)
-                columns.append(
-                    ImportPreviewColumn(
-                        index: c, column: slicedColumn, kind: fullParsed.kind,
-                        unreadableRows: previewUnreadable,
-                        totalUnreadable: fullParsed.unreadableRows.count))
+            let columns = parsedColumns(fullRaw, options: options, applyOverrides: true).enumerated().map { c, parsed in
+                ImportPreviewColumn(
+                    index: c, column: sliceColumn(parsed.column, limit: Self.maxPreviewRows),
+                    kind: parsed.kind,
+                    unreadableRows: parsed.unreadableRows.filter { $0 < Self.maxPreviewRows },
+                    totalUnreadable: parsed.unreadableRows.count,
+                    missingRows: parsed.missingRows.filter { $0 < Self.maxPreviewRows },
+                    totalMissing: parsed.missingRows.count)
             }
             preview = ImportPreview(
                 columns: columns, rawRows: previewRows,
                 totalRowCount: fullRaw.totalRowCount,
-                totalUnreadable: totalUnreadable,
+                totalUnreadable: columns.reduce(0) { $0 + $1.totalUnreadable },
                 hasHeader: fullRaw.hasHeader)
             errorMessage = nil
         } catch {
@@ -173,7 +175,6 @@ public final class ImportPreviewModel: Identifiable {
         }
     }
 
-    /// Summary line shown in the footer (UI §13).
     public var footerSummary: String {
         guard let preview else { return errorMessage ?? "" }
         let cols = preview.columns.count
@@ -182,12 +183,15 @@ public final class ImportPreviewModel: Identifiable {
         let rowWord = rows == 1 ? String(localized: "row") : String(localized: "rows")
         let rowsFormatted = rows.formatted(.number.grouping(.automatic))
         var summary = "\(cols) \(colWord) · \(rowsFormatted) \(rowWord)"
+        if preview.totalMissing > 0 {
+            summary += " · " + String(localized: "\(preview.totalMissing) missing")
+        }
         if preview.totalUnreadable > 0 {
             let n = preview.totalUnreadable
             let cellWord = n == 1 ? String(localized: "cell") : String(localized: "cells")
             summary +=
                 " · \(n) \(cellWord) "
-                + String(localized: "could not be read as numbers (shown in red)")
+                + String(localized: "could not be read as the chosen type")
         }
         return summary
     }
@@ -203,28 +207,36 @@ public final class ImportPreviewModel: Identifiable {
         return nil
     }
 
-    /// Parses a single file in full with the current options and overrides.
     public func importTable(from file: ImportFile, applyOverrides: Bool = true) throws
         -> ImportedTable
     {
         let options = effectiveOptions(for: file.data)
         let raw = try TextImporter.readRaw(file.data, options: options)
+        let imported = parsedColumns(raw, options: options, applyOverrides: applyOverrides).map {
+            ImportedColumn(column: $0.column, unreadable: $0.unreadableRows.count)
+        }
+        return ImportedTable(
+            name: file.name, columns: imported, rowCount: raw.totalRowCount,
+            hasHeader: raw.hasHeader)
+    }
+
+    private func parsedColumns(
+        _ raw: RawImportedTable, options: TextImportOptions, applyOverrides: Bool
+    ) -> [ParsedImportedColumn] {
         let names = raw.columnNames
-        var imported: [ImportedColumn] = []
-        for c in 0..<raw.columnCount {
+        return (0..<raw.columnCount).map { c in
             let fields = raw.rows.map { c < $0.count ? $0[c] : "" }
-            let parsed = TextImporter.parseColumn(
+            var parsed = TextImporter.parseColumn(
                 index: c, fields: fields,
                 name: names[c],
                 options: options, columnCount: raw.columnCount,
                 typeOverride: applyOverrides ? typeOverrides[c] : nil,
                 roleOverride: applyOverrides ? roleOverrides[c] : nil)
-            imported.append(
-                ImportedColumn(column: parsed.column, unreadable: parsed.unreadableRows.count))
+            if applyOverrides, let unit = unitOverrides[c] {
+                parsed.column.unit = unit.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+            return parsed
         }
-        return ImportedTable(
-            name: file.name, columns: imported, rowCount: raw.totalRowCount,
-            hasHeader: raw.hasHeader)
     }
 
     /// Applies the import to `state` using `mode`, returning affected table IDs.
@@ -233,6 +245,9 @@ public final class ImportPreviewModel: Identifiable {
         saveRememberedIfNeeded()
         var affected: [UUID] = []
         let effectiveMode: ImportMode = targetTable == nil ? .newTable : mode
+        if effectiveMode != .newTable, let targetTable, state.tables[targetTable] == nil {
+            throw EditError(String(localized: "The destination table no longer exists."))
+        }
         for (index, file) in files.enumerated() {
             let imported = try importTable(from: file, applyOverrides: index == activeFileIndex)
             let cols = imported.columns.map { $0.column }
@@ -267,7 +282,9 @@ public final class ImportPreviewModel: Identifiable {
                 let newRows = oldRows + imported.rowCount
                 while table.columns.count < cols.count {
                     let next = cols[table.columns.count]
-                    var blank = blankColumn(matching: next, rows: oldRows)
+                    var blank = next
+                    blank.id = UUID()
+                    blank.values = ProjectState.emptyValues(like: next.values, count: oldRows)
                     blank.name = state.uniqueColumnName(in: table, base: next.name)
                     table.columns.append(blank)
                 }
@@ -293,6 +310,7 @@ public final class ImportPreviewModel: Identifiable {
     }
 
     public func saveRememberedIfNeeded() {
+        guard !isClipboard else { return }
         if rememberOptions {
             let saved = SavedImportOptions(
                 mode: mode, separatorChoice: separatorChoice,
@@ -336,17 +354,6 @@ public final class ImportPreviewModel: Identifiable {
         case .text(var a):
             if a.count < count { a.append(contentsOf: repeatElement("", count: count - a.count)) }
             copy.values = .text(a)
-        }
-        return copy
-    }
-
-    private func blankColumn(matching template: Column, rows: Int) -> Column {
-        var copy = template
-        copy.id = UUID()
-        switch template.values {
-        case .number: copy.values = .number([Double](repeating: .nan, count: rows))
-        case .date: copy.values = .date([Double](repeating: .nan, count: rows))
-        case .text: copy.values = .text([String](repeating: "", count: rows))
         }
         return copy
     }

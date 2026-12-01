@@ -24,8 +24,9 @@ public struct TableActions {
 }
 
 /// Which sheet a command wants the focused table editor to present.
-public enum TableSheet: Equatable {
+public enum TableSheet: Equatable, Hashable {
     case sort
     case dimensions
     case goToCell
+    case prepare(TablePreparationSelection)
 }

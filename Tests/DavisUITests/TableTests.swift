@@ -84,6 +84,36 @@ import Testing
         #expect(model.state.tables[table] == state.tables[table])
     }
 
+    @Test func prepareCommandPinsSelectedRowsAndDoesNotEditBeforeApply() throws {
+        var state = ProjectState()
+        let first = try state.addTable(name: "First", rows: 3, columns: 2)
+        let second = try state.addTable(name: "Second", rows: 3, columns: 2)
+        try state.setValues(table: first, column: 0, values: [1, .nan, .nan])
+        try state.mask(table: first, column: 0, rows: 2..<3)
+        let project = ProjectModel(state: state)
+        let workspace = WorkspaceModel()
+        let context = CommandContext(project: project, workspace: workspace, window: nil)
+        let registry = CommandRegistry.standard
+        #expect(!CommandRegistry.run("table.prepare", registry: registry, context: context))
+        workspace.open(.table(first), state: state)
+        workspace.tableSelection = .rows([0, 1], active: 1)
+        #expect(CommandRegistry.run("table.prepare", registry: registry, context: context))
+        let request = try #require(workspace.sheetRequest)
+        guard case .prepare(let selection) = request else { Issue.record("Expected preparation sheet"); return }
+        workspace.open(.table(second), state: state)
+        workspace.tableSelection = .all
+        let preview = try selection.preview(in: project.state, rule: .missing)
+        #expect(preview.table == first)
+        #expect(preview.rows == IndexSet([0, 1]))
+        #expect(preview.newMaskCount == 3)
+        #expect(!project.canUndo)
+        try project.perform("Prepare Data") { try $0.applyPreparation(preview) }.get()
+        #expect(project.state.tables[first]?.columns[0].masked.contains(1) == true)
+        #expect(project.state.tables[second] == state.tables[second])
+        project.undo()
+        #expect(project.state.tables[first] == state.tables[first])
+    }
+
     @MainActor
     @Test func formulaChipsObserveColumnChangesWithoutChangingSelection() async throws {
         var state = ProjectState()

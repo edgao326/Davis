@@ -193,8 +193,7 @@ extension TextImporter {
         func number(_ s: String) -> Double? {
             var t = s
             if options.decimal == .comma { t = t.replacingOccurrences(of: ",", with: ".") }
-            guard let value = Double(t), value.isFinite else { return nil }
-            return value
+            return Double(t)
         }
         let kind: ImportedColumnKind
         if let typeOverride {

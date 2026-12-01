@@ -61,6 +61,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | Duplicate | Edit | ⌘D |
 | Find… | Edit | ⌘F |
 | Go to Cell… | Edit | ⌃G |
+| Paste with Preview… | Edit | — |
 
 ## View
 
@@ -88,6 +89,7 @@ Every menu command is also available from the command palette (**⌘K**).
 
 | Command | Path | Shortcut |
 |---|---|---|
+| Prepare Data… | Table | — |
 | Add Column | Table | — |
 | Insert Column Left | Table | — |
 | Insert Column Right | Table | — |

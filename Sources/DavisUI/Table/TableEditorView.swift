@@ -80,8 +80,9 @@ public struct TableEditorView: View {
         }
         .onDisappear { uninstallActions() }
         .onChange(of: workspace.sheetRequest) {
-            if workspace.sheetRequest != nil {
-                sheet = workspace.sheetRequest
+            if let request = workspace.sheetRequest, workspace.activeItem == .table(tableID) {
+                if case .prepare(let selection) = request, selection.tableID != tableID { return }
+                sheet = request
                 workspace.sheetRequest = nil
             }
         }

@@ -44,7 +44,7 @@ struct ImportPreviewGrid: View {
 
     private func headerCell(_ col: ImportPreviewColumn) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.xxs) {
-            Text(col.column.name)
+            Text(col.column.axisTitle)
                 .font(DS.Fonts.dataHeader)
                 .foregroundStyle(DS.label)
                 .lineLimit(1)
@@ -123,12 +123,14 @@ struct ImportPreviewGrid: View {
 
     private func dataCell(row: Int, col: ImportPreviewColumn) -> some View {
         let unreadable = col.unreadableRows.contains(row)
+        let missing = col.missingRows.contains(row)
         let raw = preview.rawRows[safe: row]?[safe: col.index] ?? ""
-        let text = unreadable ? raw : formattedValue(col.column, row: row)
+        let text = unreadable ? raw : missing ? "—" : formattedValue(col.column, row: row)
         let isNumeric = col.kind != .text
         return Text(text)
             .font(DS.Fonts.data)
-            .foregroundStyle(unreadable ? DS.systemRed : DS.label)
+            .foregroundStyle(unreadable ? DS.systemRed : missing ? DS.secondaryLabel : DS.label)
+            .accessibilityLabel(missing ? String(localized: "Missing value") : text)
             .lineLimit(1)
             .padding(.horizontal, DS.Size.gridCellPadding)
             .frame(

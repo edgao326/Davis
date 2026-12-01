@@ -8,7 +8,7 @@ public enum SnapshotScenes {
     public static let names = [
         "shell-empty", "shell-two-panes", "shell-min-size", "palette",
         "grid-basic", "table-empty", "table-s03", "table-metadata", "table-formula", "table-formula-error",
-        "import-sheet", "import-sheet-european",
+        "import-sheet", "import-sheet-european", "paste-preview", "prepare-data", "prepared-table",
         "matrix", "note", "results-panel", "settings-general", "settings-tables",
         "settings-figures", "settings-fitting",
         "figure-s03", "figure-linear-fit", "figure-zoomed-linear-fit",
@@ -109,7 +109,8 @@ public enum SnapshotScenes {
         case "analysis-fft-filter": return (AnyView(analysisFFTFilterSnapshotView()), CGSize(width: 300, height: 620))
         case "results-fit-card": return (AnyView(resultsFitCardSnapshotView()), CGSize(width: 720, height: 220))
         default:
-            return functionBarScene(name) ?? figureDetailScene(name) ?? figureFitScene(name) ?? plot3DScene(name) ?? part4Scene(name)
+            return functionBarScene(name) ?? preparationScene(name) ?? figureDetailScene(name)
+                ?? figureFitScene(name) ?? plot3DScene(name) ?? part4Scene(name)
         }
     }
 

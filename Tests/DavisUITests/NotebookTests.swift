@@ -5,6 +5,28 @@ import Testing
 
 @MainActor
 struct NotebookTests {
+    @Test func proseBindingIgnoresLateWriteAfterBlockRemoval() throws {
+        let project = ProjectModel()
+        let workspace = WorkspaceModel()
+        let view = NotebookView(project: project, workspace: workspace)
+        try project.perform("Add Prose") { $0.addNotebookProse(title: "Notes", text: "Original") }.get()
+        let block = try #require(project.state.notebook?.blocks.first)
+        let binding = view.proseBinding(for: block.id, fallback: "Original")
+        binding.wrappedValue = "Edited"
+        #expect(binding.wrappedValue == "Edited")
+
+        try project.perform("Remove Notebook Block") { try $0.removeNotebookBlock(block.id) }.get()
+        let revision = project.revision
+        binding.wrappedValue = "Late write"
+        #expect(project.state.notebook?.blocks.isEmpty == true)
+        #expect(project.revision == revision)
+        #expect(workspace.notebookMessage == nil)
+
+        project.undo()
+        #expect(project.state.notebook?.blocks.first?.id == block.id)
+        #expect(project.state.notebook?.blocks.first?.content == .prose("Edited"))
+    }
+
     @Test func reportCommandsUseTheRegistryAndKeepOneNotebookTab() throws {
         let project = ProjectModel()
         let workspace = WorkspaceModel()

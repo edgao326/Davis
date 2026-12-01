@@ -58,4 +58,10 @@ private func stateWithoutNotebook(_ original: ProjectState) -> ProjectState {
     }
     #expect(try String(contentsOf: report.appendingPathComponent("Report.md"), encoding: .utf8) == packet.markdown)
     #expect(try fm.contentsOfDirectory(atPath: root.path) == ["Report"])
+    do {
+        try packet.write(to: report)
+        Issue.record("Export should refuse an existing folder")
+    } catch {
+        #expect(error.localizedDescription == "That export folder already exists. Choose a new folder name.")
+    }
 }

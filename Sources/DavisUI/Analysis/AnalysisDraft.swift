@@ -194,7 +194,7 @@ public final class AnalysisDraft {
             } else {
                 id = try state.addDerivation(name: draftName, spec: draftSpec)
             }
-            try state.setLive(id, draftLive)
+            try state.setLive(id, true)
             committedID = id
 
             if shouldAddCurve, let fid = figID, let deriv = state.derivations[id],
@@ -225,6 +225,10 @@ public final class AnalysisDraft {
                     curve.yAxis = yAxis
                     try state.addSeries(figure: fid, layer: layer.id, series: curve)
                 }
+            }
+            if !draftLive {
+                DerivationEngine.update(&state)
+                try state.setLive(id, false)
             }
         }
 

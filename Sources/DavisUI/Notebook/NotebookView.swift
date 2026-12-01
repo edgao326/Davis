@@ -80,18 +80,7 @@ struct NotebookView: View {
             }
             switch block.content {
             case .prose(let text):
-                TextField(block.title, text: Binding(
-                    get: {
-                        guard case .prose(let current)? = project.state.notebook?.blocks.first(where: { $0.id == block.id })?.content
-                        else { return text }
-                        return current
-                    },
-                    set: { value in
-                        edit("Edit Notebook Prose", coalesce: "notebook-\(block.id)") {
-                            try $0.setNotebookProse(block.id, text: value)
-                        }
-                    }
-                ), axis: .vertical)
+                TextField(block.title, text: proseBinding(for: block.id, fallback: text), axis: .vertical)
                 .lineLimit(3...)
             case .linked(let source):
                 let status = project.state.notebookStatus(for: source)
@@ -121,6 +110,23 @@ struct NotebookView: View {
                 }
             }
         }
+    }
+
+    func proseBinding(for id: UUID, fallback: String) -> Binding<String> {
+        func currentText() -> String? {
+            guard case .prose(let text)? = project.state.notebook?.blocks.first(where: { $0.id == id })?.content
+            else { return nil }
+            return text
+        }
+        return Binding(
+            get: { currentText() ?? fallback },
+            set: { value in
+                guard currentText() != nil else { return }
+                edit("Edit Notebook Prose", coalesce: "notebook-\(id)") {
+                    try $0.setNotebookProse(id, text: value)
+                }
+            }
+        )
     }
 
     @ViewBuilder private func figurePreview(_ png: Data, title: String) -> some View {

@@ -20,6 +20,8 @@ public struct NotebookExportPacket {
         }
 
         let fm = FileManager.default
+        let destinationExists = EditError("That export folder already exists. Choose a new folder name.")
+        guard !fm.fileExists(atPath: destination.path) else { throw destinationExists }
         let staging = destination.deletingLastPathComponent().appendingPathComponent(
             ".davis-notebook-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: staging, withIntermediateDirectories: false)
@@ -30,7 +32,11 @@ public struct NotebookExportPacket {
             try fm.createDirectory(at: folder, withIntermediateDirectories: false)
             for (name, bytes) in assets { try bytes.write(to: folder.appendingPathComponent(name)) }
         }
-        try fm.moveItem(at: staging, to: destination)
+        do {
+            try fm.moveItem(at: staging, to: destination)
+        } catch let error as CocoaError where error.code == .fileWriteFileExists {
+            throw destinationExists
+        }
     }
 
     private static func isAssetCharacter(_ ascii: UInt8) -> Bool {

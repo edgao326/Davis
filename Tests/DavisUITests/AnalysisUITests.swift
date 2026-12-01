@@ -80,6 +80,42 @@ struct AnalysisUITests {
         }
     }
 
+    @Test func explicitFitRunsOnceWhileAutomaticUpdatesAreOff() throws {
+        let (project, workspace, table, range, _) = try makeGaussModel()
+        let draft = AnalysisDraft(name: "Linear fit", spec: .fit(FitSpec(input: range, model: .linear)))
+        let id = try #require(draft.commit(into: project, workspace: workspace))
+        let live = try #require(project.state.derivations[id])
+
+        draft.live = false
+        #expect(draft.commit(into: project, workspace: workspace) == id)
+        let paused = try #require(project.state.derivations[id])
+        #expect(project.state.analysisState(of: id) == .paused)
+        #expect(paused.runRevision == live.runRevision + 1)
+        #expect(paused.inputRevisions == live.inputRevisions)
+
+        let x = ReferenceData.D_gauss().x
+        try project.perform("Edit input") { state in
+            try state.setValues(table: table, column: 1, values: x.map { 1 + 2 * $0 })
+        }.get()
+        #expect(project.state.analysisState(of: id) == .stale)
+        #expect(project.state.derivations[id]?.result == paused.result)
+        let beforeRefit = project.state
+
+        #expect(draft.commit(into: project, workspace: workspace) == id)
+        let refit = try #require(project.state.derivations[id])
+        #expect(project.state.analysisState(of: id) == .paused)
+        #expect(refit.runRevision == paused.runRevision + 1)
+        #expect(refit.inputRevisions[range.y] != paused.inputRevisions[range.y])
+        let slope = try #require(refit.result?.parameters.first?.value)
+        #expect(abs(slope - 2) < 0.01)
+        let afterRefit = project.state
+
+        project.undo()
+        #expect(project.state == beforeRefit)
+        project.redo()
+        #expect(project.state == afterRefit)
+    }
+
     @Test func customFitParameterDetectionMatchesSpec() {
         let params = AnalysisDraft.detectParameters(in: "y0 + A*exp(-x/t)")
         #expect(params == ["y0", "A", "t"])

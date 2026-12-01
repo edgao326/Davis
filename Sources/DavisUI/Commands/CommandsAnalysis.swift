@@ -180,7 +180,9 @@ extension CommandDefinitions {
         }
 
         func source(in layer: Layer, from series: Series) -> FigureAnalysisSource? {
-            guard case .columns(let tid, let xid, let yid, _, let yErr, _) = series.source else { return nil }
+            guard case .columns(let tid, let xid, let yid, _, let yErr, _) = series.source,
+                ctx.state.tables[tid] != nil
+            else { return nil }
             let r = ctx.workspace.figureRanges[fid]
             let range = DataRange(
                 table: tid, x: xid, y: yid, yError: yErr, rows: series.rows, xMin: r?.minX, xMax: r?.maxX)

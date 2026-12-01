@@ -7,6 +7,8 @@ public struct PlotGalleryView: View {
     public let selectedColumns: [Int]
     public let onPick: (SeriesKind) -> Void
     let onDecayFit: (() -> Void)?
+    var diagnosticContext: CommandContext?
+    @State private var diagnosticDraft: DiagnosticPlotDraft?
 
     public init(
         table: DavisCore.Table?, selectedColumns: [Int], onDecayFit: (() -> Void)? = nil,
@@ -52,7 +54,39 @@ public struct PlotGalleryView: View {
     }
 
     public var body: some View {
+        if let context = diagnosticContext, diagnosticDraft != nil || table == nil {
+            VStack(alignment: .leading, spacing: DS.Space.m) {
+                if diagnosticDraft != nil, table != nil {
+                    Button("Back to Plot Gallery", systemImage: "chevron.left") { diagnosticDraft = nil }
+                }
+                if let binding = Binding($diagnosticDraft) {
+                    DiagnosticPlotMapping(draft: binding, state: context.state) {
+                        if DiagnosticPlotDraft.create($0, context: context) {
+                            context.workspace.plotGalleryPresented = false
+                        }
+                    }
+                }
+            }
+            .padding(DS.Space.l)
+            .frame(width: DS.Size.inspectorMax)
+            .background(DS.windowBackground)
+            .onAppear {
+                if diagnosticDraft == nil {
+                    diagnosticDraft = makeDiagnosticDraft(context)
+                }
+            }
+        } else {
+            gallery
+        }
+    }
+
+    private var gallery: some View {
         VStack(alignment: .leading, spacing: DS.Space.m) {
+            if let context = diagnosticContext {
+                Button("Statistical & Diagnostic Plots…", systemImage: "chart.xyaxis.line") {
+                    diagnosticDraft = makeDiagnosticDraft(context)
+                }
+            }
             if let onDecayFit {
                 Button(action: onDecayFit) {
                     Label(String(localized: "Scatter + Exponential Decay Fit"), systemImage: "waveform.path")
@@ -102,6 +136,11 @@ public struct PlotGalleryView: View {
         .padding(DS.Space.l)
         .frame(width: 300)
         .background(DS.windowBackground)
+    }
+
+    private func makeDiagnosticDraft(_ context: CommandContext) -> DiagnosticPlotDraft {
+        DiagnosticPlotDraft(table: table, selection: context.workspace.tableSelection,
+            fitIDs: DiagnosticPlotDraft.availableFits(in: context.state, for: context.activeItem))
     }
 
     private func canCreate(_ kind: SeriesKind) -> Bool {

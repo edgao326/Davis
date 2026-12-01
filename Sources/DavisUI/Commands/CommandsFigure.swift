@@ -65,10 +65,9 @@ extension CommandDefinitions {
             AppCommand(
                 id: "plot.gallery", title: "Plot Gallery…", menuPath: ["Plot"],
                 isEnabled: { ctx in
-                    guard let node = ctx.workspace.activeItem, case .table = node else {
-                        return needsTable
-                    }
-                    return .enabled
+                    if case .table = ctx.activeItem { return .enabled }
+                    return DiagnosticPlotDraft.availableFits(in: ctx.state, for: ctx.activeItem).isEmpty
+                        ? .disabled(String(localized: "Select a table or a figure with a fit.")) : .enabled
                 },
                 run: { ctx in
                     ctx.workspace.plotGalleryPresented.toggle()

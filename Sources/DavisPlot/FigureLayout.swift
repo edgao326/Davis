@@ -39,6 +39,7 @@ public enum FigureLayout {
     public static func compute(
         _ figure: Figure, data: DataProvider, theme: FigureTheme
     ) -> [LayerLayout] {
+        let data = DiagnosticDataProvider.prepare(data, for: figure)
         let pageSize = CGSize(width: figure.width, height: figure.height)
         let tickFontSize = figure.baseFontSize
         let titleFontSize = figure.baseFontSize + 1

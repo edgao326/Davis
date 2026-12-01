@@ -11,6 +11,7 @@ public enum SceneBuilder {
     public static func build(
         _ figure: Figure, data: DataProvider, theme: FigureTheme
     ) -> Scene {
+        let data = DiagnosticDataProvider.prepare(data, for: figure)
         let size = CGSize(width: figure.width, height: figure.height)
         var items: [SceneItem] = []
 

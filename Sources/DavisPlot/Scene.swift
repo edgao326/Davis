@@ -9,8 +9,25 @@ public protocol DataProvider {
 }
 
 extension ProjectState: DataProvider {
-    public func table(_ id: UUID) -> Table? { tables[id] }
+    public func table(_ id: UUID) -> Table? {
+        tables[id] ?? figures.values.lazy.compactMap(\.diagnosticSource)
+            .first { $0.tableID == id }?.resolveTable(in: self)
+    }
     public func matrix(_ id: UUID) -> Matrix? { matrices[id] }
+}
+
+struct DiagnosticDataProvider: DataProvider {
+    let id: UUID
+    let resolved: Table?
+    let base: DataProvider
+
+    static func prepare(_ data: DataProvider, for figure: Figure) -> DataProvider {
+        guard let source = figure.diagnosticSource, let state = data as? ProjectState else { return data }
+        return Self(id: source.tableID, resolved: source.resolveTable(in: state), base: data)
+    }
+
+    func table(_ id: UUID) -> Table? { id == self.id ? resolved : base.table(id) }
+    func matrix(_ id: UUID) -> Matrix? { base.matrix(id) }
 }
 
 /// Stroke appearance for a `SceneItem`.

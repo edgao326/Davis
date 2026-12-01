@@ -14,6 +14,11 @@ public struct BoxStatistics: Equatable {
     public var outliers: [Double]
 
     static func columns(for series: Series, data: DataProvider) -> [(position: Double, values: [Double])] {
+        if series.style.box.groupedByX == true {
+            let points = SeriesGeometry.extractXY(series, data: data).compactMap { $0 }
+            let groups = Dictionary(grouping: points, by: \.x)
+            return groups.keys.sorted().map { ($0, groups[$0, default: []].map(\.y)) }
+        }
         guard case .columns(let tid, _, let yid, _, _, let extra) = series.source,
             let table = data.table(tid)
         else { return [] }

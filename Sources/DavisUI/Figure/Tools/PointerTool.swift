@@ -78,6 +78,7 @@ public final class PointerTool: CanvasTool {
             if let layer = figure.layers.first(where: { $0.id == lid }),
                 let series = layer.series.first(where: { $0.id == sid }),
                 case .columns(let tid, let xid, let yid, _, _, _) = series.source,
+                ctx.projectState.tables[tid] != nil,
                 ctx.scene.layers.contains(where: { $0.layerID == lid })
             {
                 drag = .movePoint(

@@ -91,7 +91,7 @@ extension DerivationEngine {
             }
         }
 
-        private static func weightingSigma(
+        static func weightingSigma(
             _ state: ProjectState, _ s: FitSpec,
             _ data: CurveData,
             names: [UUID: String]
@@ -115,7 +115,7 @@ extension DerivationEngine {
             }
         }
 
-        private static func makeModel(_ spec: FitModelSpec)
+        static func makeModel(_ spec: FitModelSpec)
             throws -> (FitModel, [String], BuiltinModel?)
         {
             let builtin: BuiltinModel

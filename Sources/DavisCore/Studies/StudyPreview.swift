@@ -89,7 +89,7 @@ extension ProjectState {
     }
 }
 
-private struct StudyColumn {
+struct StudyColumn {
     var requirement: StudyRoleRequirement
     var column: Column
 
@@ -147,7 +147,7 @@ private func studyColumns(
     return (columns, issues)
 }
 
-private func resolveStudyRows(_ total: Int, scope: RowScope, columns: [StudyColumn]) -> StudyData {
+func resolveStudyRows(_ total: Int, scope: RowScope, columns: [StudyColumn]) -> StudyData {
     var data = StudyData(rows: [], counts: StudyCounts(total: total, used: 0))
     for column in columns {
         let role = column.requirement.role

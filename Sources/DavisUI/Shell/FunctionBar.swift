@@ -140,7 +140,7 @@ struct FunctionBar: ToolbarContent {
     }
 
     private var plotGallery: some View {
-        PlotGalleryView(
+        var gallery = PlotGalleryView(
             table: CommandDefinitions.activeTable(context).flatMap { context.state.tables[$0] },
             selectedColumns: context.workspace.tableSelection?.selectedColumnIndices ?? [],
             onDecayFit: CommandDefinitions.canPlotAndFitDecay(context) ? {
@@ -151,6 +151,8 @@ struct FunctionBar: ToolbarContent {
             context.workspace.plotGalleryPresented = false
             CommandDefinitions.createPlotFromActiveTable(kind: kind, context: context)
         }
+        gallery.diagnosticContext = context
+        return gallery
     }
 
     @ViewBuilder

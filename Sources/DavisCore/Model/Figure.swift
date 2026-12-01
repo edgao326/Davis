@@ -148,6 +148,7 @@ public struct HistogramOptions: Codable, Equatable {
 }
 
 public struct BoxOptions: Codable, Equatable {
+    public var groupedByX: Bool?
     public var boxRangeLow = 25.0
     public var boxRangeHigh = 75.0
     public var whiskerRangeLow = 5.0
@@ -374,6 +375,7 @@ public struct Figure: Codable, Equatable {
     public var layers: [Layer]
     public var alignPlotAreas = true
     public var plot3D: Plot3D?
+    public var diagnosticSource: DiagnosticFigureSource?
     public var revision: UInt64 = 0
 
     public init(id: UUID, name: String) {

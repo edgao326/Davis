@@ -62,7 +62,8 @@ extension CommandDefinitions {
         }
         guard let series = figure.layers.first(where: { $0.id == layerID })?
             .series.first(where: { $0.id == seriesID }),
-            case .columns = series.source
+            case .columns(let tid, _, _, _, _, _) = series.source,
+            tid != figure.diagnosticSource?.tableID
         else { return nil }
         return (layerID, seriesID)
     }

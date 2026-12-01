@@ -265,7 +265,10 @@ extension ProjectState {
                 case .function: return false
                 }
             }
-            if uses || figure.plot3D?.source.dependency == node { result.append(.figure(figure.id)) }
+            let diagnosticTable = figure.diagnosticSource?.request.sourceTable(in: self)
+            if uses || figure.plot3D?.source.dependency == node || diagnosticTable.map(NodeRef.table) == node {
+                result.append(.figure(figure.id))
+            }
         }
         for derivation in derivations.values {
             if let id = derivation.output.tableID, node == .table(id) {

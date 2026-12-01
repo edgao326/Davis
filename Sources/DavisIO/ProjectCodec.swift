@@ -32,7 +32,8 @@ public enum ProjectCodec {
                 return false
             }
         }
-        let requiresV2 = state.notebook != nil || hasNotebookTab || state.derivations.values.contains {
+        let hasDiagnosticFigure = state.figures.values.contains { $0.diagnosticSource != nil }
+        let requiresV2 = state.notebook != nil || hasNotebookTab || hasDiagnosticFigure || state.derivations.values.contains {
             if case .study = $0.spec { return true }
             return false
         }

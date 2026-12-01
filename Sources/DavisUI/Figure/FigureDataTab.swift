@@ -49,22 +49,26 @@ public struct FigureDataTab: View {
                             .controlSize(.small)
                         }
                         ForEach(layer.series, id: \.id) { series in
+                            let diagnostic = diagnosticSource(for: series, figure: figure)
                             VStack(alignment: .leading, spacing: DS.Space.xs) {
                                 HStack {
                                     Text(series.label)
                                         .font(DS.Fonts.body)
                                     Spacer()
-                                    if case .columns(let tid, _, _, _, _, _) = series.source {
+                                    if let tid = diagnostic?.request.sourceTable(in: project.state)
+                                        ?? regularSourceTable(for: series, diagnostic: diagnostic),
+                                        project.state.tables[tid] != nil
+                                    {
                                         Button(String(localized: "Show in Table")) {
                                             workspace.openInSplit(.table(tid), state: project.state)
                                         }
                                         .controlSize(.small)
                                     }
                                 }
-                                Text(sourceSummary(series.source))
+                                Text(diagnostic.map(diagnosticSummary) ?? sourceSummary(series.source))
                                     .font(DS.Fonts.status)
                                     .foregroundStyle(DS.secondaryLabel)
-                                if case .columns = series.source {
+                                if case .columns = series.source, diagnostic == nil {
                                     Button(String(localized: "Edit Data…")) {
                                         request = DataRequest(layerID: layer.id, series: series)
                                     }
@@ -99,7 +103,8 @@ public struct FigureDataTab: View {
                     request = DataRequest(layerID: layer.id, series: nil)
                 case .edit(let id, let layerID, let seriesID) where id == figureID:
                     if let series = figure.layers.first(where: { $0.id == layerID })?
-                        .series.first(where: { $0.id == seriesID })
+                        .series.first(where: { $0.id == seriesID }),
+                        diagnosticSource(for: series, figure: figure) == nil
                     {
                         request = DataRequest(layerID: layerID, series: series)
                     }
@@ -129,6 +134,28 @@ public struct FigureDataTab: View {
                     }
                 }
             }
+        }
+    }
+
+    private func diagnosticSource(for series: Series, figure: Figure) -> DiagnosticFigureSource? {
+        guard let source = figure.diagnosticSource,
+            case .columns(let tid, _, _, _, _, _) = series.source, tid == source.tableID
+        else { return nil }
+        return source
+    }
+
+    private func regularSourceTable(for series: Series, diagnostic: DiagnosticFigureSource?) -> UUID? {
+        guard diagnostic == nil, case .columns(let tid, _, _, _, _, _) = series.source else { return nil }
+        return tid
+    }
+
+    private func diagnosticSummary(_ source: DiagnosticFigureSource) -> String {
+        do {
+            let data = try source.request.resolve(in: project.state)
+            let table = source.request.sourceTable(in: project.state).flatMap { project.state.tables[$0]?.name }
+            return [table, "\(data.xTitle) → \(data.yTitle)"].compactMap { $0 }.joined(separator: ": ")
+        } catch {
+            return (error as? EditError)?.message ?? error.localizedDescription
         }
     }
 

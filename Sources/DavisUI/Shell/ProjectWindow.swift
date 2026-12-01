@@ -145,9 +145,7 @@ public struct ProjectWindow: View {
             geometry.size.width <= DS.Size.windowMinWidth
         } action: { compactFunctionBar = $0 }
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                FunctionBar(context: context, compact: compactFunctionBar)
-            }
+            FunctionBar(context: context, compact: compactFunctionBar)
         }
         .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
         .focusedSceneValue(\.commandContext, context)

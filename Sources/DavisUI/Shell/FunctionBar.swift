@@ -89,23 +89,33 @@ struct FunctionBarTask: Identifiable {
     }
 }
 
-struct FunctionBar: View {
+struct FunctionBar: ToolbarContent {
     let context: CommandContext
     let compact: Bool
 
     private var registry: CommandRegistry { .standard }
 
-    var body: some View {
+    var body: some ToolbarContent {
         let _ = context.project.revision
         let tasks = FunctionBarTask.tasks(in: registry)
-        HStack(spacing: DS.Space.s) {
+        ToolbarItemGroup(placement: .primaryAction) {
             ForEach(FunctionBarGroup.allCases) { group in
                 let items = tasks.filter { $0.group == group && (!compact || !$0.secondary) }
-                Menu(group.title) { menuItems(items) }
-                    .help(group.title)
+                if group == .plot {
+                    groupMenu(group, tasks: items)
+                        .popover(isPresented: Binding(
+                            get: { context.workspace.plotGalleryPresented },
+                            set: { context.workspace.plotGalleryPresented = $0 }
+                        )) { plotGallery }
+                } else {
+                    groupMenu(group, tasks: items)
+                }
             }
             if compact {
                 Menu(String(localized: "More")) {
+                    forWindowCommand("view.quickActions")
+                    forWindowCommand("view.showInspector")
+                    Divider()
                     ForEach(FunctionBarGroup.allCases) { group in
                         let items = tasks.filter { $0.group == group && $0.secondary }
                         if !items.isEmpty {
@@ -113,26 +123,32 @@ struct FunctionBar: View {
                         }
                     }
                 }
+                .fixedSize()
                 .help(String(localized: "More actions"))
+            } else {
+                action("view.quickActions", title: String(localized: "Quick Actions"), symbol: "magnifyingglass")
+                action("view.showInspector", title: String(localized: "Inspector"), symbol: "sidebar.right")
             }
-            action("view.quickActions", title: String(localized: "Quick Actions"), symbol: "magnifyingglass")
-            action("view.showInspector", title: String(localized: "Inspector"), symbol: "sidebar.right")
         }
-        .popover(isPresented: Binding(
-            get: { context.workspace.plotGalleryPresented },
-            set: { context.workspace.plotGalleryPresented = $0 }
-        )) {
-            PlotGalleryView(
-                table: CommandDefinitions.activeTable(context).flatMap { context.state.tables[$0] },
-                selectedColumns: context.workspace.tableSelection?.selectedColumnIndices ?? [],
-                onDecayFit: CommandDefinitions.canPlotAndFitDecay(context) ? {
-                    context.workspace.plotGalleryPresented = false
-                    CommandDefinitions.plotAndFitDecay(context)
-                } : nil
-            ) { kind in
+    }
+
+    private func groupMenu(_ group: FunctionBarGroup, tasks: [FunctionBarTask]) -> some View {
+        Menu(group.title) { menuItems(tasks) }
+            .fixedSize()
+            .help(group.title)
+    }
+
+    private var plotGallery: some View {
+        PlotGalleryView(
+            table: CommandDefinitions.activeTable(context).flatMap { context.state.tables[$0] },
+            selectedColumns: context.workspace.tableSelection?.selectedColumnIndices ?? [],
+            onDecayFit: CommandDefinitions.canPlotAndFitDecay(context) ? {
                 context.workspace.plotGalleryPresented = false
-                CommandDefinitions.createPlotFromActiveTable(kind: kind, context: context)
-            }
+                CommandDefinitions.plotAndFitDecay(context)
+            } : nil
+        ) { kind in
+            context.workspace.plotGalleryPresented = false
+            CommandDefinitions.createPlotFromActiveTable(kind: kind, context: context)
         }
     }
 
@@ -174,5 +190,12 @@ struct FunctionBar: View {
                 .labelStyle(.iconOnly)
         }
         .help(title)
+    }
+
+    @ViewBuilder
+    private func forWindowCommand(_ id: String) -> some View {
+        if let command = registry.command(id) {
+            taskButton(FunctionBarTask(.report, command.id))
+        }
     }
 }

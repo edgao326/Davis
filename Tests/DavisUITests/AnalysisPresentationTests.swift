@@ -24,7 +24,9 @@ import Testing
     draft.live = false
     #expect(draft.isDirty)
     workspace.inspectorVisible = false
-    workspace.open(second, state: project.state)
+    #expect(registry.command("view.nextTab")?.shortcutText == "⌃⇥")
+    #expect(CommandRegistry.run("view.nextTab", registry: registry, context: context))
+    #expect(workspace.activeItem == second)
     workspace.tableSelection = .rows([5, 6, 7], active: 7)
     #expect(CommandRegistry.run("view.showInspector", registry: registry, context: context))
     #expect(workspace.inspectorVisible)

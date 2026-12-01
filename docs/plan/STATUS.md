@@ -75,7 +75,7 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 
 | Piece | Scope | State |
 |---|---|---|
-| A | Function bar and workspace shell | not started |
+| A | Function bar and workspace shell | implemented |
 | B | Live-analysis and result contracts | not started |
 | C | Descriptive and inferential statistics | not started |
 | D | Fit diagnostics and signal workflow | not started |
@@ -84,6 +84,11 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 | G | Results notebook and portable export | not started |
 | H | Learning content and sample lab | not started |
 | I | Integrate and validate the student workflow | not started |
+
+Piece A adds the native workflow bar, figure-local tools, and the shared Analysis inspector
+with pinned inputs and inline draft replacement. The form registration seam is ready for
+later pieces without a dependency on B. Verified with the full test suite, light/dark shell
+snapshots (including the 960 × 600 content area), and native keyboard access to figure tools.
 
 ## Deviations
 

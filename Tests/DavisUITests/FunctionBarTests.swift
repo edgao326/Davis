@@ -8,6 +8,9 @@ import Testing
     let tasks = FunctionBarTask.tasks(in: registry)
     #expect(FunctionBarGroup.allCases.map(\.title) == ["Data", "Explore", "Analyze", "Plot", "Report"])
     #expect(Set(tasks.map(\.commandID)).count == tasks.count)
+    let primaryDataCommands = tasks.filter { $0.group == .data && !$0.secondary }.map(\.commandID)
+    #expect(primaryDataCommands.contains("edit.pastePreview"))
+    #expect(primaryDataCommands.contains("table.prepare"))
 
     let project = ProjectModel()
     let workspace = WorkspaceModel()

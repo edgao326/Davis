@@ -2,6 +2,10 @@ import AppKit
 import DavisCore
 
 extension CommandDefinitions {
+    static var preparationFunctionBarTasks: [FunctionBarTask] {
+        [.init(.data, "edit.pastePreview"), .init(.data, "table.prepare")]
+    }
+
     static func preparationCommands(
         into registry: CommandRegistry, clipboard: PastePreviewClipboard = .shared
     ) {

@@ -109,8 +109,7 @@ public enum SnapshotScenes {
         case "analysis-fft-filter": return (AnyView(analysisFFTFilterSnapshotView()), CGSize(width: 300, height: 620))
         case "results-fit-card": return (AnyView(resultsFitCardSnapshotView()), CGSize(width: 720, height: 220))
         default:
-            return functionBarScene(name) ?? preparationScene(name) ?? figureDetailScene(name)
-                ?? figureFitScene(name) ?? plot3DScene(name) ?? part4Scene(name)
+            return functionBarScene(name) ?? preparationScene(name) ?? figureDetailScene(name) ?? figureFitScene(name) ?? plot3DScene(name) ?? part4Scene(name)
         }
     }
 

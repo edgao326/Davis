@@ -25,7 +25,10 @@ extension DerivationEngine {
             }
             let real = indices.map { out.re[$0] }
             let imaginary = indices.map { out.im[$0] }
-            var amplitudes = zip(real, imaginary).map { hypot($0, $1) }
+            var amplitudes = zip(real, imaginary).map { re, im in
+                let squared = re * re + im * im
+                return squared.isNormal ? squared.squareRoot() : hypot(re, im)
+            }
             let phases = zip(real, imaginary).map { atan2($1, $0) * 180 / .pi }
             guard amplitudes.allSatisfy(\.isFinite) else {
                 throw EditError("The transformed signal exceeds the numeric range. Rescale the signal and try again.")

@@ -64,6 +64,17 @@ private func value(_ state: ProjectState, output: OutputTarget, column: Int, row
     #expect(state.tables[filterOutput.table]?.columns[1].values == .number([2, 2, 2, 2]))
 }
 
+@Test func fftAmplitudeStaysFiniteWhenSquaringWouldOverflow() throws {
+    var state = ProjectState()
+    let table = try state.addTable(name: "Signal", rows: 2, columns: 1)
+    try state.setValues(table: table, column: 0, values: [1e200, 1e200])
+    let column = try #require(state.tables[table]?.columns.first)
+    let id = try state.addDerivation(name: "FFT", spec: .fft(.init(table: table, real: column.id)))
+    DerivationEngine.update(&state)
+    let output = try #require(state.derivations[id]?.output)
+    #expect(value(state, output: output, column: 3, row: 0) == 2e200)
+}
+
 @Test func fftFilterRejectsCutoffsOutsideNyquistAndReversedBands() throws {
     var state = ProjectState()
     let table = try state.addTable(name: "Signal", rows: 4, columns: 2)

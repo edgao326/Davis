@@ -69,6 +69,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | Show Sidebar | View | ⌃⌘S |
 | Show Inspector | View | ⌥⌘I |
 | Show Panel | View | ⇧⌘Y |
+| Open Results | View | — |
 | Open in Split | View | ⌘\ |
 | Close Split | View | — |
 | Next Tab | View | ⌃⇥ |
@@ -173,6 +174,16 @@ Every menu command is also available from the command palette (**⌘K**).
 | Add Layer | Figure | — |
 | Add Time Stamp | Figure | — |
 | Arrange Layers 2 × 2 | Figure | — |
+| Select | Figure ▸ Tools | — |
+| Zoom | Figure ▸ Tools | — |
+| Pan | Figure ▸ Tools | — |
+| Data Reader | Figure ▸ Tools | — |
+| Range | Figure ▸ Tools | — |
+| Text | Figure ▸ Tools | — |
+| Line | Figure ▸ Tools | — |
+| Arrow | Figure ▸ Tools | — |
+| Add Series… | Figure | — |
+| Add Uncertainty… | Figure | — |
 | Add Linear Fit | Figure | — |
 
 To use a secondary scale, select a series and choose **Top** or **Right** under

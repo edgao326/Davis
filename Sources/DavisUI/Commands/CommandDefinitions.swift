@@ -7,6 +7,8 @@ import SwiftUI
 /// Matrix, Window, Help minus the later-part items). Menus, toolbar, context
 /// menus and the palette all read this registry (architecture §12).
 public enum CommandDefinitions {
+    static var featureFunctionBarTasks: [FunctionBarTask] { [] }
+
     /// Registers every command into `registry`.
     public static func registerAll(into registry: CommandRegistry) {
         fileCommands(into: registry)
@@ -16,6 +18,7 @@ public enum CommandDefinitions {
         matrixCommands(into: registry)
         matrixRowCommands(into: registry)
         plotAndFigureCommands(into: registry)
+        figureToolCommands(into: registry)
         analysisCommands(into: registry)
         statisticsCommands(into: registry)
         signalCommands(into: registry)

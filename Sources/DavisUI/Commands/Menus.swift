@@ -211,17 +211,3 @@ struct AuxCommands: Commands {
         CommandRegistry.standard.menuItems(menu).filter(include)
     }
 }
-
-struct StatisticsToolbarMenu: View {
-    let context: CommandContext
-
-    var body: some View {
-        Menu {
-            MenuSection(items: CommandRegistry.standard.menuItems("Statistics"), context: context)
-        } label: {
-            Label(String(localized: "Statistics"), systemImage: "chart.bar")
-                .labelStyle(.titleAndIcon)
-        }
-        .help(String(localized: "Summarize or compare numeric columns"))
-    }
-}

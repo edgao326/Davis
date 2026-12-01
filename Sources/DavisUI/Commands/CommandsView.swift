@@ -30,6 +30,14 @@ extension CommandDefinitions {
                 shortcutText: "⇧⌘Y",
                 isEnabled: { _ in .enabled },
                 run: { ctx in ctx.workspace.panelVisible.toggle() }))
+        r.register(AppCommand(
+            id: "view.results", title: String(localized: "Open Results"), menuPath: ["View"],
+            isEnabled: { _ in .enabled },
+            run: { ctx in
+                ctx.workspace.panelTab = "Results"
+                ctx.workspace.panelVisible = true
+            }
+        ))
         r.register(
             AppCommand(
                 id: "view.openInSplit", title: String(localized: "Open in Split"),

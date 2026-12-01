@@ -1,6 +1,11 @@
 import DavisCore
 import SwiftUI
 
+enum FigureSeriesDataRequest: Equatable {
+    case add(UUID)
+    case edit(UUID, UUID, UUID)
+}
+
 /// Figure inspector **Data** tab: series column bindings, Show in Table, Add Series (UI §8.4, part-3 M6).
 public struct FigureDataTab: View {
     private struct DataRequest: Identifiable {
@@ -88,7 +93,22 @@ public struct FigureDataTab: View {
                 }
                 .padding(DS.Space.m)
             }
+            .onChange(of: workspace.figureSeriesDataRequest, initial: true) { _, command in
+                switch command {
+                case .add(let id) where id == figureID:
+                    request = DataRequest(layerID: layer.id, series: nil)
+                case .edit(let id, let layerID, let seriesID) where id == figureID:
+                    if let series = figure.layers.first(where: { $0.id == layerID })?
+                        .series.first(where: { $0.id == seriesID })
+                    {
+                        request = DataRequest(layerID: layerID, series: series)
+                    }
+                default: return
+                }
+                workspace.figureSeriesDataRequest = nil
+            }
             .sheet(item: $request) { request in
+                let requestLayer = figure.layers.first(where: { $0.id == request.layerID }) ?? layer
                 let theme = figure.themeName.map { FigureTheme.named($0) } ?? .plain
                 if request.function {
                     let editing = request.series != nil
@@ -98,13 +118,13 @@ public struct FigureDataTab: View {
                         series: request.series
                     ) { label, source in
                         var series = request.series ?? PlotFactory.functionSeries(
-                            source, label: label, index: layer.series.count, theme: theme)
+                            source, label: label, index: requestLayer.series.count, theme: theme)
                         series.label = label
                         series.source = .function(source)
                         return save(series, request: request)
                     }
                 } else {
-                    SeriesDataPicker(tables: tables, editing: request.series, index: layer.series.count, theme: theme) {
+                    SeriesDataPicker(tables: tables, editing: request.series, index: requestLayer.series.count, theme: theme) {
                         _ = save($0, request: request)
                     }
                 }

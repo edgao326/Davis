@@ -10,6 +10,7 @@ public struct ProjectWindow: View {
     let paletteQuery: String
     @State var palettePresented = false
     @State var tutorialRunner: TutorialRunner?
+    @State private var compactFunctionBar = false
     @Environment(\.openWindow) private var openWindow
 
     public init(
@@ -140,7 +141,14 @@ public struct ProjectWindow: View {
         }
         .functionCurvePresentation(context)
         .background(WindowAccessor(document: document))
-        .toolbar { toolbar }
+        .onGeometryChange(for: Bool.self) { geometry in
+            geometry.size.width <= DS.Size.windowMinWidth
+        } action: { compactFunctionBar = $0 }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                FunctionBar(context: context, compact: compactFunctionBar)
+            }
+        }
         .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
         .focusedSceneValue(\.commandContext, context)
         .onAppear {
@@ -196,169 +204,6 @@ public struct ProjectWindow: View {
             context: context)
     }
 
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) { createMenu }
-        toolbarGroupSpacer
-        ToolbarItem(placement: .primaryAction) { projectActions.labelStyle(.iconOnly) }
-        toolbarGroupSpacer
-        if case .table = workspace.activeItem {
-            ToolbarItem(placement: .primaryAction) { StatisticsToolbarMenu(context: context) }
-        } else if case .figure(let id) = workspace.activeItem, project.state.figures[id]?.plot3D == nil {
-            ToolbarItem(placement: .primaryAction) { figureTools }
-            toolbarGroupSpacer
-        }
-        ToolbarItem(placement: .primaryAction) { exportMenu }
-        toolbarGroupSpacer
-        ToolbarItem(placement: .primaryAction) { windowActions.labelStyle(.iconOnly) }
-    }
-
-    @ToolbarContentBuilder private var toolbarGroupSpacer: some ToolbarContent {
-        if #available(macOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .primaryAction)
-        }
-    }
-
-    private var createMenu: some View {
-        Menu {
-            ForEach(
-                CommandRegistry.standard.menuItems("File")
-                    .filter { $0.submenus == ["New"] }, id: \.id
-            ) { command in
-                menuButton(command, title: command.paletteTitle)
-            }
-            if let command = CommandRegistry.standard.command("plot.gallery") {
-                menuButton(command, title: String(localized: "New Plot…"), symbol: "chart.xyaxis.line")
-            }
-        } label: {
-            Label(String(localized: "Create"), systemImage: "plus")
-        }
-        .help(String(localized: "Create a new project item"))
-    }
-
-    private var projectActions: some View {
-        HStack(spacing: DS.Space.s) {
-            Button {
-                run("file.importData")
-            } label: {
-                Label(String(localized: "Import"), systemImage: "arrow.down.document")
-            }
-            .help(String(localized: "Import Data…"))
-            Button {
-                workspace.plotGalleryPresented.toggle()
-            } label: {
-                Label(String(localized: "Plot"), systemImage: "chart.xyaxis.line")
-            }
-            .help(String(localized: "Plot…"))
-            .popover(
-                isPresented: Binding(
-                    get: { workspace.plotGalleryPresented },
-                    set: { workspace.plotGalleryPresented = $0 })
-            ) {
-                PlotGalleryView(
-                    table: activeTableForPlot,
-                    selectedColumns: workspace.tableSelection?.selectedColumnIndices ?? [],
-                    onDecayFit: CommandDefinitions.canPlotAndFitDecay(context) ? plotAndFitDecay : nil
-                ) { kind in
-                    workspace.plotGalleryPresented = false
-                    CommandDefinitions.createPlotFromActiveTable(kind: kind, context: context)
-                }
-            }
-            Menu {
-                MenuSection(items: CommandRegistry.standard.menuItems("Analysis"), context: context)
-            } label: {
-                Label(String(localized: "Analyze"), systemImage: "waveform.path")
-            }
-            .menuIndicator(.hidden)
-            .help(String(localized: "Open analysis tools for fitting and processing data"))
-            .disabled(activeFigureIs3D)
-        }
-    }
-
-    private var figureTools: some View {
-        Picker(
-            String(localized: "Tool"),
-            selection: Binding(
-                get: { workspace.activeTool },
-                set: { workspace.activeTool = $0 })
-        ) {
-            ForEach(CanvasToolKind.toolbarTools) { tool in
-                Label(tool.title, systemImage: tool.symbol)
-                    .help(tool.title)
-                    .tag(tool)
-            }
-        }
-        .pickerStyle(.segmented)
-        .labelStyle(.iconOnly)
-        .labelsHidden()
-        .help(String(localized: "Figure Tools"))
-    }
-
-    private var exportMenu: some View {
-        Menu {
-            ForEach(
-                CommandRegistry.standard.menuItems("File")
-                    .filter { $0.submenus == ["Export"] }, id: \.id
-            ) { command in
-                menuButton(command)
-            }
-        } label: {
-            Label(String(localized: "Export"), systemImage: "square.and.arrow.up")
-        }
-        .menuIndicator(.hidden)
-        .help(String(localized: "Export…"))
-    }
-
-    private var windowActions: some View {
-        HStack(spacing: DS.Space.s) {
-            Button {
-                palettePresented = true
-            } label: {
-                Label(String(localized: "Quick Actions"), systemImage: "magnifyingglass")
-            }
-            .help(String(localized: "Quick Actions…"))
-            Toggle(isOn: inspectorVisible) {
-                Label(String(localized: "Inspector"), systemImage: "sidebar.right")
-            }
-            .toggleStyle(.button)
-            .help(String(localized: "Show Inspector"))
-        }
-    }
-
-    private var activeFigureIs3D: Bool {
-        let _ = project.revision
-        guard case .figure(let id) = workspace.activeItem else { return false }
-        return project.state.figures[id]?.plot3D != nil
-    }
-
-    private func menuButton(_ command: AppCommand, title: String? = nil, symbol: String? = nil) -> some View {
-        let availability = command.isEnabled(context)
-        return Button {
-            run(command.id)
-        } label: {
-            Label(title ?? command.title, systemImage: symbol ?? command.symbol ?? "circle")
-        }
-        .disabled(!availability.isEnabled)
-        .help(disabledReason(availability) ?? title ?? command.title)
-    }
-
-    private var activeTableForPlot: DavisCore.Table? {
-        if case .table(let tid) = workspace.activeItem {
-            return project.state.tables[tid]
-        }
-        return project.state.tables.values.first
-    }
-
-    private func plotAndFitDecay() {
-        workspace.plotGalleryPresented = false
-        CommandDefinitions.plotAndFitDecay(context)
-    }
-
-    private func disabledReason(_ availability: CommandAvailability) -> String? {
-        if case .disabled(let reason) = availability, !reason.isEmpty {
-            return reason
-        }
-        return nil
-    }
 }
 
 private extension View {

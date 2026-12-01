@@ -78,6 +78,7 @@ public struct FigureEditorView: View {
 
     private var editor2D: some View {
         VStack(spacing: 0) {
+            figureTools
             if let fig = project.state.figures[figureID] {
                 FigureBreadcrumb(figure: fig, selection: selection) { ref in
                     workspace.figureSelection = ref
@@ -130,6 +131,46 @@ public struct FigureEditorView: View {
                 workspace.hint = canvasRef.activeTool.hint
                 canvasRef.needsDisplay = true
             }
+        }
+    }
+
+    private var figureTools: some View {
+        let binding = Binding<CanvasToolKind>(
+            get: { workspace.activeTool },
+            set: { tool in
+                workspace.focusFigure(figureID)
+                CommandRegistry.run(
+                    tool.commandID, registry: .standard,
+                    context: CommandContext(project: project, workspace: workspace, window: canvasRef?.window))
+            }
+        )
+        return HStack {
+            ViewThatFits(in: .horizontal) {
+                Picker(String(localized: "Figure Tools"), selection: binding) {
+                    toolOptions
+                }
+                .pickerStyle(.segmented)
+                .labelStyle(.iconOnly)
+                .labelsHidden()
+                .fixedSize()
+
+                Picker(String(localized: "Figure Tools"), selection: binding) { toolOptions }
+                    .labelsHidden()
+            }
+            .controlSize(.small)
+            .help(String(localized: "Figure Tools"))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, DS.Space.s)
+        .padding(.vertical, DS.Space.xs)
+        .background(DS.controlBackground)
+    }
+
+    private var toolOptions: some View {
+        ForEach(CanvasToolKind.toolbarTools) { tool in
+            Label(tool.title, systemImage: tool.symbol)
+                .help(tool.title)
+                .tag(tool)
         }
     }
 

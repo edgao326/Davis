@@ -68,6 +68,7 @@ public final class WorkspaceModel {
     public var analysisPreview: AnalysisPreviewData?
     /// Actions exposed by the focused figure editor (zoom, rescale).
     public var figureActions: FigureActions?
+    var figureSeriesDataRequest: FigureSeriesDataRequest?
     /// Cursor coordinates in data units when hovering a figure plot area.
     public var cursorCoords = ""
     /// Whether the Plot Gallery popover is open.

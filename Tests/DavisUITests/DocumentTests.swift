@@ -1,5 +1,8 @@
+import AppKit
 import DavisCore
+import DavisIO
 import Foundation
+import class SwiftUI.NSHostingController
 import Testing
 
 @testable import DavisUI
@@ -67,6 +70,34 @@ struct SelftestFlag {
     let document = DavisDocument()
     #expect(document.project.state.tables.count == 1)
     #expect(document.project.state.tables.values.first?.name == "Table1")
+}
+
+@MainActor
+@Test func loadedProjectWindowLaysOutWithChangingPanes() throws {
+    StandInEditors.register()
+    let url = try #require(SampleCatalog.packageURL(for: "matrix-contour"))
+    let decoded = try ProjectCodec.read(from: url)
+    var savedWorkspace = decoded.workspace
+    savedWorkspace.inspectorVisible = true
+    savedWorkspace.panelVisible = true
+    let document = DavisDocument(state: decoded.state, workspace: savedWorkspace)
+    let workspace = document.workspace
+    #expect(workspace.splitVisible)
+
+    let window = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: DS.Size.windowMinWidth, height: DS.Size.windowMinHeight),
+        styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+    let host = NSHostingController(rootView: ProjectWindow(document: document))
+    window.contentViewController = host
+    window.layoutIfNeeded()
+    host.view.layoutSubtreeIfNeeded()
+
+    let matrix = try #require(decoded.state.matrices.keys.first)
+    workspace.open(.matrix(matrix), state: document.project.state)
+    workspace.panelVisible = false
+    window.layoutIfNeeded()
+    host.view.layoutSubtreeIfNeeded()
+    #expect(workspace.activeItem == .matrix(matrix))
 }
 
 @Test func tabIndicatorsFollowTheSavedSnapshotRatherThanLaterEdits() throws {

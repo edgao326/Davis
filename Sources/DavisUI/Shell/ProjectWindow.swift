@@ -46,6 +46,7 @@ public struct ProjectWindow: View {
                     workspace: workspace, project: project,
                     onNew: { run("file.newTable") }
                 )
+                .projectSplitPane()
                 .navigationSplitViewColumnWidth(
                     min: DS.Size.sidebarMin, ideal: DS.Size.sidebar, max: DS.Size.sidebarMax)
             },
@@ -70,10 +71,13 @@ public struct ProjectWindow: View {
                     }
                     StatusBar(workspace: workspace, project: project)
                 }
+                .projectSplitPane()
             }
         )
+        .projectSplitPane()
         .inspector(isPresented: inspectorVisible) {
             InspectorHost(workspace: workspace, project: project)
+                .projectSplitPane()
                 .inspectorColumnWidth(
                     min: DS.Size.inspectorMin, ideal: DS.Size.inspector, max: DS.Size.inspectorMax)
         }
@@ -357,32 +361,9 @@ public struct ProjectWindow: View {
     }
 }
 
-/// Captures the `NSWindow` a view lives in so commands can act on it.
-struct WindowAccessor: NSViewRepresentable {
-    weak var document: DavisDocument?
-
-    final class Coordinator {
-        weak var window: NSWindow?
-        var observation: NSKeyValueObservation?
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> NSView {
-        NSView()
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {
-        let coordinator = context.coordinator
-        DispatchQueue.main.async {
-            guard let document, let window = view.window, coordinator.window !== window else { return }
-            coordinator.window = window
-            document.window = window
-            let nativeDocument = window.windowController?.document as? NSDocument
-            coordinator.observation = nativeDocument?.observe(\.fileModificationDate) { [weak document] _, _ in
-                DispatchQueue.main.async { document?.acknowledgeSave() }
-            }
-        }
+private extension View {
+    func projectSplitPane() -> some View {
+        frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 }
 

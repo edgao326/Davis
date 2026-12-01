@@ -23,7 +23,12 @@ struct AnalysisInputSummary: View {
                 }
                 Text(names.joined(separator: ", ")).font(DS.Fonts.status)
             }
-            if let rows = input.rows {
+            if let selection = input.selection {
+                LabeledRow(String(localized: "Rows")) {
+                    let count = input.selectedRows(selection, limit: table?.rowCount ?? 0).count
+                    Text("\(count) selected").font(DS.Fonts.status)
+                }
+            } else if let rows = input.rows {
                 LabeledRow(String(localized: "Rows")) {
                     Text("\(rows.lowerBound + 1)–\(rows.upperBound)").font(DS.Fonts.status)
                 }
@@ -80,7 +85,13 @@ extension WorkspaceModel {
         guard let first = columns.first else { return }
         let rows = input.rows.map { $0.clamped(to: 0..<table.rowCount) }
         let selection: GridSelection
-        if let rows, !rows.isEmpty, columns.rangeView.count == 1, let last = columns.last {
+        if let explicit = input.selection,
+            let firstRow = input.selectedRows(explicit, limit: table.rowCount).min()
+        {
+            selection = .rows(input.selectedRows(explicit, limit: table.rowCount), active: firstRow)
+        } else if let rows, !rows.isEmpty, input.selection == nil, columns.rangeView.count == 1,
+            let last = columns.last
+        {
             selection = .cells(
                 anchor: GridPoint(row: rows.lowerBound, column: first),
                 active: GridPoint(row: rows.upperBound - 1, column: last)
@@ -89,6 +100,13 @@ extension WorkspaceModel {
             selection = .columns(Set(columns), active: first)
         }
         analysisSourceSelection = TableAnalysisSourceSelection(table: input.table, selection: selection)
+    }
+}
+
+private extension AnalysisInputReference {
+    func selectedRows(_ selection: RowSet, limit: Int) -> Set<Int> {
+        let bounds = rows?.clamped(to: 0..<limit) ?? 0..<limit
+        return Set(selection.ranges.flatMap { $0.clamped(to: bounds) })
     }
 }
 

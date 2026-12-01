@@ -8,7 +8,7 @@ import SwiftUI
 /// menus and the palette all read this registry (architecture §12).
 public enum CommandDefinitions {
     static var featureFunctionBarTasks: [FunctionBarTask] { [] }
-    static var featureAnalysisForms: [AnalysisFormRegistration] { [] }
+    static var featureAnalysisForms: [AnalysisFormRegistration] { [StudyMethodForm.registration] }
 
     /// Registers every command into `registry`.
     public static func registerAll(into registry: CommandRegistry) {

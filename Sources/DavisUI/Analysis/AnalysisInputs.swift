@@ -5,6 +5,7 @@ struct AnalysisInputReference {
     let table: UUID
     let columns: [UUID]
     var rows: Range<Int>?
+    var selection: RowSet?
 
     init?(spec: DerivationSpec) {
         if let input = spec.analysisDataRange {
@@ -14,6 +15,10 @@ struct AnalysisInputReference {
         switch spec {
         case .statistics(let s): self.init(table: s.table, columns: s.columns, rows: s.rows)
         case .frequencyCount(let s): self.init(table: s.table, columns: [s.column])
+        case .study(let s):
+            self.init(
+                table: s.input.table, columns: StudyRole.allCases.compactMap { s.input.roles[$0] },
+                rows: s.input.scope.rows, selection: s.input.scope.selection)
         case .fft(let s): self.init(table: s.table, columns: [s.x, s.real, s.imaginary].compactMap { $0 })
         case .correlate(let s): self.init(table: s.table, columns: [s.x, s.y].compactMap { $0 })
         case .convolve(let s): self.init(table: s.table, columns: [s.signal, s.response])
@@ -21,10 +26,11 @@ struct AnalysisInputReference {
         }
     }
 
-    private init(table: UUID, columns: [UUID], rows: Range<Int>? = nil) {
+    private init(table: UUID, columns: [UUID], rows: Range<Int>? = nil, selection: RowSet? = nil) {
         self.table = table
         self.columns = columns
         self.rows = rows
+        self.selection = selection
     }
 }
 

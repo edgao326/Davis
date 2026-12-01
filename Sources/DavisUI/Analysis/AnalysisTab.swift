@@ -155,6 +155,7 @@ public struct AnalysisTab: View {
 
     private func middleTitle(for spec: DerivationSpec) -> String {
         if case .fit = spec { return String(localized: "Model") }
+        if case .study = spec { return String(localized: "Method") }
         return String(localized: "Parameters")
     }
 
@@ -169,6 +170,14 @@ public struct AnalysisTab: View {
 
     @ViewBuilder
     private func outputBlock(_ draft: AnalysisDraft) -> some View {
+        if case .study = draft.spec {
+            EmptyView()
+        } else {
+            tableOutputBlock(draft)
+        }
+    }
+
+    private func tableOutputBlock(_ draft: AnalysisDraft) -> some View {
         FigureInspectorGroup(title: String(localized: "Output")) {
             if case .fit(let fit) = draft.spec {
                 let isUniform: Bool = {
@@ -251,7 +260,7 @@ public struct AnalysisTab: View {
                         resultValues(previous, heading: String(localized: "Previous result"))
                     }
                 } else {
-                    resultValues(stored.result, heading: stored.live ? String(localized: "Live") : String(localized: "Paused"))
+                    resultValues(stored.result, heading: project.state.analysisState(of: stored.id)?.label ?? "")
                 }
             }
         }
@@ -260,7 +269,9 @@ public struct AnalysisTab: View {
     private func resultValues(_ result: AnalysisResult?, heading: String) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.xs) {
             Text(heading).font(DS.Fonts.section)
-            if let result {
+            if let study = result?.study {
+                StudyResultSummary(result: study)
+            } else if let result {
                 let stats = result.statistics.sorted { $0.key < $1.key }.map {
                     "\($0.key) \(String(format: "%.5g", $0.value).replacingOccurrences(of: "-", with: "\u{2212}"))"
                 }
@@ -274,15 +285,16 @@ public struct AnalysisTab: View {
         }
     }
 
-
     private func footerBlock(_ draft: AnalysisDraft) -> some View {
-        VStack(alignment: .leading, spacing: DS.Space.s) {
+        let frozen = draft.derivationID.flatMap { project.state.derivations[$0]?.frozen } == true
+        return VStack(alignment: .leading, spacing: DS.Space.s) {
             Toggle(
                 String(localized: "Update when data changes"),
                 isOn: Binding(
                     get: { draft.live },
                     set: { draft.live = $0 }))
                 .controlSize(.small)
+                .disabled(frozen)
 
             HStack {
                 Spacer()
@@ -300,7 +312,7 @@ public struct AnalysisTab: View {
                 }
                 .controlSize(.small)
                 .buttonStyle(.borderedProminent)
-                .disabled(workspace.analysisPreview?.errorMessage != nil || workspace.pendingAnalysisChange != nil)
+                .disabled(frozen || workspace.analysisPreview?.errorMessage != nil || workspace.pendingAnalysisChange != nil)
             }
         }
         .padding(DS.Space.m)

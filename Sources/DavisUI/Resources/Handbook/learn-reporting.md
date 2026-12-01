@@ -26,6 +26,8 @@ A conclusion is supported when a reader can see what you measured, how you analy
 
 ## Results stay linked
 
-A result in Davis is live: change a value in the table and it updates. When the numbers in your report are final, freeze the result so it no longer changes. Export with [Report ▸ Export Results…](davis://command/file.exportResults); the file carries the method, settings and counts with the numbers.
+A result in Davis is live: change a value in the table and it updates. When the numbers in your report are final, freeze the result so it no longer changes. Export with **Report ▸ Export Results…**; the file carries the method, settings and counts with the numbers.
+
+[Report ▸ Export Results…](davis://command/file.exportResults)
 
 See [Estimates and uncertainty](learn-uncertainty).

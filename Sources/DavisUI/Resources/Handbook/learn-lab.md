@@ -6,7 +6,9 @@ keywords: lab, tutorial, workflow, student, IB, internal assessment, report, coo
 
 The function bar along the top of the window follows the order of a lab: **Data**, **Explore**, **Analyze**, **Plot**, **Report**. Work from left to right and every result stays linked to the table it came from.
 
-[Start the tutorial](davis://tutorial/lab-report) or [open the finished lab](davis://sample/cooling-lab) to compare with your own.
+Start the tutorial, or open the finished lab to compare with your own.
+
+[Start the tutorial](davis://tutorial/lab-report) [Open the finished lab](davis://sample/cooling-lab)
 
 ## The experiment
 
@@ -14,7 +16,9 @@ A beaker of hot water cools for ten minutes and its temperature is read every 30
 
 ## 1. Bring the data in
 
-Choose [Data ▸ Import…](davis://command/file.importData) and open `cooling-lab.csv`. The preview shows the separator, the column types and the first rows before anything is added. You can also copy cells from a spreadsheet and choose [Data ▸ Paste with Preview…](davis://command/edit.pastePreview). See [Importing data](tables-importing).
+Choose **Data ▸ Import…** and open `cooling-lab.csv`. The preview shows the separator, the column types and the first rows before anything is added. You can also copy cells from a spreadsheet and choose **Data ▸ Paste with Preview…**. See [Importing data](tables-importing).
+
+[Data ▸ Import…](davis://command/file.importData) [Data ▸ Paste with Preview…](davis://command/edit.pastePreview)
 
 ## 2. Check units, types and roles
 
@@ -22,7 +26,9 @@ In the preview each column shows its detected type and a Unit field. Keep the un
 
 ## 3. Look before you analyse
 
-Select a column and choose [Explore ▸ Summarize](davis://command/table.statisticsColumns). It reports how many values were used and how many are missing. An empty cell or `NA` is missing: Davis leaves it out and says so. See [Missing and excluded data](learn-missing-data).
+Select a column and choose **Explore ▸ Summarize**. It reports how many values were used and how many are missing. An empty cell or `NA` is missing: Davis leaves it out and says so. See [Missing and excluded data](learn-missing-data).
+
+[Explore ▸ Summarize](davis://command/table.statisticsColumns)
 
 ## 4. Choose the analysis from the question
 
@@ -30,15 +36,21 @@ Pick the question you are asking, not the test you have heard of. A trend over t
 
 ## 5. Make the figure
 
-Choose [Plot ▸ Create Graph…](davis://command/plot.gallery). Use a scatter plot for separate readings, with error bars from the uncertainty column. See [Making a figure](figures-making).
+Choose **Plot ▸ Create Graph…**. Use a scatter plot for separate readings, with error bars from the uncertainty column. See [Making a figure](figures-making).
+
+[Plot ▸ Create Graph…](davis://command/plot.gallery)
 
 ## 6. Fit and check
 
-Choose [Analyze ▸ Fit a Relationship…](davis://command/analysis.fit.wizard), pick the model the physics predicts, and weight it by the uncertainty. Read each parameter with its standard error, then the residuals. See [Checking a fit](learn-fit-checks).
+Choose **Analyze ▸ Fit a Relationship…**, pick the model the physics predicts, and weight it by the uncertainty. Read each parameter with its standard error, then the residuals. See [Checking a fit](learn-fit-checks).
+
+[Analyze ▸ Fit a Relationship…](davis://command/analysis.fit.wizard)
 
 ## 7. Write and export the report
 
-Write the conclusion with the numbers, their uncertainties and the counts. Export with [Report ▸ Export Results…](davis://command/file.exportResults) so the method and settings travel with the numbers. See [Writing a supported conclusion](learn-reporting).
+Write the conclusion with the numbers, their uncertainties and the counts. Export with **Report ▸ Export Results…** so the method and settings travel with the numbers. See [Writing a supported conclusion](learn-reporting).
+
+[Report ▸ Export Results…](davis://command/file.exportResults)
 
 ## Try it on new data
 

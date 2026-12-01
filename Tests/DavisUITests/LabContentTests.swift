@@ -53,4 +53,15 @@ struct LabContentTests {
         #expect(TutorialSummaries.all.contains { $0.id == tutorial.id && $0.minutes == tutorial.minutes })
         #expect(SampleCatalog.entry(id: "cooling-lab") != nil)
     }
+
+    @Test func actionLinksSitOnTheirOwnLineSoProseStaysReadable() throws {
+        let link = try Regex(#"\[[^\]]+\]\(davis://[^)]+\)"#)
+        for doc in HandbookIndex().orderedPages where doc.id.hasPrefix("learn-") {
+            for line in doc.rawMarkdown.split(separator: "\n") where line.contains("davis://") {
+                let rest = String(line).replacing(link, with: "")
+                let onlyLinks = rest.allSatisfy(\.isWhitespace)
+                #expect(onlyLinks, "Inline action link on \(doc.id): \(line)")
+            }
+        }
+    }
 }

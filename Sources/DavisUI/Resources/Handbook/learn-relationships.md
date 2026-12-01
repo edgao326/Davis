@@ -10,7 +10,9 @@ Plot the two measurements as a scatter plot before computing anything. A curve, 
 
 ## Correlation
 
-[Pearson's r](davis://command/statistics.pearson) measures how closely points follow a straight line, from −1 to 1. Spearman's ρ measures how closely they follow a ranking, so it also suits curved but steadily rising data. Both come with a confidence interval; quote it.
+**Pearson's r** measures how closely points follow a straight line, from −1 to 1. Spearman's ρ measures how closely they follow a ranking, so it also suits curved but steadily rising data. Both come with a confidence interval; quote it.
+
+[Statistics ▸ Pearson Correlation](davis://command/statistics.pearson)
 
 ## Association is not causation
 

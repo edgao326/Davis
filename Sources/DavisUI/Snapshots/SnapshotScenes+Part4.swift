@@ -28,6 +28,11 @@ extension SnapshotScenes {
                 AnyView(HandbookWindow(initialPageID: "analysis-fit-builtin")),
                 CGSize(width: HandbookWindow.width, height: HandbookWindow.height)
             )
+        case "handbook-learn":
+            return (
+                AnyView(HandbookWindow(initialPageID: "learn-lab")),
+                CGSize(width: HandbookWindow.width, height: HandbookWindow.height)
+            )
         case "handbook-search":
             return (
                 AnyView(HandbookWindow(initialPageID: "analysis-fit-builtin", initialSearch: "gauss")),

@@ -84,13 +84,19 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 | E | Data preparation | implemented: file/clipboard preview and undoable masks in the function bar’s Data menu |
 | F | Statistical and diagnostic plots | implemented: grouped box, normal Q–Q and residual mappings with live figure sources |
 | G | Results notebook and portable export | implemented: linked and frozen blocks, source navigation, and Markdown with PNG assets |
-| H | Learning content and sample lab | not started |
+| H | Learning content and sample lab | done |
 | I | Integrate and validate the student workflow | not started |
 
 Piece A adds the native workflow bar, figure-local tools, and the shared Analysis inspector
 with pinned inputs and inline draft replacement. The form registration seam is ready for
 later pieces without a dependency on B. Verified with the full test suite, light/dark shell
 snapshots (including the 960 × 600 content area), and native keyboard access to figure tools.
+
+Piece H adds the Cooling Lab sample, four lab CSVs (two pilots for an unseen-data run), the
+tutorial "From measurements to a report" with a `columnHasRole` check, and a Learn handbook
+section on choosing an analysis, uncertainty, missing data, fit checks, relationships and
+reporting, with `study.*` help topics for the inspector. Wording follows the plan's menu names;
+recheck it when C, D and G land. No student trial has been run.
 
 ## Deviations
 

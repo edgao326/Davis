@@ -86,7 +86,7 @@ One JSON file per tutorial in `Resources/Tutorials/`:
 `perform` names a function in `TutorialActions.swift` that runs commands. Checks are pure
 functions of the project and workspace state and are unit-tested.
 
-### 3.3 The six tutorials
+### 3.3 The tutorials
 
 **1 · Your first plot** — 5 min, empty project (the handbook's first tutorial, same numbers).
 
@@ -149,9 +149,24 @@ functions of the project and workspace state and are unit-tested.
 | 3 | The page on screen is exactly what will be saved. Zoom with ⌘+ to check small text. | `manual` |
 | 4 | Choose File ▸ Export ▸ Figure…, PDF. Text stays text and lines stay sharp at any size. | `figureExported` |
 
+**7 · From measurements to a report** — 15 min, empty project; imports `cooling-lab.csv`. Davis 2.0
+lab (plan piece H). Every step's detail starts with a short "Why?" at the point of choice.
+
+| Step | Instruction | Check |
+|---|---|---|
+| 1 | Data ▸ Import… `cooling-lab.csv`; check the preview (three number columns, 21 rows). | `tableImported` |
+| 2 | Headers carry units; set dT (°C) to the Y Error role. | `columnHasRole(yError)` |
+| 3 | Explore ▸ Summarize on Temperature: 20 values, 1 missing (330 s). | `manual` |
+| 4 | Plot ▸ Create Graph… ▸ Scatter; dT draws error bars. | `seriesHasErrorBars` |
+| 5 | Axis titles read Time (s) and Temperature (°C). | `axisTitlesSet` |
+| 6 | Analyze ▸ Fit a Relationship…, Exponential decay, weighted by the Y error column. | `fitUsesWeighting` |
+| 7 | Read y0 and τ with their standard errors, then the residuals. | `manual` |
+| 8 | Write the conclusion in a note: numbers, uncertainties, counts, residual check. | `itemExists(note)` |
+| 9 | Report ▸ Export Results…; repeat on `pilot-spring.csv`. | `manual` |
+
 ## 4. Samples
 
-Ten sample projects, bundled as `.davis` packages in `Resources/Samples/`. They are **generated**
+Eleven sample projects, bundled as `.davis` packages in `Resources/Samples/`. They are **generated**
 by `DavisTool make-samples` from the definitions below, using the app's own model and plot
 engine — so they always match the current file format, their thumbnails are real, and "every
 sample opens, recomputes and renders" is an automated test. Random data comes from the
@@ -170,6 +185,7 @@ same on every machine and match `reference/numerics/numeric-goldens.json`.
 | 8 | `statistics` · Statistics | Statistics | A = 10 + 2·N (seed 31), B = 12 + 2.5·N (seed 32), C = 9 + 1.5·N (seed 33), 60 values each | Table; box plot of A, B, C; histogram of A; column-statistics table |
 | 9 | `matrix-contour` · Matrix and Contour | Matrix | 60 × 60, x and y in −3…3, formula `exp(-((x-1)^2+(y-1)^2)) + 0.6*exp(-((x+1)^2+(y+0.5)^2)/0.5)` | Matrix; heatmap figure; contour figure with 8 levels |
 | 10 | `time-series` · Time Series | Dates | 365 daily values for 2025: `10 + 8*sin(2*pi*(d-110)/365) + 2·N` (seed 41), d = day of year | Table date, temperature; line figure with a date axis; 15-point moving average |
+| 11 | `cooling-lab` · Cooling Lab | Lab | Cooling: `22 + 58·exp(−t/400) + 0.4·N` (seed 121), t = 0…600 s every 30 s, rounded to 0.1 °C, 330 s missing, dT = 0.5. Cups: Insulated `18 + 1.5·N` (seed 122), Plain `27 + 2·N` (seed 123), 8 trials each, Plain trial 6 missing | Tables Cooling curve and Cup trials with units in the names; scatter with error bars; live exponential-decay fit weighted by dT, with residuals |
 
 Every sample also contains a note, **About this sample**: three short paragraphs — what it shows,
 how it was made (the menu paths), and two things to try. The note is the first tab when the
@@ -180,7 +196,10 @@ tables (`make-samples` writes both variants).
 
 **Sample data files** in `Resources/SampleData/` for import practice: `decay.csv` (comma, header),
 `decay-european.csv` (semicolon, decimal comma), `spectrum.tsv` (tab), `groups.csv` (three
-columns, some missing values written as `NA`).
+columns, some missing values written as `NA`). The lab adds `cooling-lab.csv` and
+`cup-trials.csv` (the Cooling Lab tables, missing cells left empty) and two unseen-data pilots:
+`pilot-spring.csv` (mass, extension, uncertainty; seed 124) and `pilot-reaction.csv` (reaction
+times by hand, one `NA`; seeds 125, 126).
 
 ## 5. Help in place
 
@@ -246,6 +265,7 @@ which part of the legacy handbook covers the same ground — use it as a checkli
 | Section | Pages | Legacy source for topics |
 |---|---|---|
 | Start | Welcome to Davis · The window at a glance · Projects, tables, figures | `introduction.tex` |
+| Learn | From measurements to a report · Choosing an analysis · Estimates and uncertainty · Missing and excluded data · Checking a fit · Relationships and causes · Writing a supported conclusion | New for Davis 2.0; `HelpTopics` maps `study.*`, `result.*`, `fit.*`, `data.missing` and `report.*` here |
 | Tables | Entering data · Importing a file · Columns: types, roles, formats · Formulas · Sorting, normalizing, filling, masking · Statistics | `introduction.tex` (Tables), `reference.tex` (Table menu) |
 | Figures | Making a figure · Plot types · Plotting a function · Axes and scales · Styling a series · Several layers · Text, lines, legend · Size and themes · Exporting and printing | `using.tex` |
 | Matrices | Working with a matrix · Heatmaps and contours | `introduction.tex` (Matrix), `reference.tex` |

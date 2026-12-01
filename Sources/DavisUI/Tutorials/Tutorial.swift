@@ -37,6 +37,7 @@ public enum TutorialCatalog {
     public static let orderedIDs = [
         "first-plot", "import-data", "plot-function",
         "fit-curve", "clean-signal", "export-publication",
+        "lab-report",
     ]
 
     public static let all: [Tutorial] = orderedIDs.compactMap { load(id: $0) }

@@ -6,7 +6,7 @@ import Foundation
 /// "Do It for Me" actions for tutorial steps. Every action wraps its model edits
 /// in a single `project.perform(stepTitle)` so Cmd+Z undoes the step cleanly.
 public enum TutorialActions {
-    public static let knownActions: Set<String> = [
+    public static let knownActions: Set<String> = Set([
         "createTable",
         "enterS01Data",
         "plotScatter",
@@ -28,7 +28,7 @@ public enum TutorialActions {
         "runSavitzkyGolay",
         "setSingleColumnSize",
         "setBoxedTheme",
-    ]
+    ]).union(labActions)
 
     @discardableResult
     public static func perform(
@@ -248,7 +248,7 @@ public enum TutorialActions {
             return true
 
         default:
-            return false
+            return performLab(name, stepTitle: stepTitle, project: project, workspace: workspace, events: &events)
         }
     }
 

@@ -20,7 +20,7 @@ public enum SnapshotScenes {
         "results-fit-card",
         "welcome-samples", "welcome-samples-wrapping", "welcome-learn",
         "guide-bar", "guide-bar-details",
-        "handbook-page", "handbook-search",
+        "handbook-page", "handbook-search", "handbook-learn",
         "console", "script-editor", "console-no-python",
         "import-image", "find-replace",
         "3d-function", "3d-matrix", "3d-scatter", "3d-line", "3d-bars",

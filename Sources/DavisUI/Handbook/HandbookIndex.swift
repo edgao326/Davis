@@ -22,6 +22,12 @@ public final class HandbookIndex {
             id: "start", title: "Start",
             pageIDs: ["start-welcome", "start-window", "start-projects"]),
         HandbookSection(
+            id: "learn", title: "Learn",
+            pageIDs: [
+                "learn-lab", "learn-choosing", "learn-uncertainty", "learn-missing-data",
+                "learn-fit-checks", "learn-relationships", "learn-reporting",
+            ]),
+        HandbookSection(
             id: "tables", title: "Tables",
             pageIDs: [
                 "tables-entering", "tables-importing", "tables-columns",

@@ -32,6 +32,7 @@ public enum TutorialChecker {
         "analysisExists",
         "fitUsesWeighting",
         "figureSizeIs",
+        "columnHasRole",
     ]
 
     public static func evaluate(
@@ -151,6 +152,12 @@ public enum TutorialChecker {
                     return true
                 }
                 return false
+            }
+
+        case "columnHasRole":
+            guard let raw = spec.arg, let role = ColumnRole(rawValue: raw) else { return false }
+            return state.tables.values.contains { table in
+                table.columns.contains { $0.role == role }
             }
 
         case "figureSizeIs":

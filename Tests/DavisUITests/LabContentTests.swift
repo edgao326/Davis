@@ -1,0 +1,56 @@
+import DavisCore
+import DavisIO
+import Foundation
+import Testing
+
+@testable import DavisUI
+
+@Suite("LabContentTests")
+struct LabContentTests {
+    @Test func labDataFilesResolveAndImportWithTheirMissingCounts() throws {
+        let expected: [String: (columns: Int, rows: Int, missing: Int)] = [
+            "cooling-lab.csv": (3, 21, 1),
+            "cup-trials.csv": (2, 16, 1),
+            "pilot-spring.csv": (3, 10, 0),
+            "pilot-reaction.csv": (2, 20, 1),
+        ]
+        #expect(Set(expected.keys) == Set(SampleBuilder.labDataFiles))
+        for (name, shape) in expected {
+            let url = try #require(SampleCatalog.sampleDataURL(named: name), Comment(rawValue: name))
+            let raw = try Data(contentsOf: url)
+            let imported = try TextImporter.read(raw, options: TextImporter.detect(raw))
+            #expect(imported.columns.count == shape.columns, Comment(rawValue: name))
+            #expect(imported.rowCount == shape.rows, Comment(rawValue: name))
+            let missing = imported.columns.reduce(0) { total, column in
+                guard case .number(let values) = column.column.values else { return total }
+                return total + values.filter(\.isNaN).count
+            }
+            #expect(missing == shape.missing, Comment(rawValue: name))
+            for column in imported.columns {
+                if case .number = column.column.values {
+                    #expect(column.column.name.contains("("), Comment(rawValue: "\(name): unit in \(column.column.name)"))
+                }
+            }
+        }
+    }
+
+    @Test func everyStudyQuestionHasATeachingTopic() {
+        for question in StudyQuestion.allCases {
+            let target = HelpTopics.resolve("study.\(question.rawValue)")
+            #expect(target != nil, Comment(rawValue: question.rawValue))
+            if let target, let anchor = target.anchor {
+                let page = HandbookIndex.shared.page(id: target.pageID)
+                #expect(page?.headings.contains { $0.anchor == anchor } == true, Comment(rawValue: anchor))
+            }
+        }
+    }
+
+    @Test func labTutorialStartsEmptyAndEndsInAReport() throws {
+        let tutorial = try #require(TutorialCatalog.all.first { $0.id == "lab-report" })
+        #expect(tutorial.startSample == nil)
+        #expect(tutorial.steps.allSatisfy { $0.detail.hasPrefix("Why?") })
+        #expect(tutorial.steps.contains { $0.check.kind == "columnHasRole" })
+        #expect(TutorialSummaries.all.contains { $0.id == tutorial.id && $0.minutes == tutorial.minutes })
+        #expect(SampleCatalog.entry(id: "cooling-lab") != nil)
+    }
+}

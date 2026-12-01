@@ -26,6 +26,7 @@ Every menu command is also available from the command palette (**⌘K**).
 | Statistics | File ▸ Open Sample | — |
 | Matrix and Contour | File ▸ Open Sample | — |
 | Time Series | File ▸ Open Sample | — |
+| Cooling Lab | File ▸ Open Sample | — |
 | No Recent Projects | File ▸ Open Recent | — |
 | Close Tab | File | ⌘W |
 | Close Project | File | ⇧⌘W |
@@ -263,3 +264,4 @@ To use a secondary scale, select a series and choose **Top** or **Right** under
 | Fit a curve | Help ▸ Tutorials | — |
 | Clean a noisy signal | Help ▸ Tutorials | — |
 | Export for publication | Help ▸ Tutorials | — |
+| From measurements to a report | Help ▸ Tutorials | — |

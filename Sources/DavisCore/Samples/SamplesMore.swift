@@ -168,7 +168,7 @@ extension SampleBuilder {
         return (state, splitWorkspace(noteID: nid, figureID: fid), 110)
     }
 
-    /// Generates the four deterministic sample data files for `Resources/SampleData/`.
+    /// Generates the deterministic sample data files for `Resources/SampleData/`.
     public static func sampleDataFiles() -> [String: Data] {
         let decay = ReferenceData.D_exp()
         var decayCSV = "t,signal\n"
@@ -197,11 +197,12 @@ extension SampleBuilder {
             groupsCSV += "\(a),\(b),\(c)\n"
         }
 
-        return [
+        let files: [String: Data] = [
             "decay.csv": Data(decayCSV.utf8),
             "decay-european.csv": Data(decayEuro.utf8),
             "spectrum.tsv": Data(specTSV.utf8),
             "groups.csv": Data(groupsCSV.utf8),
         ]
+        return files.merging(labSampleDataFiles()) { first, _ in first }
     }
 }

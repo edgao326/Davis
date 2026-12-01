@@ -52,6 +52,10 @@ public enum SampleBuilder {
         .init(
             id: "time-series", title: "Time Series", tag: "Dates",
             summary: "Daily 2025 temperatures on a date axis with a 15-point moving average.", seed: 110),
+        .init(
+            id: "cooling-lab", title: "Cooling Lab", tag: "Lab",
+            summary: "A guided lab from measured temperatures with units and missing readings to a fitted, reported cooling curve.",
+            seed: 111),
     ]
 
     public static let tutorialVariantIDs: [String] = [
@@ -76,6 +80,7 @@ public enum SampleBuilder {
         case "statistics": built = buildStatistics()
         case "matrix-contour": built = buildMatrixContour()
         case "time-series": built = buildTimeSeries()
+        case "cooling-lab": built = buildCoolingLab()
         default: built = nil
         }
         guard let (builtState, builtWorkspace, seed) = built else { return nil }

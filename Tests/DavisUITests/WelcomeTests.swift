@@ -26,7 +26,7 @@ struct WelcomeTests {
     }
 
     @Test func sampleCatalogListsAllTenWithThumbnails() {
-        #expect(SampleCatalog.all.count == 10)
+        #expect(SampleCatalog.all.count == 11)
         for entry in SampleCatalog.all {
             #expect(entry.packageURL != nil, Comment(rawValue: entry.id))
             #expect(entry.thumbnailURL != nil, Comment(rawValue: entry.id))

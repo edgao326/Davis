@@ -6,8 +6,8 @@ import Testing
 
 @Suite("TutorialTests")
 struct TutorialTests {
-    @Test func allSixTutorialsDecodeAndUseKnownChecksAndActions() {
-        #expect(TutorialCatalog.all.count == 6)
+    @Test func allTutorialsDecodeAndUseKnownChecksAndActions() {
+        #expect(TutorialCatalog.all.count == 7)
         for tutorial in TutorialCatalog.all {
             #expect(!tutorial.steps.isEmpty, Comment(rawValue: tutorial.id))
             for step in tutorial.steps {
@@ -77,6 +77,7 @@ struct TutorialTests {
             TutorialCheckSpec(kind: "analysisExists", arg: "fit"),
             TutorialCheckSpec(kind: "fitUsesWeighting"),
             TutorialCheckSpec(kind: "figureSizeIs", arg: "singleColumn"),
+            TutorialCheckSpec(kind: "columnHasRole", arg: "yError"),
         ]
         #expect(Set(specs.map(\.kind)) == TutorialChecker.knownKinds)
         for spec in specs {

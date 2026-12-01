@@ -1,6 +1,6 @@
 import Foundation
 
-/// Summary metadata for the six interactive tutorials (docs/04-instruction-and-samples.md §3).
+/// Summary metadata for the interactive tutorials (docs/04-instruction-and-samples.md §3).
 public struct TutorialSummary: Identifiable, Equatable {
     public let id: String
     public let title: String
@@ -78,5 +78,11 @@ public enum TutorialSummaries {
             subtitle: String(localized: "Set the size, check the fonts, save a PDF"),
             minutes: 5,
             sampleStarterID: "two-y-axes"),
+        TutorialSummary(
+            id: "lab-report",
+            title: String(localized: "From measurements to a report"),
+            subtitle: String(localized: "Import a cooling lab, fit it, and write a supported conclusion"),
+            minutes: 15,
+            sampleStarterID: nil),
     ]
 }

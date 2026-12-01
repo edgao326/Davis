@@ -65,6 +65,20 @@ import Testing
     // OLS intercept 1.3 and slope 1.8 for the four included pairs.
     let expected = [-0.3, 0.9, -0.9, 0.3]
     #expect(zip(data.y, expected).allSatisfy { abs($0 - $1) < 1e-6 })
+    let samples = try #require(state.derivations[id]?.result?.fitDiagnostics?.samples)
+    #expect(!fit.residuals)
+    #expect(samples.sourceRows == [0, 1, 3, 4])
+    #expect(samples.observed == [1, 4, 4, 7])
+    #expect(samples.weights == [1, 1, 1, 1])
+    #expect(samples.x == data.x)
+    #expect(samples.residuals == data.y)
+    #expect(samples.fitted.count == 4)
+    var savedState = state
+    savedState.derivations[id]?.result?.parameters = []
+    #expect(try request.resolve(in: savedState) == data)
+    savedState = state
+    savedState.derivations[id]?.result?.fitDiagnostics = nil
+    #expect(try request.resolve(in: savedState) == data)
     let session = ProjectSession(state: state)
     try session.perform("Mask X") { try $0.mask(table: table, column: 0, rows: 1..<2) }.get()
     #expect(try request.resolve(in: session.state).x == [0, 2, 3])

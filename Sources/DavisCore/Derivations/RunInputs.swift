@@ -42,6 +42,7 @@ extension DerivationEngine {
             if let rows = range.rows, !rows.contains(row) { continue }
             if let min = range.xMin, xValue < min { continue }
             if let max = range.xMax, xValue > max { continue }
+            data.sourceRows.append(row)
             data.x.append(xValue)
             data.y.append(y[row])
             if let e = yError { data.yError?.append(e[row]) }
@@ -53,6 +54,7 @@ extension DerivationEngine {
         var x: [Double]
         var y: [Double]
         var yError: [Double]?
+        var sourceRows: [Int] = []
     }
 
     /// A numeric column's values, or the matching "no longer exists" error.

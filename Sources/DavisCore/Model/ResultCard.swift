@@ -10,11 +10,13 @@ public struct AnalysisResult: Codable, Equatable {
     public var study: StudyResult?
     public var provenance: ResultProvenance?
     public var lastComputedAt: Date?
+    public var fitDiagnostics: FitDiagnostics?
 
     public init(
         title: String, parameters: [ParameterResult] = [],
         statistics: [String: Double] = [:], message: String = "",
-        covariance: [Double]? = nil, study: StudyResult? = nil, provenance: ResultProvenance? = nil
+        covariance: [Double]? = nil, study: StudyResult? = nil, provenance: ResultProvenance? = nil,
+        fitDiagnostics: FitDiagnostics? = nil
     ) {
         self.title = title
         self.parameters = parameters
@@ -23,6 +25,7 @@ public struct AnalysisResult: Codable, Equatable {
         self.covariance = covariance
         self.study = study
         self.provenance = provenance
+        self.fitDiagnostics = fitDiagnostics
     }
 }
 

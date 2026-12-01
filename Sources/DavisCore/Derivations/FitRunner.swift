@@ -72,7 +72,30 @@ extension DerivationEngine {
                     "iterations": Double(outcome.iterations),
                 ],
                 message: "converged",
-                covariance: outcome.covariance.values)
+                covariance: outcome.covariance.values,
+                fitDiagnostics: FitDiagnostics(samples: samples(data, model, outcome.parameters, sigma)))
+        }
+
+        private static func samples(
+            _ data: CurveData, _ model: FitModel, _ parameters: [Double], _ sigma: [Double]?
+        ) -> FitDiagnostics.Samples {
+            var samples = FitDiagnostics.Samples(
+                sourceRows: [], x: [], observed: [], fitted: [], residuals: [], weights: [])
+            for index in data.x.indices {
+                let x = data.x[index]
+                let observed = data.y[index]
+                guard x.isFinite, observed.isFinite else { continue }
+                let s = sigma.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? 1
+                guard s.isFinite, s > 0 else { continue }
+                let fitted = model.value(x, parameters)
+                samples.sourceRows.append(data.sourceRows[index])
+                samples.x.append(x)
+                samples.observed.append(observed)
+                samples.fitted.append(fitted)
+                samples.residuals.append(observed - fitted)
+                samples.weights.append(1 / (s * s))
+            }
+            return samples
         }
 
         private static func algorithm(_ a: FitAlgorithm) -> DavisNumerics.FitAlgorithm {

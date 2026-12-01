@@ -151,6 +151,9 @@ struct ResultCardRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.xs) {
             titleRow
+            if let study = card.result.study {
+                StudyResultSummary(result: study)
+            }
             if !card.result.parameters.isEmpty {
                 parametersGrid
             }

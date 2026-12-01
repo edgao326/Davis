@@ -24,7 +24,7 @@ public enum SnapshotScenes {
         "console", "script-editor", "console-no-python",
         "import-image", "find-replace",
         "3d-function", "3d-matrix", "3d-scatter", "3d-line", "3d-bars",
-    ] + functionBarSceneNames
+    ] + functionBarSceneNames + statisticsStudySceneNames
 
     public static let defaultSize = CGSize(width: 1280, height: 800)
     public static let minSize = CGSize(width: 960, height: 600)
@@ -109,7 +109,7 @@ public enum SnapshotScenes {
         case "analysis-fft-filter": return (AnyView(analysisFFTFilterSnapshotView()), CGSize(width: 300, height: 620))
         case "results-fit-card": return (AnyView(resultsFitCardSnapshotView()), CGSize(width: 720, height: 220))
         default:
-            return functionBarScene(name) ?? preparationScene(name) ?? figureDetailScene(name) ?? figureFitScene(name) ?? plot3DScene(name) ?? part4Scene(name)
+            return statisticsStudyScene(name) ?? preparationScene(name) ?? functionBarScene(name) ?? figureDetailScene(name) ?? figureFitScene(name) ?? plot3DScene(name) ?? part4Scene(name)
         }
     }
 

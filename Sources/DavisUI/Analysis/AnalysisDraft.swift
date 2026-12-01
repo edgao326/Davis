@@ -137,6 +137,15 @@ public final class AnalysisDraft {
     /// the real project state, returning preview curve points and result summary.
     public func computePreview(in state: ProjectState) -> AnalysisPreviewData {
         let figID = targetFigureID ?? UUID()
+        if case .study(let study) = spec {
+            let preview = state.previewStudy(study)
+            let issue = preview.preflight.issues.first
+            var data = AnalysisPreviewData(
+                figureID: figID, result: preview.result.map { AnalysisResult(title: name, study: $0) },
+                errorMessage: preview.error ?? issue.map { "\($0.message) \($0.remedy)" })
+            data.studyPreflight = preview.preflight
+            return data
+        }
         var copy = state
         do {
             let id = try copy.addDerivation(name: name, spec: spec)

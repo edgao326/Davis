@@ -79,7 +79,7 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 |---|---|---|
 | A | Function bar and workspace shell | implemented |
 | B | Live-analysis and result contracts | done |
-| C | Descriptive and inferential statistics | not started |
+| C | Descriptive and inferential statistics | implemented |
 | D | Fit diagnostics and signal workflow | not started |
 | E | Data preparation | implemented: file/clipboard preview and undoable masks in the function bar’s Data menu |
 | F | Statistical and diagnostic plots | not started |

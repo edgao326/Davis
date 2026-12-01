@@ -87,6 +87,8 @@ struct TableSignalCommandTests {
         #expect(registry.menuItems("Statistics").map(\.id) == [
             "table.statisticsColumns", "table.statisticsRows", "statistics.quartiles",
             "analysis.frequencyCount", "statistics.pearson", "statistics.spearman",
+            "study.summarizeByGroup", "study.compareWithValue", "study.compareTwoGroups",
+            "study.compareGroups", "study.testAssociation",
         ])
         try project.perform("Make third column text") {
             try $0.setColumnType(table: source, column: 2, type: "text")

@@ -231,6 +231,11 @@ To use a secondary scale, select a series and choose **Top** or **Right** under
 | Frequency Count | Statistics | — |
 | Pearson Correlation | Statistics | — |
 | Spearman Correlation | Statistics | — |
+| Summarize by Group… | Statistics | — |
+| Compare with a Value… | Statistics | — |
+| Compare Two Groups… | Statistics | — |
+| Compare Groups… | Statistics | — |
+| Test Association… | Statistics | — |
 
 ## Window
 

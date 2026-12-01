@@ -29,16 +29,18 @@ public struct StudyData: Equatable {
     public var numeric: [StudyRole: [Double]]
     public var categorical: [StudyRole: [String]]
     public var groupOrder: [String]
+    public var units: [StudyRole: String]
     public var rows: [Int]
     public var counts: StudyCounts
 
     public init(
         numeric: [StudyRole: [Double]] = [:], categorical: [StudyRole: [String]] = [:],
-        groupOrder: [String] = [], rows: [Int], counts: StudyCounts
+        groupOrder: [String] = [], units: [StudyRole: String] = [:], rows: [Int], counts: StudyCounts
     ) {
         self.numeric = numeric
         self.categorical = categorical
         self.groupOrder = groupOrder
+        self.units = units
         self.rows = rows
         self.counts = counts
     }

@@ -81,37 +81,49 @@ public struct StudyGroupSummary: Codable, Equatable {
     public var mean: Double?
     public var sd: Double?
     public var median: Double?
+    public var unit: String?
 
-    public init(label: String, n: Int, mean: Double? = nil, sd: Double? = nil, median: Double? = nil) {
+    public init(label: String, n: Int, mean: Double? = nil, sd: Double? = nil, median: Double? = nil, unit: String? = nil) {
         self.label = label
         self.n = n
         self.mean = mean
         self.sd = sd
         self.median = median
+        self.unit = unit
     }
 }
 
 public struct StudyDiagnostic: Codable, Equatable {
     public var kind: String
     public var series: [String: [Double]]
+    public var rowLabels: [String]?
+    public var columnLabels: [String]?
 
-    public init(kind: String, series: [String: [Double]]) {
+    public init(
+        kind: String, series: [String: [Double]], rowLabels: [String]? = nil, columnLabels: [String]? = nil
+    ) {
         self.kind = kind
         self.series = series
+        self.rowLabels = rowLabels
+        self.columnLabels = columnLabels
     }
 
-    private enum CodingKeys: String, CodingKey { case kind, series }
+    private enum CodingKeys: String, CodingKey { case kind, series, rowLabels, columnLabels }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         kind = try c.decode(String.self, forKey: .kind)
         series = try decodeStudyMap(from: c.nestedUnkeyedContainer(forKey: .series))
+        rowLabels = try c.decodeIfPresent([String].self, forKey: .rowLabels)
+        columnLabels = try c.decodeIfPresent([String].self, forKey: .columnLabels)
     }
 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(kind, forKey: .kind)
         try encodeStudyMap(series, to: c.nestedUnkeyedContainer(forKey: .series), sortedBy: { $0 })
+        try c.encodeIfPresent(rowLabels, forKey: .rowLabels)
+        try c.encodeIfPresent(columnLabels, forKey: .columnLabels)
     }
 }
 

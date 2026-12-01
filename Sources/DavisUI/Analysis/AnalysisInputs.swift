@@ -35,6 +35,11 @@ struct AnalysisInputReference {
 }
 
 extension DerivationSpec {
+    var isStudy: Bool {
+        if case .study = self { return true }
+        return false
+    }
+
     var showsTableOutputOnly: Bool {
         switch self {
         case .statistics, .frequencyCount, .correlate, .convolve: true
@@ -129,6 +134,12 @@ extension CommandDefinitions {
             s.x = range.x
             s.real = range.y
             return .fft(s)
+        }
+        if case .study(let s) = spec, let method = StatisticsStudyMethod(rawValue: s.method.rawValue) {
+            var settings = s.settings
+            settings[StatisticsStudyMethod.firstGroup] = nil
+            settings[StatisticsStudyMethod.secondGroup] = nil
+            return studySpec(method, context: context, settings: settings).map(DerivationSpec.study)
         }
         guard let table = activeTable(context) else { return nil }
         let columns = selectedNumericColumns(context)

@@ -15,6 +15,9 @@ public enum ResultFormatter {
 
     /// Plain-text summary of a result card.
     public static func plainText(_ card: ResultCard) -> String {
+        if let study = card.result.study {
+            return ([card.title] + StudyReadout.textRows(study)).joined(separator: "\n")
+        }
         var lines: [String] = [card.title]
         for p in card.result.parameters {
             if p.error.isNaN {
@@ -35,6 +38,9 @@ public enum ResultFormatter {
 
     /// Markdown table representation of a result card.
     public static func markdown(_ card: ResultCard) -> String {
+        if let study = card.result.study {
+            return (["### \(card.title)", ""] + StudyReadout.textRows(study).map { "- \($0)" }).joined(separator: "\n")
+        }
         var lines: [String] = ["### \(card.title)", ""]
         let hasError = card.result.parameters.contains { !$0.error.isNaN }
         if !card.result.parameters.isEmpty {
@@ -68,6 +74,10 @@ public enum ResultFormatter {
 
     /// LaTeX `tabular` representation of a result card.
     public static func latex(_ card: ResultCard) -> String {
+        if let study = card.result.study {
+            let rows = StudyReadout.textRows(study).map { escapeLatex($0) + " \\\\" }
+            return (["% \(card.title)", "\\begin{tabular}{l}"] + rows + ["\\end{tabular}"]).joined(separator: "\n")
+        }
         let hasError = card.result.parameters.contains { !$0.error.isNaN }
         var lines: [String] = ["% \(card.title)"]
         if hasError {

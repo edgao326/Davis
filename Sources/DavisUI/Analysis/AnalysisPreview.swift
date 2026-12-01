@@ -10,6 +10,7 @@ public struct AnalysisPreviewData: Equatable {
     public var points: [(Double, Double)]
     public var result: AnalysisResult?
     public var errorMessage: String?
+    var studyPreflight: StudyPreflight?
     var xAxis: HorizontalAxis
     var yAxis: VerticalAxis
 
@@ -30,6 +31,7 @@ public struct AnalysisPreviewData: Equatable {
     public static func == (lhs: AnalysisPreviewData, rhs: AnalysisPreviewData) -> Bool {
         lhs.figureID == rhs.figureID && lhs.layerID == rhs.layerID
             && lhs.result == rhs.result && lhs.errorMessage == rhs.errorMessage
+            && lhs.studyPreflight == rhs.studyPreflight
             && lhs.xAxis == rhs.xAxis && lhs.yAxis == rhs.yAxis
             && lhs.points.count == rhs.points.count
             && zip(lhs.points, rhs.points).allSatisfy { $0.0 == $1.0 && $0.1 == $1.1 }

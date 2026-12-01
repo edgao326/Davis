@@ -167,6 +167,11 @@ public enum CommandHelpers {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         var lines: [String] = []
         for card in ctx.state.results {
+            if card.result.study != nil {
+                lines.append(ResultFormatter.plainText(card))
+                lines.append("")
+                continue
+            }
             lines.append(card.title)
             for parameter in card.result.parameters {
                 let error =

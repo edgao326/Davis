@@ -17,11 +17,13 @@ struct AnalysisInputSummary: View {
             LabeledRow(String(localized: "Table")) {
                 Text(table?.name ?? String(localized: "Missing table")).font(DS.Fonts.status)
             }
-            LabeledRow(String(localized: "Columns")) {
-                let names = input.columns.map { id in
-                    table?.columns.first(where: { $0.id == id })?.name ?? String(localized: "Missing column")
+            if !draft.spec.isStudy {
+                LabeledRow(String(localized: "Columns")) {
+                    let names = input.columns.map { id in
+                        table?.columns.first(where: { $0.id == id })?.name ?? String(localized: "Missing column")
+                    }
+                    Text(names.joined(separator: ", ")).font(DS.Fonts.status)
                 }
-                Text(names.joined(separator: ", ")).font(DS.Fonts.status)
             }
             if let selection = input.selection {
                 LabeledRow(String(localized: "Rows")) {

@@ -8,6 +8,7 @@ public struct AnalysisTab: View {
     public let figureID: UUID?
     public let project: ProjectModel
     public let workspace: WorkspaceModel
+    @State private var resolvedStudyPreview: PreviewRequest?
 
     private struct PreviewRequest: Equatable {
         let spec: DerivationSpec
@@ -115,41 +116,55 @@ public struct AnalysisTab: View {
                     Text(draft.name)
                         .font(DS.Fonts.section)
 
-                    inputBlock(draft)
-
-                    FigureInspectorGroup(title: middleTitle(for: draft.spec)) {
-                        if let form = CommandDefinitions.featureAnalysisForms.first(where: { $0.matches(draft.spec) }) {
-                            form.makeMethodView(draft, project.state)
-                        } else {
-                            AnalysisMiddleForm(
-                                draft: draft, state: project.state,
-                                onPickCentres: draft.targetFigureID == nil ? nil : {
-                                    if workspace.openAnalysisFigure(draft, state: project.state) {
-                                        workspace.activeTool = .peakPicker
-                                    }
-                                })
-                        }
+                    if draft.spec.isStudy && draft.derivationID != nil {
+                        resultBlock(draft)
+                        DisclosureGroup(String(localized: "Setup")) {
+                            VStack(alignment: .leading, spacing: DS.Space.l) {
+                                setupBlocks(draft)
+                            }.padding(.top, DS.Space.s)
+                        }.font(DS.Fonts.control)
+                    } else {
+                        setupBlocks(draft)
+                        outputBlock(draft)
+                        resultBlock(draft)
                     }
-
-                    outputBlock(draft)
-
-                    resultBlock(draft)
                 }
                 .padding(DS.Space.m)
             }
 
             Divider()
 
-            footerBlock(draft)
+            footerBlock(draft, studyPreviewPending: draft.spec.isStudy && preview.needed && resolvedStudyPreview != preview)
         }
         .toggleStyle(.checkbox)
         .controlSize(.small)
         .task(id: preview) { @MainActor in
+            resolvedStudyPreview = nil
             workspace.analysisPreview = nil
             guard preview.needed else { return }
             try? await Task.sleep(for: .milliseconds(100))
             guard !Task.isCancelled, workspace.analysisDraft === draft else { return }
             workspace.analysisPreview = draft.computePreview(in: project.state)
+            if draft.spec.isStudy { resolvedStudyPreview = preview }
+        }
+    }
+
+    @ViewBuilder
+    private func setupBlocks(_ draft: AnalysisDraft) -> some View {
+        inputBlock(draft)
+
+        FigureInspectorGroup(title: middleTitle(for: draft.spec)) {
+            if let form = CommandDefinitions.featureAnalysisForms.first(where: { $0.matches(draft.spec) }) {
+                form.makeMethodView(draft, project.state)
+            } else {
+                AnalysisMiddleForm(
+                    draft: draft, state: project.state,
+                    onPickCentres: draft.targetFigureID == nil ? nil : {
+                        if workspace.openAnalysisFigure(draft, state: project.state) {
+                            workspace.activeTool = .peakPicker
+                        }
+                    })
+            }
         }
     }
 
@@ -242,9 +257,13 @@ public struct AnalysisTab: View {
             if draft.derivationID == nil || draft.isDirty {
                 if let preview = workspace.analysisPreview {
                     if let error = preview.errorMessage {
-                        Text(String(localized: "Invalid preview: \(error)"))
-                            .font(DS.Fonts.status)
-                            .foregroundStyle(DS.systemRed)
+                        Text(draft.spec.isStudy ? error : String(localized: "Invalid preview: \(error)")).font(DS.Fonts.status)
+                            .foregroundStyle(draft.spec.isStudy ? DS.label : DS.systemRed)
+                        if let preflight = preview.studyPreflight, preflight.counts.total > 0,
+                           preflight.counts.used + preflight.counts.excluded.values.reduce(0, +) == preflight.counts.total
+                        {
+                            StudyRowCounts(counts: preflight.counts)
+                        }
                     } else {
                         resultValues(preview.result, heading: String(localized: "Preview"))
                     }
@@ -285,7 +304,7 @@ public struct AnalysisTab: View {
         }
     }
 
-    private func footerBlock(_ draft: AnalysisDraft) -> some View {
+    private func footerBlock(_ draft: AnalysisDraft, studyPreviewPending: Bool) -> some View {
         let frozen = draft.derivationID.flatMap { project.state.derivations[$0]?.frozen } == true
         return VStack(alignment: .leading, spacing: DS.Space.s) {
             Toggle(
@@ -312,7 +331,8 @@ public struct AnalysisTab: View {
                 }
                 .controlSize(.small)
                 .buttonStyle(.borderedProminent)
-                .disabled(frozen || workspace.analysisPreview?.errorMessage != nil || workspace.pendingAnalysisChange != nil)
+                .disabled(frozen || studyPreviewPending
+                          || workspace.analysisPreview?.errorMessage != nil || workspace.pendingAnalysisChange != nil)
             }
         }
         .padding(DS.Space.m)

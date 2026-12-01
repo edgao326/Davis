@@ -1,1 +1,1 @@
-let builtinStudyRunners: [any StudyRunner] = []
+let builtinStudyRunners: [any StudyRunner] = [StatisticsStudyRunner()]

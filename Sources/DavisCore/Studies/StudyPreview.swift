@@ -27,6 +27,16 @@ extension ProjectState {
         evaluateStudy(spec, names: names).preview
     }
 
+    public func studyGroupChoices(_ spec: StudySpec) -> [String] {
+        guard let table = tables[spec.input.table],
+              let method = StudyRunnerRegistry.shared.descriptor(for: spec.method),
+              method.question == spec.question
+        else { return [] }
+        let (columns, issues) = studyColumns(table, spec.input, method, [:])
+        guard issues.isEmpty else { return [] }
+        return resolveStudyRows(table.rowCount, scope: spec.input.scope, columns: columns).groupOrder
+    }
+
     func evaluateStudy(_ spec: StudySpec, names: [UUID: String]) -> (preview: StudyPreview, spec: StudySpec) {
         var preview = StudyPreview(
             preflight: StudyPreflight(
@@ -142,7 +152,9 @@ private func resolveStudyRows(_ total: Int, scope: RowScope, columns: [StudyColu
     for column in columns {
         let role = column.requirement.role
         switch column.requirement.kind {
-        case .numeric: data.numeric[role] = []
+        case .numeric:
+            data.numeric[role] = []
+            if !column.column.unit.isEmpty { data.units[role] = column.column.unit }
         case .categorical: data.categorical[role] = []
         }
     }

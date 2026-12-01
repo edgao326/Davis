@@ -14,14 +14,14 @@
     },
     {
       "id": 2,
-      "instruction": "Read the column headers: each one names its unit. Select dT (°C) and set its role to Y Error in the inspector.",
+      "instruction": "Select dT (°C) and set its Role to yErr in the Format inspector.",
       "detail": "Why? dT is the thermometer uncertainty, not a second measurement. As a Y error column it draws error bars and can weight the fit instead of being plotted as data.",
       "check": { "kind": "columnHasRole", "arg": "yError" },
       "perform": "setLabErrorRole"
     },
     {
       "id": 3,
-      "instruction": "Select Temperature (°C) and choose Explore ▸ Summarize. It counts 20 values and 1 missing: the reading at 330 s was never taken.",
+      "instruction": "Select the Temperature (°C) column header and choose Explore ▸ Summarize. The n column shows 20 values. The source has 21 rows; the blank reading at 330 s was never taken.",
       "detail": "Why? A missed reading stays empty. Davis leaves it out of every calculation and reports how many rows were used, so nobody has to guess what the result is based on.",
       "check": { "kind": "manual" },
       "perform": null
@@ -37,34 +37,34 @@
       "id": 5,
       "instruction": "Check that the axis titles read Time (s) and Temperature (°C). Double-click an axis title to edit it.",
       "detail": "Why? A graph without units cannot be read. Davis takes the titles from the column names, so naming columns with units once labels every graph.",
-      "check": { "kind": "axisTitlesSet" },
-      "perform": "setLabAxisTitles"
+      "check": { "kind": "manual" },
+      "perform": null
     },
     {
       "id": 6,
-      "instruction": "Choose Analyze ▸ Fit a Relationship…, pick Exponential decay, set Weighting to Y error column, and click Fit.",
+      "instruction": "Choose Analyze ▸ Fit a Relationship…. Set Function to Exponential Decay (1st) and Weighting to Y error bars. Keep Add curve to figure checked and click Fit.",
       "detail": "Why? Newton's law of cooling predicts the temperature falls exponentially towards room temperature, so the model is chosen from physics, not from whichever curve looks best.",
       "check": { "kind": "fitUsesWeighting" },
       "perform": "fitCoolingCurve"
     },
     {
       "id": 7,
-      "instruction": "Open the result (Report ▸ Open Results). Read y0, the room temperature, and t, the time constant, each with its standard error. Then look at the residuals.",
+      "instruction": "Choose Report ▸ Open Results to read y0 (room temperature) and t (time constant) with their standard errors. Select the fitted Temperature vs time plot, then use Plot ▸ Create Graph… ▸ Statistical & Diagnostic Plots… ▸ Residual Plot.",
       "detail": "Why? An estimate means little without its uncertainty. Residuals scattered evenly around zero support the model; a curved pattern says the model misses something, whatever R² says.",
       "check": { "kind": "manual" },
       "perform": null
     },
     {
       "id": 8,
-      "instruction": "Add a note and write your conclusion with the numbers and their uncertainties, the 20 readings used and the one missing, and what the residuals showed.",
+      "instruction": "Open Notebook from Report. Choose Add Prose ▸ Interpretation and write what the fit and residuals show. Mention the reading at 330 s that was missing.",
       "detail": "Why? A conclusion is supported when a reader can see the estimate, its uncertainty, how much data it rests on, and what was checked. A good fit is evidence for the model, not proof.",
-      "check": { "kind": "itemExists", "arg": "note" },
-      "perform": "writeLabConclusion"
+      "check": { "kind": "manual" },
+      "perform": null
     },
     {
       "id": 9,
-      "instruction": "Choose Report ▸ Add to Notebook for the fit and the figure, then Report ▸ Export Notebook… to save a report with its method, settings and counts. Then repeat the lab on pilot-spring.csv: the same steps work on data you have not seen.",
-      "detail": "Why? An exported report carries the model, weighting, rows used and warnings with the numbers, so the report can be checked against the analysis that made it.",
+      "instruction": "In Results, Control-click the fit result and choose Add to Notebook. Select each plot and choose Report ▸ Add to Notebook. Choose Report ▸ Export Notebook… and enter a new folder name.",
+      "detail": "Why? The linked fit carries the values, uncertainties, settings and counts into the report without copying them by hand. Try the same workflow on pilot-spring.csv: use Mass and Extension as the axes, dExtension as yErr, and a weighted Linear fit. Expect 10 readings, none missing; interpret the slope and check the residuals.",
       "check": { "kind": "manual" },
       "perform": null
     }

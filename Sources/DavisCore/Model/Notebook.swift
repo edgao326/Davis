@@ -87,6 +87,27 @@ extension ProjectState {
         case .figure(let id):
             guard let figure = figures[id] else { return .unavailable("The figure was removed.") }
             func tableStatus(_ id: UUID, columns: [UUID]) -> NotebookLinkStatus {
+                if let source = figure.diagnosticSource, id == source.tableID {
+                    let inputStatus: NotebookLinkStatus
+                    switch source.request {
+                    case .groupedBox(let table, let response, let group, _):
+                        inputStatus = tableStatus(table, columns: [response, group])
+                    case .normalQQ(let table, let response, _):
+                        inputStatus = tableStatus(table, columns: [response])
+                    case .residuals(let fit):
+                        inputStatus = notebookAnalysisStatus(fit)
+                    }
+                    guard inputStatus.canCapture else { return inputStatus }
+                    do {
+                        let resolved = try source.table(for: source.request.resolve(in: self))
+                        guard columns.allSatisfy({ id in resolved.columns.contains { $0.id == id } }) else {
+                            return .unavailable("A diagnostic plot column is unavailable.")
+                        }
+                        return inputStatus
+                    } catch {
+                        return .unavailable(error.localizedDescription)
+                    }
+                }
                 guard let table = tables[id], columns.allSatisfy({ id in
                     table.columns.contains { $0.id == id }
                 }) else { return .unavailable("A plotted table or column was removed.") }

@@ -28,12 +28,15 @@ public struct GuideBar: View {
 
             if runner.showDetails, !runner.isComplete, let step = runner.currentStep {
                 Divider()
-                Text(step.detail)
-                    .font(DS.Fonts.control)
-                    .foregroundStyle(DS.secondaryLabel)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, DS.Space.l)
-                    .padding(.vertical, DS.Space.m)
+                VStack(alignment: .leading, spacing: DS.Space.s) {
+                    Text(step.instruction).foregroundStyle(DS.label)
+                    Text(step.detail).foregroundStyle(DS.secondaryLabel)
+                }
+                .font(DS.Fonts.control)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, DS.Space.l)
+                .padding(.vertical, DS.Space.m)
             }
             Divider()
         }

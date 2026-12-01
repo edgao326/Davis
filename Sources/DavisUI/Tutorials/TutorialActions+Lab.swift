@@ -8,9 +8,7 @@ extension TutorialActions {
         "importCoolingLab",
         "setLabErrorRole",
         "plotLabScatter",
-        "setLabAxisTitles",
         "fitCoolingCurve",
-        "writeLabConclusion",
     ]
 
     static func performLab(
@@ -61,14 +59,6 @@ extension TutorialActions {
             workspace.open(.figure(fid), state: project.state)
             return true
 
-        case "setLabAxisTitles":
-            guard let fid = project.state.figures.keys.first else { return false }
-            _ = project.perform(stepTitle) { state in
-                state.figures[fid]?.layers[0].bottom.title = "Time (s)"
-                state.figures[fid]?.layers[0].left.title = "Temperature (°C)"
-            }
-            return true
-
         case "fitCoolingCurve":
             guard let table = labTable(project.state), table.columns.count >= 2,
                 let yErr = table.columns.first(where: { $0.role == .yError })
@@ -93,31 +83,10 @@ extension TutorialActions {
             }
             return true
 
-        case "writeLabConclusion":
-            var nid = UUID()
-            _ = project.perform(stepTitle) { state in
-                nid = try state.addNote(name: "Conclusion")
-                try state.setNoteText(note: nid, text: labConclusionTemplate)
-            }
-            workspace.open(.note(nid), state: project.state)
-            return true
-
         default:
             return false
         }
     }
-
-    static let labConclusionTemplate = """
-        Method: exponential decay fit, y0 + A·exp(−t/τ), weighted by the thermometer uncertainty dT = 0.5 °C.
-
-        Data: 20 of 21 readings used; the reading at 330 s is missing.
-
-        Result: room temperature y0 = … ± … °C and time constant τ = … ± … s.
-
-        Check: the residuals are scattered evenly around zero / show a pattern.
-
-        Conclusion: the readings are consistent with Newton's law of cooling, with τ = … ± … s. This supports the model for this beaker; it does not prove it.
-        """
 
     private static let labFigureName = "Temperature vs time"
 

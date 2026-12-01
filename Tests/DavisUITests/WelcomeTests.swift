@@ -6,6 +6,11 @@ import Testing
 
 @Suite("WelcomeTests")
 struct WelcomeTests {
+    @Test func welcomeUsesPackagedVersionWithADevelopmentFallback() {
+        #expect(WelcomeView.displayVersion(bundleInfo: ["CFBundleShortVersionString": "2.1.3"]) == "2.1.3")
+        #expect(WelcomeView.displayVersion(bundleInfo: nil) == "2.0")
+    }
+
     @Test func openingSampleProducesUntitledCopyWithTablesAndFigures() {
         let doc = DavisDocument(request: .sample("fit-error-bars"))
         #expect(doc.project.state.tables.count >= 1)

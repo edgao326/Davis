@@ -10,15 +10,15 @@ Pick the model your theory predicts: a straight line for a spring that obeys Hoo
 
 ## Weight by the uncertainty
 
-If you have an uncertainty column, set **Weighting** to the Y error column. Each point then counts in proportion to how precisely it was measured, and the reduced χ² compares the scatter with the uncertainties you stated. See [Built-in fits](analysis-fit-builtin).
+Set the uncertainty column's role to **yErr**, then choose **Y error bars** under **Weighting**. Each point receives weight 1/σ², where σ is its measurement uncertainty. Reduced χ² compares the scatter with the uncertainties you stated. See [Built-in fits](analysis-fit-builtin).
 
 ## Read the parameters
 
-Each parameter comes with a standard error. Quote both, rounded to match: τ = 412 ± 9 s, not τ = 411.8347 s. A parameter whose standard error is larger than itself is not determined by the data.
+In the Analysis inspector, read the parameter and its standard error when available. Quote both, rounded to match: τ = 412 ± 9 s, not τ = 411.8347 s. A large standard error tells you the data do not pin down the parameter precisely. The inspector shows confidence intervals only for an unweighted line with two free coefficients and estimated residual variance.
 
 ## Read the residuals
 
-A residual is a reading minus the fitted value. Plot them against x:
+A residual is a reading minus the fitted value. The Analysis inspector previews **Residuals vs X**; to make a figure, choose **Plot ▸ Create Graph… ▸ Statistical & Diagnostic Plots… ▸ Residual Plot**. Check how the points sit around zero:
 
 - Scattered evenly around zero: the model describes the data within the noise.
 - A curve or a trend: the model misses something, even if R² is close to 1.

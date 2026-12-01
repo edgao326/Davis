@@ -35,6 +35,10 @@ public enum WelcomeTab: String, CaseIterable, Identifiable {
 public struct WelcomeView: View {
     private static let launchedOnceKey = "davis.welcome.hasLaunchedOnce"
 
+    static func displayVersion(bundleInfo: [String: Any]?) -> String {
+        bundleInfo?["CFBundleShortVersionString"] as? String ?? "2.0"
+    }
+
     @State private var selectedTab: WelcomeTab
     @Bindable var settings: AppSettings
     let progress: TutorialProgress
@@ -84,7 +88,7 @@ public struct WelcomeView: View {
                 Text(String(localized: "Davis"))
                     .font(DS.Fonts.welcomeTitle)
                     .foregroundStyle(DS.label)
-                Text("1.0")
+                Text(Self.displayVersion(bundleInfo: Bundle.main.infoDictionary))
                     .font(DS.Fonts.body)
                     .foregroundStyle(DS.secondaryLabel)
             }

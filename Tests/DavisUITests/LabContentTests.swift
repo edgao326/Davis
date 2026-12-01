@@ -50,6 +50,12 @@ struct LabContentTests {
         #expect(tutorial.startSample == nil)
         #expect(tutorial.steps.allSatisfy { $0.detail.hasPrefix("Why?") })
         #expect(tutorial.steps.contains { $0.check.kind == "columnHasRole" })
+        #expect(tutorial.steps.first { $0.id == 3 }?.instruction.contains("The n column shows 20 values") == true)
+        #expect(tutorial.steps.first { $0.id == 5 }?.check.kind == "manual")
+        #expect(tutorial.steps.first { $0.id == 7 }?.instruction.contains("Select the fitted Temperature vs time plot") == true)
+        #expect(tutorial.steps.first { $0.id == 8 }?.instruction.contains("Add Prose ▸ Interpretation") == true)
+        #expect(tutorial.steps.last?.instruction.contains("Control-click the fit result") == true)
+        #expect(tutorial.steps.last?.detail.contains("weighted Linear fit") == true)
         #expect(TutorialSummaries.all.contains { $0.id == tutorial.id && $0.minutes == tutorial.minutes })
         #expect(SampleCatalog.entry(id: "cooling-lab") != nil)
     }
@@ -87,5 +93,7 @@ struct LabContentTests {
         #expect(fits.map(\.weighting) == [.yError])
         let figure = try #require(state.figures.values.first)
         #expect(figure.layers[0].series.contains { $0.kind == .line })
+        #expect(figure.layers[0].bottom.title == "Time (s)")
+        #expect(figure.layers[0].left.title == "Temperature (°C)")
     }
 }

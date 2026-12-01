@@ -85,7 +85,7 @@ Implementation status for the [student-friendly analysis plan](davis-2/02-build-
 | F | Statistical and diagnostic plots | implemented: grouped box, normal Q–Q and residual mappings with live figure sources |
 | G | Results notebook and portable export | implemented: linked and frozen blocks, source navigation, and Markdown with PNG assets |
 | H | Learning content and sample lab | done |
-| I | Integrate and validate the student workflow | not started |
+| I | Integrate and validate the student workflow | implemented; see verification limits below |
 
 Piece A adds the native workflow bar, figure-local tools, and the shared Analysis inspector
 with pinned inputs and inline draft replacement. The form registration seam is ready for
@@ -97,6 +97,20 @@ tutorial "From measurements to a report" with a `columnHasRole` check, and a Lea
 section on choosing an analysis, uncertainty, missing data, fit checks, relationships and
 reporting, with `study.*` help topics for the inspector. Wording uses the commands of C, E and G as they
 landed; recheck the fit-diagnostics wording when D lands. No student trial has been run.
+
+Piece I covers the reaction-time comparison and weighted spring-fit journeys in the workflow
+suite: CSV/paste, diagnostic figures, Notebook export, save/reopen, live edits without duplicate
+blocks, undo, freeze and re-export. Fixed Notebook export for diagnostic plots backed by virtual
+tables. Native smoke checks exercised prose deletion, paused-fit staleness, existing-folder export
+wording, FFT filtering, failed-fit recovery, legacy project opening, CSV export, and keyboard
+and VoiceOver navigation. PDF/PNG/SVG exports were checked with DavisTool.
+
+The Cooling Lab tutorial ran in the app through the weighted fit, residual plot and Markdown
+report. The pilot spring data also produced a report with residuals in the app; the reaction-time
+journey was covered by automation, not a separate native walkthrough. Friction: the residual
+mapping needs the fitted plot or its source selected, and Results' context menu is the direct
+route from the tutorial's fit to Notebook. Tutorial copy now names those steps and explains how to
+read the summary's count. This was an implementation walkthrough, not a student trial.
 
 ## Deviations
 

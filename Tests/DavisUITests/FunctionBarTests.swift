@@ -1,3 +1,4 @@
+import AppKit
 import Testing
 
 @testable import DavisUI
@@ -7,6 +8,9 @@ import Testing
     let registry = CommandRegistry.standard
     let tasks = FunctionBarTask.tasks(in: registry)
     #expect(FunctionBarGroup.allCases.map(\.title) == ["Data", "Explore", "Analyze", "Plot", "Report"])
+    let symbols = FunctionBarGroup.allCases.map(\.symbol)
+    #expect(Set(symbols).count == symbols.count)
+    #expect(symbols.allSatisfy { NSImage(systemSymbolName: $0, accessibilityDescription: nil) != nil })
     #expect(Set(tasks.map(\.commandID)).count == tasks.count)
     let primaryDataCommands = tasks.filter { $0.group == .data && !$0.secondary }.map(\.commandID)
     #expect(primaryDataCommands.contains("edit.pastePreview"))

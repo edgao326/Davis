@@ -15,6 +15,16 @@ enum FunctionBarGroup: String, CaseIterable, Identifiable {
         case .report: String(localized: "Report")
         }
     }
+
+    var symbol: String {
+        switch self {
+        case .data: "tablecells"
+        case .explore: "chart.bar.xaxis"
+        case .analyze: "function"
+        case .plot: "chart.xyaxis.line"
+        case .report: "doc.richtext"
+        }
+    }
 }
 
 struct FunctionBarTask: Identifiable {
@@ -113,7 +123,7 @@ struct FunctionBar: ToolbarContent {
                 }
             }
             if compact {
-                Menu(String(localized: "More")) {
+                Menu {
                     forWindowCommand("view.quickActions")
                     forWindowCommand("view.showInspector")
                     Divider()
@@ -123,6 +133,9 @@ struct FunctionBar: ToolbarContent {
                             Menu(group.title) { menuItems(items) }
                         }
                     }
+                } label: {
+                    Label(String(localized: "More"), systemImage: "ellipsis.circle")
+                        .labelStyle(.iconOnly)
                 }
                 .fixedSize()
                 .help(String(localized: "More actions"))
@@ -134,8 +147,12 @@ struct FunctionBar: ToolbarContent {
     }
 
     private func groupMenu(_ group: FunctionBarGroup, tasks: [FunctionBarTask]) -> some View {
-        Menu(group.title) { menuItems(tasks) }
-            .fixedSize()
+        Menu {
+            menuItems(tasks)
+        } label: {
+            FunctionBarLabel(title: group.title, symbol: group.symbol)
+        }
+        .fixedSize()
             .help(group.title)
     }
 
@@ -200,5 +217,17 @@ struct FunctionBar: ToolbarContent {
         if let command = registry.command(id) {
             taskButton(FunctionBarTask(.report, command.id))
         }
+    }
+}
+
+/// Toolbar menus show both icon and title on every macOS release: newer
+/// toolbars render icon-only by default, which left title-only menus blank.
+struct FunctionBarLabel: View {
+    let title: String
+    let symbol: String
+
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .labelStyle(.titleAndIcon)
     }
 }

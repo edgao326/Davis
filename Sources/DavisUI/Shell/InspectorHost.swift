@@ -11,7 +11,10 @@ public struct InspectorHost: View {
         VStack(spacing: 0) {
             let tabs = currentTabs()
             if tabs.isEmpty {
-                EmptyView()
+                ContentUnavailableView(
+                    String(localized: "No Selection"),
+                    systemImage: "sidebar.right",
+                    description: Text(String(localized: "Open a table, graph or note to see its settings here.")))
             } else {
                 if tabs.count >= 2 {
                     Picker(

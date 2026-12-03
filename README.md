@@ -8,7 +8,7 @@ Davis is a native macOS app for exploring scientific data, fitting models, and m
 
 The prebuilt app requires **macOS 15 or later** and a Mac with **Apple silicon**.
 
-1. Download `Davis-2.0.0.dmg` from [GitHub Releases](https://github.com/edgao326/scidavis-redesign/releases/latest).
+1. Download `Davis-2.0.0.dmg` from [GitHub Releases](https://github.com/edgao326/Davis/releases/latest).
 2. Open the disk image and drag **Davis** into **Applications**.
 3. On the first launch, right-click **Davis** in Applications and choose **Open**. The app is ad hoc signed and the download is not notarized. If macOS still blocks it, try opening it once, then go to **System Settings → Privacy & Security** and click **Open Anyway** for Davis.
 

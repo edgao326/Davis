@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-VERSION="${DAVIS_VERSION:-1.0.0}"
+VERSION="${DAVIS_VERSION:-2.0.0}"
 BUILD="${DAVIS_BUILD:-1}"
 APP="build/Davis.app"
 DMG="build/Davis-${VERSION}.dmg"

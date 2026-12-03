@@ -1,25 +1,30 @@
 # Davis
 
-Davis is a native macOS scientific data-analysis and plotting application (SwiftUI, AppKit, Core Graphics, Core Text), designed as a clean-room macOS redesign of SciDAVis. It builds with Swift Package Manager and Apple's Command Line Tools — no Xcode project and no third-party Swift packages.
+Davis is a native macOS app for exploring scientific data, fitting models, and making publication-quality figures. It reimagines the [SciDAVis](https://scidavis.sourceforge.net/) workflow for the Mac and can import existing SciDAVis projects.
 
 ![Davis main window with table and fitted figure](docs/screenshots/davis-main.png)
+
+## Download and install
+
+The prebuilt app requires **macOS 15 or later** and a Mac with **Apple silicon**.
+
+1. Download `Davis-2.0.0.dmg` from [GitHub Releases](https://github.com/edgao326/scidavis-redesign/releases/latest).
+2. Open the disk image and drag **Davis** into **Applications**.
+3. On the first launch, right-click **Davis** in Applications and choose **Open**. The app is ad hoc signed and the download is not notarized. If macOS still blocks it, try opening it once, then go to **System Settings → Privacy & Security** and click **Open Anyway** for Davis.
 
 ## Features
 
 - **Tables & Formulas:** High-speed native grid (`NSView`), column roles (`X`, `Y`, `Z`, `xErr`, `yErr`, `Lbl`), masked cells, CSV/TSV/whitespace import with automatic European delimiter/decimal detection, LaTeX export, and live formula columns with 46 scientific functions.
 - **Publication Figures:** Vector Core Graphics / Core Text renderer (PDF, SVG, PNG, print, copy), 16 plot types, error bars, dual axes, multi-panel grids, matrix heatmaps & contours, Plain/Dark/Minimal themes, interactive tools (Pointer, Zoom, Pan, Data Reader, Range, Text, Arrow), and a structured Format/Data inspector.
 - **Live Analyses:** Built-in and custom nonlinear curve fitting (Levenberg–Marquardt and Nelder–Mead), multi-peak fitting, FFT, FFT filtering, smoothing (Savitzky–Golay, moving average, FFT), interpolation, integration, differentiation, correlation, convolution, and statistics — all live-updating on data edits and undoable in one step.
-- **Learning Built In:** Welcome window with 10 deterministic sample projects, 6 interactive step-by-step tutorials with a live Guide Bar, and a 44-page native Handbook (`⌘?`) with live search and auto-generated command/function/fit-model references.
+- **Statistics & Reporting:** Run hypothesis tests and regression, check model assumptions with residual plots, and export an analysis notebook as Markdown.
+- **Learning Built In:** Sample projects, interactive tutorials with a live Guide Bar, and a searchable native Handbook (`⌘?`) with command, function, and fit-model references.
 - **Python Scripting:** Out-of-process JSON-RPC 2.0 Python 3 bridge (`davis` module with optional NumPy), interactive Console, and script notes where each run is a single Undo step.
 - **Legacy Import:** Imports SciDAVis `.sciprj` and `.sciprj.gz` projects with a summary report of any unimported styling.
 
-## Requirements
+## Build from source
 
-- macOS 15 or later
-- Xcode Command Line Tools (`swift` 6.0+ toolchain)
-- Optional: Python 3.9+ for scripting
-
-## Build, Test, and Run
+Use macOS 15 or later and Apple's Command Line Tools or Xcode with Swift 6.2 or later. Davis is a Swift package with no third-party Swift dependencies. Python 3.9 or later is optional for scripting.
 
 ```bash
 # Build
@@ -31,7 +36,7 @@ Scripts/test.sh
 # Build build/Davis.app
 Scripts/bundle.sh
 
-# Build, sign, and package build/Davis-1.0.0.dmg
+# Build, sign, and package build/Davis-2.0.0.dmg
 Scripts/release.sh
 
 # Regenerate all light + dark UI snapshots into build/snapshots/
@@ -57,4 +62,6 @@ Scripts/snap.sh
 
 ## License
 
-License TBD.
+Davis is licensed under the [GNU General Public License, version 2 or later](LICENSE) (`GPL-2.0-or-later`).
+
+Thanks to the [SciDAVis contributors](https://github.com/highperformancecoder/scidavis) for the original application. The upstream reference materials in [`reference/`](reference/README.md) are not bundled with Davis and retain their original licenses, including GPL-2.0-or-later for SciDAVis code and GFDL-1.1-or-later for its handbook.

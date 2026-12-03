@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-VERSION="${DAVIS_VERSION:-1.0.0}"
+VERSION="${DAVIS_VERSION:-2.0.0}"
 BUILD="${DAVIS_BUILD:-1}"
 
 swift build -c release
@@ -17,6 +17,7 @@ rm -rf "$APP"
 mkdir -p "$BIN" "$RES"
 
 cp "$BUILDDIR/DavisApp" "$BIN/Davis"
+cp LICENSE "$RES/LICENSE"
 
 for bundle in "$BUILDDIR"/Davis_DavisUI.bundle; do
     [ -e "$bundle" ] || continue
